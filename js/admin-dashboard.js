@@ -29,20 +29,28 @@ const BT_ADMIN = {
     if (catForm) {
       catForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        try {
-          await BT_API.request("manageCategories", {
-            subAction: "add",
-            categoryName: catForm.querySelector("[name='categoryName']").value.trim(),
-            categoryType: catForm.querySelector("[name='categoryType']").value,
-            description: catForm.querySelector("[name='description']").value.trim(),
-            displayOrder: Number(catForm.querySelector("[name='displayOrder']").value || 1)
-          });
-          catForm.reset();
-          BT_UI.toast("Category added.");
-          await this.refresh();
-        } catch (err) {
-          BT_UI.toast(err.message);
-        }
+        const submitBtn = catForm.querySelector("button[type='submit']");
+        const orderEl = catForm.querySelector("[name='displayOrder']");
+        const existingCats = (this.state && this.state.categories) || [];
+        const nextOrder = existingCats.reduce((max, c) => Math.max(max, Number(c.DisplayOrder || 0)), 0) + 1;
+        const orderVal = orderEl && orderEl.value !== "" ? Number(orderEl.value) : nextOrder;
+
+        await withButtonLoading(submitBtn, "Adding...", async () => {
+          try {
+            await BT_API.request("manageCategories", {
+              subAction: "add",
+              categoryName: catForm.querySelector("[name='categoryName']").value.trim(),
+              categoryType: catForm.querySelector("[name='categoryType']").value,
+              description: catForm.querySelector("[name='description']").value.trim(),
+              displayOrder: orderVal
+            });
+            catForm.reset();
+            BT_UI.toast("Category added.");
+            await this.refresh();
+          } catch (err) {
+            BT_UI.toast(err.message);
+          }
+        });
       });
     }
 
@@ -336,19 +344,108 @@ const BT_ADMIN = {
 
   renderCategories() {
     const tbody = document.getElementById("admin-categories-tbody");
-    const cats = this.state.categories || [];
-    tbody.innerHTML = cats.map((c) => `
-      <tr>
-        <td><strong>${BT_UI.escapeHtml(c.CategoryName)}</strong></td>
-        <td>${BT_UI.escapeHtml(c.CategoryType)}</td>
-        <td>${BT_UI.escapeHtml(String(c.Active))}</td>
-        <td>
-          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleCategory('${BT_UI.escapeHtml(c.CategoryID)}','${String(c.Active).toLowerCase() === 'true' ? 'false' : 'true'}')">
-            ${String(c.Active).toLowerCase() === 'true' ? 'Deactivate' : 'Activate'}
-          </button>
-        </td>
-      </tr>
-    `).join("");
+    const cats = ((this.state && this.state.categories) || [])
+      .slice()
+      .sort((a, b) => Number(a.DisplayOrder || 0) - Number(b.DisplayOrder || 0));
+
+    tbody.innerHTML = cats.length ? cats.map((c, idx) => {
+      const isActive = String(c.Active).toLowerCase() === "true";
+      const isFirst = idx === 0;
+      const isLast = idx === cats.length - 1;
+      const catId = BT_UI.escapeHtml(c.CategoryID);
+      const catName = BT_UI.escapeHtml(c.CategoryName);
+      const catType = BT_UI.escapeHtml(c.CategoryType || "Both");
+      const catDesc = BT_UI.escapeHtml(c.Description || "");
+
+      return `
+        <tr>
+          <td>
+            <strong>${catName}</strong>
+            ${catDesc ? `<br><small>${catDesc}</small>` : ""}
+          </td>
+          <td>${catType}</td>
+          <td>${isActive ? "Active" : "Inactive"}</td>
+          <td style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-sm btn-white" ${isFirst ? "disabled" : ""}
+              onclick="BT_ADMIN.moveCategory('${catId}','up')" title="Move Up">&#8593; Up</button>
+            <button type="button" class="btn btn-sm btn-white" ${isLast ? "disabled" : ""}
+              onclick="BT_ADMIN.moveCategory('${catId}','down')" title="Move Down">&#8595; Down</button>
+            <button type="button" class="btn btn-sm btn-aqua"
+              data-edit-id="${catId}"
+              data-edit-name="${catName}"
+              data-edit-type="${catType}"
+              data-edit-desc="${catDesc}"
+              onclick="BT_ADMIN.editCategoryFromBtn(this)">Edit</button>
+            <button type="button" class="btn btn-sm btn-white"
+              onclick="BT_ADMIN.toggleCategory('${catId}','${isActive ? "false" : "true"}')">
+              ${isActive ? "Deactivate" : "Activate"}
+            </button>
+            <button type="button" class="btn btn-sm btn-pink"
+              onclick="BT_ADMIN.deleteCategory('${catId}','${catName}')">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="4">No categories found.</td></tr>`;
+  },
+
+  async moveCategory(categoryId, direction) {
+    try {
+      await BT_API.request("manageCategories", { subAction: "move", categoryId, direction });
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  editCategoryFromBtn(btn) {
+    const categoryId = btn.dataset.editId;
+    const currentName = btn.dataset.editName || "";
+    const currentType = btn.dataset.editType || "Both";
+    const currentDesc = btn.dataset.editDesc || "";
+
+    const newName = prompt("Category Name:", currentName);
+    if (newName === null) return;
+    const trimmedName = newName.trim();
+    if (!trimmedName) {
+      BT_UI.toast("Category name cannot be empty.");
+      return;
+    }
+
+    const newType = prompt("Type (Premade, Service, or Both):", currentType);
+    if (newType === null) return;
+    const trimmedType = newType.trim() || currentType;
+
+    const newDesc = prompt("Description (optional):", currentDesc);
+    if (newDesc === null) return;
+
+    this.saveCategoryEdit(categoryId, trimmedName, trimmedType, newDesc.trim());
+  },
+
+  async saveCategoryEdit(categoryId, categoryName, categoryType, description) {
+    try {
+      await BT_API.request("manageCategories", {
+        subAction: "edit",
+        categoryId,
+        categoryName,
+        categoryType,
+        description
+      });
+      BT_UI.toast("Category updated.");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  async deleteCategory(categoryId, categoryName) {
+    if (!confirm(`Delete category "${categoryName}"? This cannot be undone.`)) return;
+    try {
+      await BT_API.request("manageCategories", { subAction: "delete", categoryId });
+      BT_UI.toast("Category deleted.");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
   },
 
   async toggleCategory(categoryId, active) {
