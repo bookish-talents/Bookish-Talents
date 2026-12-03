@@ -66,13 +66,14 @@ const BT_UI = {
     const session = BT_API.getSession();
     const role = session ? session.role : null;
     const currentPath = window.location.pathname.split("/").pop() || "index.html";
+    const isHome = currentPath === "index.html";
 
     let navItemsHtml = "";
 
     if (!session) {
       // Exact public navigation: 1. Home, 2. Browse Premade, 3. Bookish Services, 4. Creators, 5. Contact, 6. Login / Register
       navItemsHtml = `
-        <li><a href="index.html" class="${currentPath === 'index.html' ? 'active' : ''}">Home</a></li>
+        <li><a href="index.html" class="${isHome ? 'active' : ''}">Home</a></li>
         <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
         <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
         <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
@@ -81,7 +82,7 @@ const BT_UI = {
       `;
     } else if (role === "Author") {
       navItemsHtml = `
-        <li><a href="index.html" class="${currentPath === 'index.html' ? 'active' : ''}">Home</a></li>
+        <li><a href="index.html" class="${isHome ? 'active' : ''}">Home</a></li>
         <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
         <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
         <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
@@ -92,7 +93,7 @@ const BT_UI = {
       `;
     } else if (role === "Creator") {
       navItemsHtml = `
-        <li><a href="index.html" class="${currentPath === 'index.html' ? 'active' : ''}">Home</a></li>
+        <li><a href="index.html" class="${isHome ? 'active' : ''}">Home</a></li>
         <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
         <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
         <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
@@ -102,10 +103,10 @@ const BT_UI = {
       `;
     } else if (role === "Admin") {
       navItemsHtml = `
-        <li><a href="index.html">Home</a></li>
-        <li><a href="browse.html">Browse Premade</a></li>
-        <li><a href="services.html">Bookish Services</a></li>
-        <li><a href="creators.html">Creators</a></li>
+        <li><a href="index.html" class="${isHome ? 'active' : ''}">Home</a></li>
+        <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
+        <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
+        <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
         <li><a href="admin-dashboard.html" class="nav-cta">Admin Dashboard</a></li>
         <li><button type="button" id="bt-logout-btn">Logout</button></li>
       `;
@@ -327,20 +328,3 @@ const BT_UI = {
       const reader = new FileReader();
       reader.onload = () => {
         const result = reader.result;
-        const base64 = result.split(",")[1];
-        resolve({
-          fileName: file.name,
-          mimeType: file.type,
-          base64Data: base64
-        });
-      };
-      reader.onerror = () => reject(new Error("Failed to read image file."));
-      reader.readAsDataURL(file);
-    });
-  }
-};
-
-document.addEventListener("DOMContentLoaded", () => {
-  BT_UI.renderNavbar();
-  BT_UI.renderFooter();
-});
