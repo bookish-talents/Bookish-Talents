@@ -26,6 +26,18 @@ const BT_API = {
     localStorage.removeItem("bt_session");
   },
 
+  setLoading(isLoading) {
+    let bar = document.getElementById("bt-top-loader");
+    if (!bar && document.body) {
+      bar = document.createElement("div");
+      bar.id = "bt-top-loader";
+      document.body.appendChild(bar);
+    }
+    if (bar) {
+      bar.classList.toggle("active", Boolean(isLoading));
+    }
+  },
+
   async request(action, payload = {}) {
     const url = window.BT_CONFIG.API_BASE_URL;
     if (!url || url.includes("REPLACE_WITH_YOUR_APPS_SCRIPT_DEPLOYMENT_ID")) {
@@ -39,25 +51,30 @@ const BT_API = {
       payload
     };
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify(body)
-    });
+    this.setLoading(true);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(body)
+      });
 
-    if (!response.ok) {
-      throw new Error(`Network error (${response.status})`);
-    }
-
-    const data = await response.json();
-    if (!data.success) {
-      if (data.code === "SESSION_EXPIRED" || data.code === "UNAUTHORIZED") {
-        this.clearSession();
+      if (!response.ok) {
+        throw new Error(`Network error (${response.status})`);
       }
-      throw new Error(data.message || "Request failed");
+
+      const data = await response.json();
+      if (!data.success) {
+        if (data.code === "SESSION_EXPIRED" || data.code === "UNAUTHORIZED") {
+          this.clearSession();
+        }
+        throw new Error(data.message || "Request failed");
+      }
+      return data.data;
+    } finally {
+      this.setLoading(false);
     }
-    return data.data;
   }
 };
