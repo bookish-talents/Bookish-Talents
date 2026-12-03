@@ -223,13 +223,13 @@ img { max-width: 100%; display: block; }
   .nav-links {
     display: none;
     position: fixed;
-    top: var(--header-height, 68px);
+    top: 58px;
     right: 0;
     bottom: 0;
     left: 0;
     width: 100vw;
-    height: calc(100vh - var(--header-height, 68px));
-    height: calc(100dvh - var(--header-height, 68px));
+    height: calc(100vh - 58px);
+    height: calc(100dvh - 58px);
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
