@@ -145,7 +145,13 @@ const BT_UI = {
     const menuBtn = document.getElementById("mobile-menu-btn");
     const navList = document.getElementById("nav-links-list");
     if (menuBtn && navList) {
+      const syncHeaderOffset = () => {
+        const headerHeight = header.getBoundingClientRect().height || 68;
+        header.style.setProperty("--header-height", `${Math.round(headerHeight)}px`);
+      };
+
       const setMenuState = (open) => {
+        if (open) syncHeaderOffset();
         navList.classList.toggle("open", open);
         menuBtn.classList.toggle("is-open", open);
         menuBtn.setAttribute("aria-expanded", String(open));
@@ -161,6 +167,10 @@ const BT_UI = {
 
       navList.querySelectorAll("a").forEach((link) => {
         link.addEventListener("click", () => setMenuState(false));
+      });
+
+      window.addEventListener("resize", () => {
+        if (navList.classList.contains("open")) syncHeaderOffset();
       });
     }
 
