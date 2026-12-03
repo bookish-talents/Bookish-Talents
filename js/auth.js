@@ -20,7 +20,6 @@ async function withButtonLoading(button, loadingText, asyncFn) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Member Login (Authors & Creators)
   const loginForm = document.getElementById("member-login-form");
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
@@ -45,7 +44,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Admin Login
   const adminLoginForm = document.getElementById("admin-login-form");
   if (adminLoginForm) {
     adminLoginForm.addEventListener("submit", async (e) => {
@@ -68,7 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Request Password Reset
   const resetReqForm = document.getElementById("password-reset-request-form");
   if (resetReqForm) {
     resetReqForm.addEventListener("submit", async (e) => {
@@ -87,7 +84,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Complete Password Reset (when token param is present)
   const resetCompleteForm = document.getElementById("password-reset-complete-form");
   const resetToken = BT_UI.getQueryParam("resetToken");
   if (resetCompleteForm && resetToken) {
@@ -113,7 +109,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Creator Account Activation (activate-account.html)
   const activateForm = document.getElementById("activate-account-form");
   if (activateForm) {
     const tokenInput = activateForm.querySelector("[name='token']");
@@ -143,6 +138,3 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
-```[cite: 28]
-
-Select all (`Ctrl + A`), copy, paste over `js/auth.js` in GitHub, and click **Commit changes**.
