@@ -1,12 +1,12 @@
 /* ==========================================================================
    BOOKISH TALENTS — CORE DESIGN SYSTEM & PUBLIC STYLES
    Palette:
-   - Soft Aqua:     #C8F0EF
-   - Lavender:      #E4D3FF
-   - Soft Pink:     #FFB9D5
-   - Lime:          #DDF404
-   - Charcoal Grey: #292929
-   - Warm White:    #FFFDF7
+- Soft Aqua:     #C8F0EF
+- Lavender:      #E4D3FF
+- Soft Pink:     #FFB9D5
+- Lime:          #DDF404
+- Charcoal Grey: #292929
+- Warm White:    #FFFDF7
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
@@ -437,20 +437,28 @@ img { max-width: 100%; display: block; }
 }
 
 .ticker-track {
-  display: inline-block;
+  display: flex;
+  width: max-content;
   animation: tickerScroll 28s linear infinite;
   font-weight: 700;
   font-size: 0.9rem;
   letter-spacing: 0.08em;
+  will-change: transform;
 }
 
-.ticker-track span {
+.ticker-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ticker-group span {
   margin-right: 2.5rem;
 }
 
 @keyframes tickerScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 /* ==========================================================================
