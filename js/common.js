@@ -135,7 +135,7 @@ const BT_UI = {
           <span>Bookish Talents</span>
           <span class="brand-badge">Studio</span>
         </a>
-        <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false">Menu</button>
+        <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-label="Toggle menu">Menu</button>
         <ul class="nav-links" id="nav-links-list">
           ${navItemsHtml}
         </ul>
@@ -145,15 +145,29 @@ const BT_UI = {
     const menuBtn = document.getElementById("mobile-menu-btn");
     const navList = document.getElementById("nav-links-list");
     if (menuBtn && navList) {
+      const setMenuState = (open) => {
+        navList.classList.toggle("open", open);
+        menuBtn.classList.toggle("is-open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        menuBtn.innerHTML = open ? "&times;" : "Menu";
+        document.body.style.overflow = open ? "hidden" : "";
+      };
+
       menuBtn.addEventListener("click", () => {
-        const isOpen = navList.classList.toggle("open");
-        menuBtn.setAttribute("aria-expanded", String(isOpen));
+        const nextOpen = !navList.classList.contains("open");
+        setMenuState(nextOpen);
+      });
+
+      navList.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setMenuState(false));
       });
     }
 
     const logoutBtn = document.getElementById("bt-logout-btn");
     if (logoutBtn) {
       logoutBtn.addEventListener("click", async () => {
+        document.body.style.overflow = "";
         try {
           await BT_API.request("logout", {});
         } catch (e) {}
