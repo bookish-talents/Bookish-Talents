@@ -135,6 +135,8 @@ img { max-width: 100%; display: block; }
   font-size: 1.7rem;
   color: var(--color-charcoal);
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-badge {
@@ -147,6 +149,7 @@ img { max-width: 100%; display: block; }
   font-weight: 700;
   text-transform: uppercase;
   box-shadow: 2px 2px 0 var(--color-charcoal);
+  flex-shrink: 0;
 }
 
 .nav-links {
@@ -172,6 +175,8 @@ img { max-width: 100%; display: block; }
   border: 2px solid transparent;
   cursor: pointer;
   transition: var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .nav-links a:hover, .nav-links a.active {
@@ -188,6 +193,27 @@ img { max-width: 100%; display: block; }
 .nav-links a.nav-cta:hover {
   background-color: var(--color-lime);
   transform: translate(-1px, -1px);
+}
+
+@media (max-width: 1160px) {
+  .nav-bar {
+    padding: 0.85rem 1.1rem;
+    gap: 0.65rem;
+  }
+
+  .brand-logo {
+    font-size: 1.45rem;
+    gap: 0.45rem;
+  }
+
+  .nav-links {
+    gap: 0.25rem;
+  }
+
+  .nav-links a, .nav-links button {
+    padding: 0.45rem 0.72rem;
+    font-size: 0.84rem;
+  }
 }
 
 .mobile-menu-toggle {
@@ -215,7 +241,7 @@ img { max-width: 100%; display: block; }
   min-width: 44px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .mobile-menu-toggle {
     display: inline-flex;
   }
@@ -231,7 +257,7 @@ img { max-width: 100%; display: block; }
     height: calc(100vh - 58px);
     height: calc(100dvh - 58px);
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     justify-content: flex-start;
     gap: 0.65rem;
     padding: 1.25rem 1.5rem 2.5rem;
@@ -254,6 +280,7 @@ img { max-width: 100%; display: block; }
     justify-content: flex-start;
     padding: 0.85rem 1.15rem;
     font-size: 1.05rem;
+    white-space: normal;
   }
 }
 
