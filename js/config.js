@@ -3,7 +3,7 @@
  * Replace API_BASE_URL with your deployed Google Apps Script Web App URL.
  */
 window.BT_CONFIG = {
-  API_BASE_URL: "https://script.google.com/macros/s/AKfycby0QGExALLkaS67bdEUzrHMudZYes4G-mCPqADN6il3ZVmjrCxp8ffIftmcuxfplV9m/exec",
+  API_BASE_URL: "https://script.google.com/macros/s/AKfycbxySvEUvug4O-mqSjY99caLZAKovagw2xOeOh5h8WatabvIy_VIzrseZrLm7O-5HU6JaQ/exec",
   APP_NAME: "Bookish Talents",
   SLOT_PACKAGES: [
     { name: "Starter", slots: 5, price: 15, currency: "USD", durationDays: 365 },
