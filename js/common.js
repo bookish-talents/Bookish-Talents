@@ -148,6 +148,38 @@ const BT_UI = {
   renderFooter() {
     const footer = document.getElementById("site-footer");
     if (!footer) return;
+
+    const session = BT_API.getSession();
+    const role = session ? session.role : null;
+
+    let accountHeading = "Get Started";
+    let accountLinksHtml = `
+      <li><a href="login.html">Member Login</a></li>
+      <li><a href="register.html">Join as an Author</a></li>
+      <li><a href="creator-application.html">Apply as a Creator</a></li>
+    `;
+
+    if (role === "Author") {
+      accountHeading = "My Account";
+      accountLinksHtml = `
+        <li><a href="author-dashboard.html#wishlist">My Wishlist</a></li>
+        <li><a href="author-dashboard.html#messages">My Messages</a></li>
+        <li><a href="author-dashboard.html#settings">Account Settings</a></li>
+      `;
+    } else if (role === "Creator") {
+      accountHeading = "Creator Studio";
+      accountLinksHtml = `
+        <li><a href="creator-dashboard.html">Creator Dashboard</a></li>
+        <li><a href="creator-dashboard.html#messages">My Messages</a></li>
+        <li><a href="creator-dashboard.html#premades">Manage Listings</a></li>
+      `;
+    } else if (role === "Admin") {
+      accountHeading = "Admin";
+      accountLinksHtml = `
+        <li><a href="admin-dashboard.html">Admin Dashboard</a></li>
+      `;
+    }
+
     footer.innerHTML = `
       <div class="container-inner">
         <div class="footer-grid">
@@ -170,25 +202,24 @@ const BT_UI = {
             </ul>
           </div>
           <div>
-            <div class="footer-heading">Community</div>
+            <div class="footer-heading">${accountHeading}</div>
             <ul class="footer-links">
-              <li><a href="register.html">Join as Author or Creator</a></li>
-              <li><a href="creator-application.html">Apply as a Creator</a></li>
-              <li><a href="login.html">Member Login</a></li>
-              <li><a href="contact.html">Contact Support</a></li>
+              ${accountLinksHtml}
             </ul>
           </div>
           <div>
-            <div class="footer-heading">Follow us</div>
+            <div class="footer-heading">Get in Touch</div>
             <ul class="footer-links">
+              <li><a href="contact.html">Send an Enquiry</a></li>
+              <li><a href="mailto:bookishtalents@gmail.com">bookishtalents@gmail.com</a></li>
               <li>
-                <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                <a href="https://instagram.com/bookishtalents" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.5rem;">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                   </svg>
-                  <span>Instagram</span>
+                  <span>@bookishtalents</span>
                 </a>
               </li>
             </ul>
