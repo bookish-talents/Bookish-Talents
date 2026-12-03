@@ -27,9 +27,33 @@ const BT_CREATOR_DASH = {
       window.location.href = "index.html";
     });
 
+    this.ensureArtOriginField();
     await this.refresh();
     await BT_MESSAGING.initDashboardPane("creator-messages-pane");
     this.bindForms();
+  },
+
+  ensureArtOriginField() {
+    const form = document.getElementById("add-premade-form");
+    if (!form || form.querySelector("[name='artOrigin']")) return;
+
+    const group = document.createElement("div");
+    group.className = "form-group";
+    group.innerHTML = `
+      <label>Artwork Type</label>
+      <select name="artOrigin" class="form-control">
+        <option value="Hand-illustrated">Hand-illustrated</option>
+        <option value="Uses stock art">Uses stock art</option>
+      </select>
+    `;
+
+    const genreField = form.querySelector("[name='genre']");
+    const genreGroup = genreField ? genreField.closest(".form-group") : null;
+    if (genreGroup && genreGroup.parentNode) {
+      genreGroup.parentNode.insertBefore(group, genreGroup.nextSibling);
+    } else {
+      form.appendChild(group);
+    }
   },
 
   activateSection(secId) {
@@ -100,7 +124,11 @@ const BT_CREATOR_DASH = {
     }
     tbody.innerHTML = list.map((p) => `
       <tr>
-        <td><strong>${BT_UI.escapeHtml(p.Title)}</strong><br><small>${BT_UI.escapeHtml(p.Category)}</small></td>
+        <td>
+          <strong>${BT_UI.escapeHtml(p.Title)}</strong><br>
+          <small>${BT_UI.escapeHtml(p.Category)}</small>
+          ${p.ArtOrigin ? `<br><span class="sticker-tag sticker-aqua" style="margin-top:0.25rem;">${BT_UI.escapeHtml(p.ArtOrigin)}</span>` : ""}
+        </td>
         <td>$${Number(p.Price || 0).toFixed(0)}</td>
         <td>
           <select class="form-control" style="padding:0.35rem; width:auto;" onchange="BT_CREATOR_DASH.changeAvailability('${BT_UI.escapeHtml(p.ID)}', this.value)">
@@ -223,12 +251,14 @@ const BT_CREATOR_DASH = {
       e.preventDefault();
       const f = e.target;
       const files = [...f.querySelector("[name='images']").files].slice(0, 5);
+      const artOriginField = f.querySelector("[name='artOrigin']");
       try {
         const encodedImages = await Promise.all(files.map((file) => BT_UI.fileToBase64(file)));
         const payload = {
           title: f.querySelector("[name='title']").value.trim(),
           category: f.querySelector("[name='category']").value,
           genre: f.querySelector("[name='genre']").value.trim(),
+          artOrigin: artOriginField ? artOriginField.value : "",
           description: f.querySelector("[name='description']").value.trim(),
           price: Number(f.querySelector("[name='price']").value),
           keywords: f.querySelector("[name='keywords']").value.trim(),
