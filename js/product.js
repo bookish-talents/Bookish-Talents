@@ -39,6 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             ${isFeatured ? `<span class="sticker-tag">Featured</span>` : ""}
             <span class="sticker-tag sticker-lavender">${BT_UI.escapeHtml(item.Category)}</span>
             ${item.Genre ? `<span class="sticker-tag sticker-aqua">${BT_UI.escapeHtml(item.Genre)}</span>` : ""}
+            ${BT_UI.artOriginTag(item)}
             <span class="sticker-tag ${avail === 'Sold' ? 'sticker-charcoal' : 'sticker-pink'}">${BT_UI.escapeHtml(avail)}</span>
           </div>
 
