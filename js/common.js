@@ -59,6 +59,24 @@ const BT_UI = {
     return `<span class="verified-badge" title="Verified Creator Profile">&#10003; Verified</span>`;
   },
 
+  artOriginTag(item) {
+    const raw = String(
+      item.ArtOrigin || item.ArtType || item.ArtworkType || item.ArtSource || ""
+    ).trim();
+    if (!raw) return "";
+
+    const lower = raw.toLowerCase();
+    const isHandIllustrated =
+      lower.includes("hand") || lower.includes("illustrat") || lower.includes("custom");
+    const isStockArt = lower.includes("stock");
+
+    if (!isHandIllustrated && !isStockArt) return "";
+
+    const label = isHandIllustrated ? "Hand-illustrated" : "Uses stock art";
+    const badgeClass = isHandIllustrated ? "sticker-tag sticker-pink" : "sticker-tag sticker-aqua";
+    return `<span class="${badgeClass}">${this.escapeHtml(label)}</span>`;
+  },
+
   renderNavbar() {
     const header = document.getElementById("site-header");
     if (!header) return;
@@ -250,6 +268,7 @@ const BT_UI = {
             <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
               ${isFeatured ? `<span class="sticker-tag">Featured</span>` : ""}
               <span class="sticker-tag ${availClass}">${avail}</span>
+              ${this.artOriginTag(item)}
             </div>
             <button type="button" class="wishlist-heart-btn ${isSaved ? 'saved' : ''}"
               data-wish-type="Premade" data-wish-id="${this.escapeHtml(item.ID)}" data-wish-creator="${this.escapeHtml(item.CreatorID)}"
