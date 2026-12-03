@@ -1,26 +1,47 @@
 /**
  * Bookish Talents — Login, Admin Login, Password Recovery & Creator Activation
  */
+async function withButtonLoading(button, loadingText, asyncFn) {
+  const originalHtml = button ? button.innerHTML : "";
+  if (button) {
+    button.disabled = true;
+    button.classList.add("is-loading");
+    button.innerHTML = `<span class="bt-spinner"></span> ${BT_UI.escapeHtml(loadingText)}`;
+  }
+  try {
+    return await asyncFn();
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.classList.remove("is-loading");
+      button.innerHTML = originalHtml;
+    }
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   // Member Login (Authors & Creators)
   const loginForm = document.getElementById("member-login-form");
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = loginForm.querySelector("button[type='submit']");
       const email = loginForm.querySelector("[name='email']").value.trim();
       const password = loginForm.querySelector("[name='password']").value;
-      try {
-        const session = await BT_API.request("login", { email, password, portal: "member" });
-        BT_API.setSession(session);
-        const redirect = BT_UI.getQueryParam("redirect");
-        if (redirect) {
-          window.location.href = redirect;
-        } else {
-          window.location.href = "index.html";
+      await withButtonLoading(submitBtn, "Signing in...", async () => {
+        try {
+          const session = await BT_API.request("login", { email, password, portal: "member" });
+          BT_API.setSession(session);
+          const redirect = BT_UI.getQueryParam("redirect");
+          if (redirect) {
+            window.location.href = redirect;
+          } else {
+            window.location.href = "index.html";
+          }
+        } catch (err) {
+          BT_UI.toast(err.message);
         }
-      } catch (err) {
-        BT_UI.toast(err.message);
-      }
+      });
     });
   }
 
@@ -29,18 +50,21 @@ document.addEventListener("DOMContentLoaded", () => {
   if (adminLoginForm) {
     adminLoginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = adminLoginForm.querySelector("button[type='submit']");
       const email = adminLoginForm.querySelector("[name='email']").value.trim();
       const password = adminLoginForm.querySelector("[name='password']").value;
-      try {
-        const session = await BT_API.request("login", { email, password, portal: "admin" });
-        if (session.role !== "Admin") {
-          throw new Error("This login is restricted to platform administrators.");
+      await withButtonLoading(submitBtn, "Authenticating...", async () => {
+        try {
+          const session = await BT_API.request("login", { email, password, portal: "admin" });
+          if (session.role !== "Admin") {
+            throw new Error("This login is restricted to platform administrators.");
+          }
+          BT_API.setSession(session);
+          window.location.href = "admin-dashboard.html";
+        } catch (err) {
+          BT_UI.toast(err.message);
         }
-        BT_API.setSession(session);
-        window.location.href = "admin-dashboard.html";
-      } catch (err) {
-        BT_UI.toast(err.message);
-      }
+      });
     });
   }
 
@@ -49,14 +73,17 @@ document.addEventListener("DOMContentLoaded", () => {
   if (resetReqForm) {
     resetReqForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = resetReqForm.querySelector("button[type='submit']");
       const email = resetReqForm.querySelector("[name='email']").value.trim();
-      try {
-        await BT_API.request("requestPasswordReset", { email });
-        BT_UI.toast("If an account exists for that email, reset instructions have been sent.");
-        resetReqForm.reset();
-      } catch (err) {
-        BT_UI.toast(err.message);
-      }
+      await withButtonLoading(submitBtn, "Sending link...", async () => {
+        try {
+          await BT_API.request("requestPasswordReset", { email });
+          BT_UI.toast("If an account exists for that email, reset instructions have been sent.");
+          resetReqForm.reset();
+        } catch (err) {
+          BT_UI.toast(err.message);
+        }
+      });
     });
   }
 
@@ -67,19 +94,22 @@ document.addEventListener("DOMContentLoaded", () => {
     resetCompleteForm.style.display = "block";
     resetCompleteForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = resetCompleteForm.querySelector("button[type='submit']");
       const newPassword = resetCompleteForm.querySelector("[name='newPassword']").value;
       const confirmPassword = resetCompleteForm.querySelector("[name='confirmPassword']").value;
       if (newPassword !== confirmPassword) {
         BT_UI.toast("Passwords do not match.");
         return;
       }
-      try {
-        await BT_API.request("resetPassword", { token: resetToken, newPassword });
-        BT_UI.toast("Password updated! Please log in.");
-        window.location.href = "login.html";
-      } catch (err) {
-        BT_UI.toast(err.message);
-      }
+      await withButtonLoading(submitBtn, "Updating...", async () => {
+        try {
+          await BT_API.request("resetPassword", { token: resetToken, newPassword });
+          BT_UI.toast("Password updated! Please log in.");
+          window.location.href = "login.html";
+        } catch (err) {
+          BT_UI.toast(err.message);
+        }
+      });
     });
   }
 
@@ -92,6 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     activateForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = activateForm.querySelector("button[type='submit']");
       const token = tokenInput.value.trim();
       const password = activateForm.querySelector("[name='password']").value;
       const confirm = activateForm.querySelector("[name='confirmPassword']").value;
@@ -99,14 +130,19 @@ document.addEventListener("DOMContentLoaded", () => {
         BT_UI.toast("Passwords do not match.");
         return;
       }
-      try {
-        const session = await BT_API.request("activateCreatorAccount", { token, password });
-        BT_API.setSession(session);
-        BT_UI.toast("Account activated! Welcome to Bookish Talents.");
-        window.location.href = "creator-dashboard.html";
-      } catch (err) {
-        BT_UI.toast(err.message);
-      }
+      await withButtonLoading(submitBtn, "Activating...", async () => {
+        try {
+          const session = await BT_API.request("activateCreatorAccount", { token, password });
+          BT_API.setSession(session);
+          BT_UI.toast("Account activated! Welcome to Bookish Talents.");
+          window.location.href = "creator-dashboard.html";
+        } catch (err) {
+          BT_UI.toast(err.message);
+        }
+      });
     });
   }
 });
+```[cite: 28]
+
+Select all (`Ctrl + A`), copy, paste over `js/auth.js` in GitHub, and click **Commit changes**.
