@@ -37,18 +37,21 @@
   .nav-links {
     display: none;
     position: fixed;
-    inset: 0;
+    top: var(--header-height, 68px);
+    right: 0;
+    bottom: 0;
+    left: 0;
     width: 100vw;
-    height: 100vh;
-    height: 100dvh;
+    height: calc(100vh - var(--header-height, 68px));
+    height: calc(100dvh - var(--header-height, 68px));
     background: var(--color-warm-white);
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    padding: 5.5rem 1.5rem 2.5rem;
+    padding: 1.25rem 1.5rem 2.5rem;
     gap: 0.65rem;
     overflow-y: auto;
-    z-index: 1001;
+    z-index: 999;
   }
 
   .nav-links.open {
