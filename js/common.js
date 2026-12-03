@@ -146,9 +146,12 @@ const BT_UI = {
     const navList = document.getElementById("nav-links-list");
     if (menuBtn && navList) {
       const syncHeaderOffset = () => {
-        const headerHeight = header.getBoundingClientRect().height || 68;
-        header.style.setProperty("--header-height", `${Math.round(headerHeight)}px`);
+        const rect = header.getBoundingClientRect();
+        const height = Math.round(rect.height || 64);
+        document.documentElement.style.setProperty("--header-height", `${height}px`);
       };
+
+      syncHeaderOffset();
 
       const setMenuState = (open) => {
         if (open) syncHeaderOffset();
