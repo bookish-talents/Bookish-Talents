@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Premades — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="browse">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <section class="section-full section-aqua" style="padding:3rem 1.5rem; border-bottom:2px solid var(--color-charcoal);">
+      <div class="container-inner">
+        <span class="sticker-tag sticker-pink">Ready-to-Use Designs</span>
+        <h1 style="margin-top:0.5rem;">Browse Premade Designs</h1>
+        <p style="max-width:650px; margin-bottom:0;">Unique premade book covers, character art, maps, and brand kits created by independent bookish artists.</p>
+      </div>
+    </section>
+
+    <section class="section-full section-warm">
+      <div class="container-inner">
+        <div class="filter-bar">
+          <div class="form-group" style="margin:0;">
+            <label>Search</label>
+            <input type="search" id="filter-search" class="form-control" placeholder="Title, keyword, creator..." />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Category</label>
+            <select id="filter-category" class="form-control"><option value="">All Categories</option></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Genre</label>
+            <input type="text" id="filter-genre" class="form-control" placeholder="Fantasy, Romance..." />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Price</label>
+            <select id="filter-price" class="form-control">
+              <option value="">Any Price</option>
+              <option value="under50">Under $50</option>
+              <option value="50to150">$50 – $150</option>
+              <option value="over150">Over $150</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Availability</label>
+            <select id="filter-availability" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="Available">Available</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Sold">Sold</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Creator</label>
+            <select id="filter-creator" class="form-control"><option value="">All Creators</option></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Sort By</label>
+            <select id="filter-sort" class="form-control">
+              <option value="random">Random (Featured First)</option>
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="premades-grid" class="cards-grid"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/marketplace.js"></script>
+</body>
+</html>

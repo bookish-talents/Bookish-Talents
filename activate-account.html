@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activate Creator Account — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="activate-account">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <section class="section-full section-lavender">
+      <div class="container-inner" style="max-width:520px;">
+        <div class="collage-card">
+          <span class="sticker-tag sticker-lime">Creator Onboarding</span>
+          <h1 style="font-size:2.2rem; margin-top:0.6rem;">Activate Your Creator Studio</h1>
+          <p>Set your password using the one-time activation token from your approval email.</p>
+          <form id="activate-account-form">
+            <div class="form-group"><label>Activation Token</label><input type="text" name="token" class="form-control" required /></div>
+            <div class="form-group"><label>Create Password (min. 8 characters)</label><input type="password" name="password" class="form-control" minlength="8" required /></div>
+            <div class="form-group"><label>Confirm Password</label><input type="password" name="confirmPassword" class="form-control" minlength="8" required /></div>
+            <button type="submit" class="btn btn-pink" style="width:100%;">Activate &amp; Enter Dashboard</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

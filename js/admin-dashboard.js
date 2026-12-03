@@ -1,0 +1,405 @@
+/**
+ * Bookish Talents — Admin Dashboard (admin-dashboard.html)
+ */
+const BT_ADMIN = {
+  state: null,
+
+  async init() {
+    const session = BT_API.getSession();
+    if (!session || session.role !== "Admin") {
+      window.location.href = "admin-login.html";
+      return;
+    }
+
+    document.querySelectorAll(".sidebar-nav-btn[data-sec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sidebar-nav-btn[data-sec]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".dash-section").forEach((s) => s.classList.toggle("active", s.id === `sec-${btn.dataset.sec}`));
+      });
+    });
+
+    document.getElementById("admin-logout-btn").addEventListener("click", async () => {
+      try { await BT_API.request("logout", {}); } catch (e) {}
+      BT_API.clearSession();
+      window.location.href = "admin-login.html";
+    });
+
+    const catForm = document.getElementById("admin-add-category-form");
+    if (catForm) {
+      catForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await BT_API.request("manageCategories", {
+            subAction: "add",
+            categoryName: catForm.querySelector("[name='categoryName']").value.trim(),
+            categoryType: catForm.querySelector("[name='categoryType']").value,
+            description: catForm.querySelector("[name='description']").value.trim(),
+            displayOrder: Number(catForm.querySelector("[name='displayOrder']").value || 1)
+          });
+          catForm.reset();
+          BT_UI.toast("Category added.");
+          await this.refresh();
+        } catch (err) {
+          BT_UI.toast(err.message);
+        }
+      });
+    }
+
+    await this.refresh();
+  },
+
+  async refresh() {
+    try {
+      const data = await BT_API.request("getAdminDashboard", {});
+      this.state = data;
+      this.renderOverview();
+      this.renderApplications();
+      this.renderCreators();
+      this.renderVerifications();
+      this.renderPremades();
+      this.renderServices();
+      this.renderFeaturedRequests();
+      this.renderSlotRequests();
+      this.renderAuthors();
+      this.renderMessages();
+      this.renderCategories();
+      this.renderFeed();
+      this.renderLog();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderOverview() {
+    const s = this.state.stats || {};
+    const map = {
+      "a-total-creators": s.totalCreators,
+      "a-active-creators": s.activeCreators,
+      "a-inactive-creators": s.inactiveCreators,
+      "a-pending-apps": s.pendingApplications,
+      "a-total-authors": s.totalAuthors,
+      "a-total-premades": s.totalPremades,
+      "a-total-services": s.totalServices,
+      "a-pending-listings": s.pendingApprovals,
+      "a-avail-premades": s.availablePremades,
+      "a-sold-premades": s.soldPremades,
+      "a-hold-premades": s.onHoldPremades,
+      "a-pending-verif": s.pendingVerifications,
+      "a-pending-featured": s.pendingFeaturedRequests,
+      "a-pending-slots": s.pendingSlotRequests,
+      "a-reported-msgs": s.reportedMessages
+    };
+    Object.entries(map).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val ?? 0;
+    });
+  },
+
+  renderApplications() {
+    const tbody = document.getElementById("admin-apps-tbody");
+    const apps = this.state.applications || [];
+    tbody.innerHTML = apps.length ? apps.map((a) => `
+      <tr>
+        <td><strong>${BT_UI.escapeHtml(a.ApplicantName)}</strong><br><small>${BT_UI.escapeHtml(a.Email)} (@${BT_UI.escapeHtml(a.UsernamePreference)})</small></td>
+        <td>${BT_UI.escapeHtml(a.ServiceCategories)}<br><small>${BT_UI.escapeHtml(a.PortfolioURL)}</small></td>
+        <td><span class="sticker-tag sticker-lavender">${BT_UI.escapeHtml(a.ApplicationStatus)}</span></td>
+        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.appAction('approveApplication','${BT_UI.escapeHtml(a.ApplicationID)}')">Approve</button>
+          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.appAction('rejectApplication','${BT_UI.escapeHtml(a.ApplicationID)}')">Reject</button>
+          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.appAction('resendCreatorInvitation','${BT_UI.escapeHtml(a.ApplicationID)}')">Resend Invite</button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No creator applications.</td></tr>`;
+  },
+
+  async appAction(actionName, applicationId) {
+    try {
+      await BT_API.request(actionName, { applicationId });
+      BT_UI.toast(`Action "${actionName}" completed.`);
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderCreators() {
+    const tbody = document.getElementById("admin-creators-tbody");
+    const list = this.state.creators || [];
+    tbody.innerHTML = list.length ? list.map((c) => `
+      <tr>
+        <td><strong>${BT_UI.escapeHtml(c.CreatorName)}</strong> (@${BT_UI.escapeHtml(c.Username)}) ${BT_UI.verifiedBadge(c.IsVerified)}</td>
+        <td>${BT_UI.escapeHtml(c.AccountStatus)}</td>
+        <td>Free: ${c.FreeSlots || 10} | Bonus: ${c.ManualBonusSlots || 0}</td>
+        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.adjustSlots('${BT_UI.escapeHtml(c.CreatorID)}')">Adjust Bonus Slots</button>
+          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleCreator('${BT_UI.escapeHtml(c.CreatorID)}','${c.AccountStatus === 'Active' ? 'Suspended' : 'Active'}')">
+            ${c.AccountStatus === 'Active' ? 'Suspend' : 'Activate'}
+          </button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No creators found.</td></tr>`;
+  },
+
+  async adjustSlots(creatorId) {
+    const val = prompt("Enter total Manual Bonus Slots for this creator (e.g., 5):");
+    if (val === null) return;
+    try {
+      await BT_API.request("updateCreatorSlotAllocation", { creatorId, manualBonusSlots: Number(val) });
+      BT_UI.toast("Creator slot allocation updated.");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  async toggleCreator(creatorId, accountStatus) {
+    try {
+      await BT_API.request("updateCreator", { creatorId, accountStatus });
+      BT_UI.toast(`Creator status set to ${accountStatus}.`);
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderVerifications() {
+    const tbody = document.getElementById("admin-verif-tbody");
+    const list = this.state.verificationRequests || [];
+    tbody.innerHTML = list.length ? list.map((v) => `
+      <tr>
+        <td>${BT_UI.escapeHtml(v.CreatorID)} — ${BT_UI.escapeHtml(v.ApplicantDetails)}</td>
+        <td><a href="${BT_UI.escapeHtml(v.PortfolioURL)}" target="_blank" rel="noopener">${BT_UI.escapeHtml(v.PortfolioURL)}</a></td>
+        <td>${BT_UI.escapeHtml(v.Status)}</td>
+        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verified')">Approve</button>
+          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verification Declined')">Decline</button>
+          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','More Information Required')">Request Info</button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No verification requests.</td></tr>`;
+  },
+
+  async reviewVerif(requestId, status) {
+    const notes = prompt("Optional admin review notes:") || "";
+    try {
+      await BT_API.request("reviewVerificationRequest", { requestId, status, adminNotes: notes });
+      BT_UI.toast(`Verification marked as ${status}.`);
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderPremades() {
+    const tbody = document.getElementById("admin-premades-tbody");
+    const list = this.state.premades || [];
+    tbody.innerHTML = list.length ? list.map((p) => `
+      <tr>
+        <td><strong>${BT_UI.escapeHtml(p.Title)}</strong><br><small>${BT_UI.escapeHtml(p.CreatorName)} &bull; ${BT_UI.escapeHtml(p.Category)}</small></td>
+        <td>$${Number(p.Price || 0).toFixed(0)}</td>
+        <td>${BT_UI.escapeHtml(p.ApprovalStatus)} (${BT_UI.escapeHtml(p.Availability)})</td>
+        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.listingAction('approvePremade','${BT_UI.escapeHtml(p.CreatorID)}','${BT_UI.escapeHtml(p.ID)}')">Approve</button>
+          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.listingAction('rejectPremade','${BT_UI.escapeHtml(p.CreatorID)}','${BT_UI.escapeHtml(p.ID)}')">Reject</button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No premades across creators.</td></tr>`;
+  },
+
+  renderServices() {
+    const tbody = document.getElementById("admin-services-tbody");
+    const list = this.state.services || [];
+    tbody.innerHTML = list.length ? list.map((s) => `
+      <tr>
+        <td><strong>${BT_UI.escapeHtml(s.Title)}</strong><br><small>${BT_UI.escapeHtml(s.CreatorName)} &bull; ${BT_UI.escapeHtml(s.Category)}</small></td>
+        <td>${BT_UI.formatServicePrice(s)}</td>
+        <td>${BT_UI.escapeHtml(s.ApprovalStatus)}</td>
+        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.listingAction('approveService','${BT_UI.escapeHtml(s.CreatorID)}','${BT_UI.escapeHtml(s.ServiceID)}')">Approve</button>
+          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.listingAction('rejectService','${BT_UI.escapeHtml(s.CreatorID)}','${BT_UI.escapeHtml(s.ServiceID)}')">Reject</button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No services across creators.</td></tr>`;
+  },
+
+  async listingAction(actionName, creatorId, itemId) {
+    try {
+      await BT_API.request(actionName, { creatorId, itemId });
+      BT_UI.toast("Listing status updated.");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderFeaturedRequests() {
+    const tbody = document.getElementById("admin-featured-tbody");
+    const list = this.state.featuredRequests || [];
+    tbody.innerHTML = list.length ? list.map((r) => `
+      <tr>
+        <td><strong>${BT_UI.escapeHtml(r.RequestID)}</strong><br><small>${BT_UI.escapeHtml(r.CreatorID)} &bull; ${BT_UI.escapeHtml(r.ItemType)} (${BT_UI.escapeHtml(r.ItemID)})</small></td>
+        <td>$${r.Amount} ${r.Currency}<br><small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small></td>
+        <td>${BT_UI.escapeHtml(r.RequestStatus)} / ${BT_UI.escapeHtml(r.PaymentStatus)}</td>
+        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Featured','${BT_UI.escapeHtml(r.RequestID)}')">Record Invoice Sent</button>
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.confirmPayment('Featured','${BT_UI.escapeHtml(r.RequestID)}')">Confirm Payment &amp; Activate</button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No featured listing requests.</td></tr>`;
+  },
+
+  renderSlotRequests() {
+    const tbody = document.getElementById("admin-slots-tbody");
+    const list = this.state.slotPurchaseRequests || [];
+    tbody.innerHTML = list.length ? list.map((r) => `
+      <tr>
+        <td><strong>${BT_UI.escapeHtml(r.PackageName)}</strong> (+${r.AdditionalSlots} slots)<br><small>Creator: ${BT_UI.escapeHtml(r.CreatorID)}</small></td>
+        <td>$${r.Amount} ${r.Currency}<br><small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small></td>
+        <td>${BT_UI.escapeHtml(r.RequestStatus)} / ${BT_UI.escapeHtml(r.PaymentStatus)}</td>
+        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Slots','${BT_UI.escapeHtml(r.RequestID)}')">Record Invoice Sent</button>
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.confirmPayment('Slots','${BT_UI.escapeHtml(r.RequestID)}')">Confirm Payment &amp; Activate</button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No slot purchase requests.</td></tr>`;
+  },
+
+  async recordInvoice(requestType, requestId) {
+    const invoiceId = prompt("Enter PayPal Invoice ID:");
+    if (!invoiceId) return;
+    const invoiceReference = prompt("Optional Invoice Reference or URL:") || "";
+    try {
+      await BT_API.request("markInvoiceSent", {
+        requestType,
+        requestId,
+        invoiceId,
+        invoiceDate: new Date().toISOString(),
+        invoiceReference
+      });
+      BT_UI.toast("PayPal invoice recorded as Sent.");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  async confirmPayment(requestType, requestId) {
+    if (!confirm("Confirm manual PayPal payment has been received and activate benefit now?")) return;
+    try {
+      await BT_API.request("confirmManualPayment", { requestType, requestId });
+      BT_UI.toast("Payment confirmed and benefit activated!");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderAuthors() {
+    const tbody = document.getElementById("admin-authors-tbody");
+    const list = this.state.authors || [];
+    tbody.innerHTML = list.length ? list.map((a) => `
+      <tr>
+        <td><strong>${BT_UI.escapeHtml(a.FullName)}</strong><br><small>${BT_UI.escapeHtml(a.Email)}</small></td>
+        <td>${BT_UI.escapeHtml(a.AccountStatus)}</td>
+        <td>
+          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleAuthor('${BT_UI.escapeHtml(a.AuthorID)}','${a.AccountStatus === 'Active' ? 'Suspended' : 'Active'}')">
+            ${a.AccountStatus === 'Active' ? 'Suspend' : 'Reactivate'}
+          </button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="3">No authors registered yet.</td></tr>`;
+  },
+
+  async toggleAuthor(authorId, accountStatus) {
+    try {
+      await BT_API.request("updateAuthorStatus", { authorId, accountStatus });
+      BT_UI.toast(`Author status set to ${accountStatus}.`);
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderMessages() {
+    const tbody = document.getElementById("admin-messages-tbody");
+    const msgs = this.state.messages || [];
+    tbody.innerHTML = msgs.length ? msgs.slice(0, 50).map((m) => `
+      <tr>
+        <td>${BT_UI.escapeHtml(m.ConversationID)}</td>
+        <td>${BT_UI.escapeHtml(m.SenderRole)} (${BT_UI.escapeHtml(m.SenderID)})</td>
+        <td>${BT_UI.escapeHtml(m.MessageText)}</td>
+        <td>${BT_UI.formatDate(m.Timestamp)}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No private messages recorded yet.</td></tr>`;
+  },
+
+  renderCategories() {
+    const tbody = document.getElementById("admin-categories-tbody");
+    const cats = this.state.categories || [];
+    tbody.innerHTML = cats.map((c) => `
+      <tr>
+        <td><strong>${BT_UI.escapeHtml(c.CategoryName)}</strong></td>
+        <td>${BT_UI.escapeHtml(c.CategoryType)}</td>
+        <td>${BT_UI.escapeHtml(String(c.Active))}</td>
+        <td>
+          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleCategory('${BT_UI.escapeHtml(c.CategoryID)}','${String(c.Active).toLowerCase() === 'true' ? 'false' : 'true'}')">
+            ${String(c.Active).toLowerCase() === 'true' ? 'Deactivate' : 'Activate'}
+          </button>
+        </td>
+      </tr>
+    `).join("");
+  },
+
+  async toggleCategory(categoryId, active) {
+    try {
+      await BT_API.request("manageCategories", { subAction: "toggle", categoryId, active });
+      BT_UI.toast("Category updated.");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderFeed() {
+    const tbody = document.getElementById("admin-feed-tbody");
+    const entries = this.state.activityFeed || [];
+    tbody.innerHTML = entries.length ? entries.map((e) => `
+      <tr>
+        <td>${BT_UI.escapeHtml(e.ActivityType)}</td>
+        <td><strong>${BT_UI.escapeHtml(e.Title)}</strong><br><small>${BT_UI.escapeHtml(e.Description)}</small></td>
+        <td>${BT_UI.escapeHtml(e.Status)}</td>
+        <td>
+          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.hideFeed('${BT_UI.escapeHtml(e.ActivityID)}','${e.Status === 'Active' ? 'Hidden' : 'Active'}')">
+            ${e.Status === 'Active' ? 'Hide' : 'Restore'}
+          </button>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No feed items yet.</td></tr>`;
+  },
+
+  async hideFeed(activityId, status) {
+    try {
+      await BT_API.request("moderateActivityEntry", { activityId, status });
+      BT_UI.toast(`Feed item ${status}.`);
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  renderLog() {
+    const tbody = document.getElementById("admin-log-tbody");
+    const logs = this.state.activityLog || [];
+    tbody.innerHTML = logs.length ? logs.slice(0, 50).map((l) => `
+      <tr>
+        <td>${BT_UI.formatDate(l.Timestamp)}</td>
+        <td>${BT_UI.escapeHtml(l.AdminID)}</td>
+        <td><strong>${BT_UI.escapeHtml(l.Action)}</strong></td>
+        <td>${BT_UI.escapeHtml(l.TargetType)} (${BT_UI.escapeHtml(l.TargetID)}) — ${BT_UI.escapeHtml(l.Details)}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="4">No admin logs recorded yet.</td></tr>`;
+  }
+};
+
+document.addEventListener("DOMContentLoaded", () => BT_ADMIN.init());

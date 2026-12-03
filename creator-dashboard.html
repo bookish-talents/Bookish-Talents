@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Dashboard — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="creator-dashboard">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <div class="dashboard-shell">
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-role-badge">Creator Studio</div>
+        <button type="button" class="sidebar-nav-btn active" data-sec="overview">Overview</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="premades">My Premades</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="services">My Services</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="messages">Messages</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="profile">Edit Profile</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="verification">Profile Verification</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="slots">Get More Slots</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="settings">Account Settings</button>
+        <button type="button" class="sidebar-nav-btn" id="creator-logout-btn">Logout</button>
+      </aside>
+
+      <div class="dashboard-main">
+        <!-- 1. Overview -->
+        <section id="sec-overview" class="dash-section active">
+          <h1>Creator Overview</h1>
+
+          <div class="slot-meter-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <strong>Your Shared Listing Slots (Premades + Services)</strong>
+              <span id="slot-summary-text" style="font-weight:700;">10 Free + 0 Additional = 10 Total</span>
+            </div>
+            <div class="slot-progress-track">
+              <div class="slot-progress-fill" id="slot-progress-fill" style="width:0%;"></div>
+            </div>
+            <p id="slot-limit-warning" style="display:none; color:var(--color-danger); font-weight:700; margin:0.5rem 0 0;">
+              You have used all your available listing slots. Request an additional slot package to publish more premades or services.
+            </p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-number" id="c-stat-total-premades">0</div><div class="stat-label">Total Premades</div></div>
+            <div class="stat-card aqua"><div class="stat-number" id="c-stat-avail-premades">0</div><div class="stat-label">Available Premades</div></div>
+            <div class="stat-card pink"><div class="stat-number" id="c-stat-sold-premades">0</div><div class="stat-label">Sold Premades</div></div>
+            <div class="stat-card lavender"><div class="stat-number" id="c-stat-hold-premades">0</div><div class="stat-label">On Hold Premades</div></div>
+            <div class="stat-card"><div class="stat-number" id="c-stat-total-services">0</div><div class="stat-label">Total Services</div></div>
+            <div class="stat-card lime"><div class="stat-number" id="c-stat-pending-listings">0</div><div class="stat-label">Pending Approval</div></div>
+            <div class="stat-card aqua"><div class="stat-number" id="c-stat-featured">0</div><div class="stat-label">Active Featured</div></div>
+            <div class="stat-card"><div class="stat-number" style="font-size:1.35rem;" id="c-stat-verification">Not Requested</div><div class="stat-label">Verification Status</div></div>
+          </div>
+        </section>
+
+        <!-- 2. My Premades -->
+        <section id="sec-premades" class="dash-section">
+          <div class="section-header-row">
+            <h1>My Premades</h1>
+            <button type="button" id="open-add-premade-btn" class="btn btn-pink" onclick="document.getElementById('add-premade-modal').classList.add('open')">+ Add Premade</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Premade</th><th>Price</th><th>Availability</th><th>Approval</th><th>Featured</th><th>Actions</th></tr></thead>
+              <tbody id="creator-premades-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. My Services -->
+        <section id="sec-services" class="dash-section">
+          <div class="section-header-row">
+            <h1>My Services</h1>
+            <button type="button" id="open-add-service-btn" class="btn btn-lime" onclick="document.getElementById('add-service-modal').classList.add('open')">+ Add Service</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Service</th><th>Pricing</th><th>Approval</th><th>Featured</th><th>Add-Ons</th><th>Actions</th></tr></thead>
+              <tbody id="creator-services-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Messages -->
+        <section id="sec-messages" class="dash-section">
+          <h1>Author Messages</h1>
+          <div id="creator-messages-pane"></div>
+        </section>
+
+        <!-- 5. Edit Profile -->
+        <section id="sec-profile" class="dash-section">
+          <h1>Edit Creator Profile</h1>
+          <div class="collage-card" style="max-width:740px;">
+            <form id="creator-edit-profile-form">
+              <div class="form-group"><label>Creator / Studio Name</label><input type="text" name="creatorName" class="form-control" required /></div>
+              <div class="form-group"><label>Tagline</label><input type="text" name="tagline" class="form-control" /></div>
+              <div class="form-group"><label>Bio</label><textarea name="bio" class="form-control" rows="4"></textarea></div>
+              <div class="form-group"><label>Profile Image (JPG/PNG/WEBP)</label><input type="file" name="profileImage" class="form-control" accept="image/jpeg,image/png,image/webp" /></div>
+              <div class="form-group"><label>Instagram URL</label><input type="url" name="instagram" class="form-control" /></div>
+              <div class="form-group"><label>Website URL</label><input type="url" name="website" class="form-control" /></div>
+              <div class="form-group"><label>Public Contact Email (Optional)</label><input type="email" name="publicEmail" class="form-control" /></div>
+              <div class="form-group">
+                <label>Commission Availability</label>
+                <select name="commissionStatus" class="form-control">
+                  <option value="Open">Open</option>
+                  <option value="Limited">Limited</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-pink">Save Profile</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 6. Profile Verification -->
+        <section id="sec-verification" class="dash-section">
+          <h1>Profile Verification</h1>
+          <div class="collage-card" style="max-width:740px;">
+            <p>Current Verification Status: <span class="sticker-tag sticker-lime" id="verif-current-status">Not Requested</span></p>
+            <p style="font-size:0.9rem; color:var(--color-charcoal-soft);">Verification confirms your active creative identity and portfolio links on Bookish Talents. Do not submit sensitive government IDs.</p>
+            <form id="verification-request-form">
+              <div class="form-group"><label>Full Name or Registered Business Name *</label><input type="text" name="applicantDetails" class="form-control" required /></div>
+              <div class="form-group"><label>Portfolio URL *</label><input type="url" name="portfolioUrl" class="form-control" required /></div>
+              <div class="form-group"><label>Website or Professional Social Profile *</label><input type="url" name="supportingLinks" class="form-control" required /></div>
+              <div class="form-group"><label>Short Explanation of Your Creative Work *</label><textarea name="explanation" class="form-control" rows="3" required></textarea></div>
+              <button type="submit" class="btn btn-pink">Request Verification</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 7. Get More Slots & Paid Promotions -->
+        <section id="sec-slots" class="dash-section">
+          <h1>Get More Listing Slots</h1>
+          <p>Every approved creator starts with 10 free shared listing slots. Need more room? Request an annual slot package below. Invoices are sent manually via PayPal within 24 hours.</p>
+          <div id="slot-packages-cards" class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));"></div>
+
+          <h2>My Slot Package Requests</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Package</th><th>Amount</th><th>Request Status</th><th>Payment Status</th><th>Expiry Date</th></tr></thead>
+              <tbody id="creator-slot-requests-tbody"></tbody>
+            </table>
+          </div>
+
+          <h2>My Featured Listing Requests ($10 / 30 Days)</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Listing</th><th>Amount</th><th>Request Status</th><th>Payment Status</th><th>Featured Until</th></tr></thead>
+              <tbody id="creator-featured-requests-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. Account Settings -->
+        <section id="sec-settings" class="dash-section">
+          <h1>Account Settings</h1>
+          <div class="collage-card" style="max-width:520px;">
+            <h3>Change Password</h3>
+            <form id="creator-password-form">
+              <div class="form-group"><label>Current Password</label><input type="password" name="currentPassword" class="form-control" required /></div>
+              <div class="form-group"><label>New Password</label><input type="password" name="newPassword" class="form-control" minlength="8" required /></div>
+              <button type="submit" class="btn btn-lime">Update Password</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal: Add Premade -->
+    <div id="add-premade-modal" class="modal-backdrop">
+      <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="margin:0;">Add New Premade</h3>
+          <button type="button" class="btn btn-sm btn-white" onclick="document.getElementById('add-premade-modal').classList.remove('open')">Close</button>
+        </div>
+        <form id="add-premade-form">
+          <div class="form-group"><label>Title *</label><input type="text" name="title" class="form-control" required /></div>
+          <div class="form-group"><label>Category *</label><select name="category" id="premade-category-select" class="form-control" required></select></div>
+          <div class="form-group"><label>Genre (Optional)</label><input type="text" name="genre" class="form-control" placeholder="e.g. Romantasy, Thriller" /></div>
+          <div class="form-group"><label>Price (USD) *</label><input type="number" name="price" class="form-control" min="1" step="1" required /></div>
+          <div class="form-group"><label>Description *</label><textarea name="description" class="form-control" rows="4" required></textarea></div>
+          <div class="form-group"><label>Keywords</label><input type="text" name="keywords" class="form-control" placeholder="dragon, foil, dark academia" /></div>
+          <div class="form-group">
+            <label>Initial Availability</label>
+            <select name="availability" class="form-control">
+              <option value="Available">Available</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Upload Images (Up to 5)</label><input type="file" name="images" class="form-control" multiple accept="image/jpeg,image/png,image/webp" /></div>
+          <button type="submit" class="btn btn-pink">Submit Premade for Approval</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Add Service -->
+    <div id="add-service-modal" class="modal-backdrop">
+      <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="margin:0;">Add New Bookish Service</h3>
+          <button type="button" class="btn btn-sm btn-white" onclick="document.getElementById('add-service-modal').classList.remove('open')">Close</button>
+        </div>
+        <form id="add-service-form">
+          <div class="form-group"><label>Service Title *</label><input type="text" name="title" class="form-control" required /></div>
+          <div class="form-group"><label>Category *</label><select name="category" id="service-category-select" class="form-control" required></select></div>
+          <div class="form-group"><label>Description *</label><textarea name="description" class="form-control" rows="3" required></textarea></div>
+          <div class="form-group"><label>What's Included &amp; Delivery Info *</label><textarea name="whatsIncluded" class="form-control" rows="3" required></textarea></div>
+          <div class="form-group">
+            <label>Pricing Format *</label>
+            <select name="pricingType" id="service-pricing-type" class="form-control" required>
+              <option value="Starting From">Starting From</option>
+              <option value="Fixed Price">Fixed Price</option>
+              <option value="Price Range">Price Range</option>
+            </select>
+          </div>
+          <div id="pricing-starting-fields">
+            <div class="form-group"><label>Starting Price (USD) *</label><input type="number" name="startingPrice" class="form-control" min="1" /></div>
+          </div>
+          <div id="pricing-fixed-fields" style="display:none;">
+            <div class="form-group"><label>Fixed Price (USD) *</label><input type="number" name="fixedPrice" class="form-control" min="1" /></div>
+            <div class="form-group"><label>What Price Applies To (e.g. "per character", "per page") *</label><input type="text" name="pricingUnit" class="form-control" /></div>
+          </div>
+          <div id="pricing-range-fields" style="display:none;">
+            <div class="form-group"><label>Minimum Price (USD) *</label><input type="number" name="minimumPrice" class="form-control" min="1" /></div>
+            <div class="form-group"><label>Maximum Price (USD) *</label><input type="number" name="maximumPrice" class="form-control" min="1" /></div>
+          </div>
+          <div class="form-group"><label>Optional Pricing Explanation</label><input type="text" name="pricingDescription" class="form-control" placeholder="e.g. Final quote depends on word count" /></div>
+          <div class="form-group"><label>Keywords</label><input type="text" name="keywords" class="form-control" /></div>
+          <div class="form-group"><label>Portfolio Images (Up to 5)</label><input type="file" name="images" class="form-control" multiple accept="image/jpeg,image/png,image/webp" /></div>
+          <button type="submit" class="btn btn-lime">Submit Service for Approval</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Request Featured Placement -->
+    <div id="featured-request-modal" class="modal-backdrop">
+      <div class="modal-box">
+        <h3 id="featured-modal-title">Feature Listing</h3>
+        <p><strong>Promotion Price:</strong> $10 USD &bull; <strong>Duration:</strong> 30 days from activation</p>
+        <p style="font-size:0.9rem;">Featured listings appear in the homepage spotlight, at the top of browse results, and in the community feed with a clear Featured label. After submitting, Admin will send a manual PayPal invoice to your registered email within 24 hours.</p>
+        <div style="display:flex; gap:0.75rem;">
+          <button type="button" id="confirm-featured-request-btn" class="btn btn-pink">Request Featured Placement</button>
+          <button type="button" class="btn btn-white" onclick="document.getElementById('featured-request-modal').classList.remove('open')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Add Service Add-On -->
+    <div id="service-addon-modal" class="modal-backdrop">
+      <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 id="addon-modal-title" style="margin:0;">Manage Add-Ons</h3>
+          <button type="button" class="btn btn-sm btn-white" onclick="document.getElementById('service-addon-modal').classList.remove('open')">Close</button>
+        </div>
+        <form id="add-service-addon-form">
+          <div class="form-group"><label>Add-On Name *</label><input type="text" name="addonName" class="form-control" required /></div>
+          <div class="form-group"><label>Description</label><input type="text" name="description" class="form-control" /></div>
+          <div class="form-group"><label>Additional Price (USD) *</label><input type="number" name="price" class="form-control" min="1" required /></div>
+          <div class="form-group"><label>Display Order</label><input type="number" name="displayOrder" class="form-control" value="1" /></div>
+          <button type="submit" class="btn btn-lime">Save Add-On</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/messaging.js"></script>
+  <script src="js/creator-dashboard.js"></script>
+</body>
+</html>

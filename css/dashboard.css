@@ -1,0 +1,247 @@
+/* ==========================================================================
+   BOOKISH TALENTS — DASHBOARD & MESSAGING STYLES
+   ========================================================================== */
+
+.dashboard-shell {
+  width: 100%;
+  min-height: calc(100vh - 74px);
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  background-color: var(--color-warm-white);
+}
+
+.dashboard-sidebar {
+  background-color: var(--color-lavender);
+  border-right: 2px solid var(--color-charcoal);
+  padding: 1.75rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sidebar-role-badge {
+  background: var(--color-charcoal);
+  color: var(--color-lime);
+  border-radius: var(--radius-pill);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.sidebar-nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: var(--transition);
+}
+
+.sidebar-nav-btn:hover {
+  background: rgba(255, 253, 247, 0.7);
+}
+
+.sidebar-nav-btn.active {
+  background: var(--color-lime);
+  border-color: var(--color-charcoal);
+  box-shadow: 3px 3px 0 var(--color-charcoal);
+}
+
+.dashboard-main {
+  padding: 2.25rem 2.5rem;
+  width: 100%;
+  max-width: 1440px;
+}
+
+.dash-section {
+  display: none;
+}
+
+.dash-section.active {
+  display: block;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: 3px 3px 0 var(--color-charcoal);
+}
+
+.stat-card.aqua { background: var(--color-aqua); }
+.stat-card.pink { background: var(--color-pink); }
+.stat-card.lavender { background: var(--color-lavender); }
+.stat-card.lime { background: var(--color-lime); }
+
+.stat-number {
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: var(--color-charcoal);
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-charcoal-soft);
+  margin-top: 0.35rem;
+}
+
+/* Slot Progress Bar */
+.slot-meter-card {
+  background: var(--color-aqua);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sticker);
+  margin-bottom: 2rem;
+}
+
+.slot-progress-track {
+  width: 100%;
+  height: 18px;
+  background: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin: 0.85rem 0;
+}
+
+.slot-progress-fill {
+  height: 100%;
+  background: var(--color-pink);
+  transition: width 0.3s ease;
+}
+
+/* Data Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sticker);
+  margin-bottom: 1.75rem;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th {
+  background: var(--color-charcoal);
+  color: var(--color-warm-white);
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+}
+
+.data-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(41, 41, 41, 0.15);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Private Messaging Split Pane */
+.messaging-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-warm-white);
+  min-height: 520px;
+  box-shadow: var(--shadow-sticker);
+}
+
+.conversation-list {
+  border-right: 2px solid var(--color-charcoal);
+  background: var(--color-aqua);
+  overflow-y: auto;
+}
+
+.conversation-item {
+  padding: 1rem;
+  border-bottom: 1.5px solid rgba(41, 41, 41, 0.2);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.conversation-item:hover, .conversation-item.active {
+  background: var(--color-warm-white);
+}
+
+.chat-pane {
+  display: flex;
+  flex-direction: column;
+  height: 560px;
+}
+
+.chat-header {
+  padding: 1rem 1.25rem;
+  background: var(--color-lavender);
+  border-bottom: 2px solid var(--color-charcoal);
+  font-weight: 700;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 1.25rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.msg-bubble {
+  max-width: 75%;
+  padding: 0.8rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-charcoal);
+  font-size: 0.93rem;
+}
+
+.msg-bubble.mine {
+  align-self: flex-end;
+  background: var(--color-pink);
+}
+
+.msg-bubble.theirs {
+  align-self: flex-start;
+  background: var(--color-warm-white);
+}
+
+.chat-compose {
+  padding: 0.9rem;
+  border-top: 2px solid var(--color-charcoal);
+  display: flex;
+  gap: 0.65rem;
+  background: var(--color-warm-white);
+}

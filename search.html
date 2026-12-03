@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Marketplace — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="search">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <section class="section-full section-lavender" style="padding:2.75rem 1.5rem; border-bottom:2px solid var(--color-charcoal);">
+      <div class="container-inner">
+        <h1>Search Bookish Talents</h1>
+        <form id="search-page-form" class="global-search-form" style="margin-top:1rem;">
+          <input type="search" id="search-page-input" name="q" placeholder="Search premades, services, creators, keywords..." />
+          <button type="submit" class="btn btn-pink btn-sm">Search</button>
+        </form>
+        <p id="search-query-label" style="margin-bottom:0; font-weight:600;"></p>
+      </div>
+    </section>
+
+    <section class="section-full section-warm">
+      <div class="container-inner">
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-bottom:1.75rem;">
+          <button type="button" class="btn btn-sm btn-lime" data-search-tab="all">All (<span id="count-all">0</span>)</button>
+          <button type="button" class="btn btn-sm btn-white" data-search-tab="premades">Premades (<span id="count-premades">0</span>)</button>
+          <button type="button" class="btn btn-sm btn-white" data-search-tab="services">Services (<span id="count-services">0</span>)</button>
+          <button type="button" class="btn btn-sm btn-white" data-search-tab="creators">Creators (<span id="count-creators">0</span>)</button>
+        </div>
+        <div id="search-results-area"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/search.js"></script>
+</body>
+</html>

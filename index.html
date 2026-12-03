@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Marketplace for Authors & Bookish Artists — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="home">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <!-- LOGGED-OUT MARKETING HOMEPAGE -->
+    <div id="logged-out-home">
+      <section class="hero-section">
+        <div class="container-inner hero-grid">
+          <div>
+            <div class="sticker-tag sticker-pink" style="margin-bottom:1.1rem;">&#10022; Bookish Creative Marketplace</div>
+            <h1>A little world of bookish talents.</h1>
+            <p class="hero-subtitle">
+              Discover unique, ready-to-use bookish designs and creative services from independent artists and professionals.
+            </p>
+            <form class="global-search-form js-global-search" role="search">
+              <input type="search" name="q" placeholder="Search premade covers, character art, editors, formatters..." aria-label="Search marketplace" />
+              <button type="submit" class="btn btn-pink btn-sm">Search</button>
+            </form>
+            <div class="hero-actions">
+              <a href="browse.html" class="btn btn-lime">Browse Premades</a>
+              <a href="services.html" class="btn btn-pink">Explore Services</a>
+              <a href="creators.html" class="btn btn-white">Meet Our Creators</a>
+            </div>
+          </div>
+          <div class="scrapbook-collage" aria-hidden="true">
+            <div class="collage-card collage-card-float-1">
+              <span class="sticker-tag sticker-white">Premade Covers</span>
+              <p style="font-family:var(--font-serif); font-size:1.3rem; margin:0.6rem 0 0;">Ready-to-claim book jackets &amp; typography</p>
+            </div>
+            <div class="collage-card collage-card-main animate-float">
+              <span class="sticker-tag">Editorial Studio</span>
+              <h3 style="margin-top:0.75rem;">Illustrated Maps, Character Art &amp; Author Branding</h3>
+              <p style="font-size:0.9rem; margin-bottom:0;">Curated independent creators for indie authors &amp; boutique presses.</p>
+            </div>
+            <div class="collage-card collage-card-float-2">
+              <span class="sticker-tag sticker-aqua">Direct Enquiries</span>
+              <p style="font-weight:700; font-size:0.9rem; margin:0.5rem 0 0;">Message creators directly — zero checkout friction.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ticker-wrap" aria-hidden="true">
+        <div class="ticker-track">
+          <span>DISCOVER BOOKISH TALENTS &#10022; SUPPORT INDEPENDENT CREATORS &#10022; FIND YOUR NEXT FAVOURITE DESIGN &#10022;</span>
+          <span>DISCOVER BOOKISH TALENTS &#10022; SUPPORT INDEPENDENT CREATORS &#10022; FIND YOUR NEXT FAVOURITE DESIGN &#10022;</span>
+        </div>
+      </div>
+
+      <!-- 1. Browse by Category -->
+      <section class="section-full section-warm">
+        <div class="container-inner">
+          <div class="section-header-row">
+            <div>
+              <span class="sticker-tag sticker-lavender">Premade Collections</span>
+              <h2 style="margin-top:0.5rem;">Browse by Category</h2>
+            </div>
+            <a href="browse.html" class="btn btn-white btn-sm">All Premades &rarr;</a>
+          </div>
+          <div id="home-premade-categories" class="category-grid"></div>
+        </div>
+      </section>
+
+      <!-- 2. Featured Premades -->
+      <section class="section-full section-lavender">
+        <div class="container-inner">
+          <div class="section-header-row">
+            <div>
+              <span class="sticker-tag">Paid Spotlight</span>
+              <h2 style="margin-top:0.5rem;">Featured Premades</h2>
+            </div>
+            <a href="browse.html" class="btn btn-pink btn-sm">Explore All</a>
+          </div>
+          <div id="home-featured-premades" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- 3. Latest Premades -->
+      <section class="section-full section-warm">
+        <div class="container-inner">
+          <div class="section-header-row">
+            <div>
+              <span class="sticker-tag sticker-aqua">Fresh Off the Easel</span>
+              <h2 style="margin-top:0.5rem;">Latest Premades</h2>
+            </div>
+            <a href="browse.html" class="btn btn-lime btn-sm">View Newest</a>
+          </div>
+          <div id="home-latest-premades" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- 4. Explore Bookish Services -->
+      <section class="section-full section-aqua">
+        <div class="container-inner">
+          <div class="section-header-row">
+            <div>
+              <span class="sticker-tag sticker-pink">Custom Commissions</span>
+              <h2 style="margin-top:0.5rem;">Explore Bookish Services</h2>
+            </div>
+            <a href="services.html" class="btn btn-white btn-sm">All Services &rarr;</a>
+          </div>
+          <div id="home-services" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- 5. Popular Service Categories -->
+      <section class="section-full section-warm">
+        <div class="container-inner">
+          <div class="section-header-row">
+            <div>
+              <span class="sticker-tag sticker-lime">Publishing &amp; Craft</span>
+              <h2 style="margin-top:0.5rem;">Popular Service Categories</h2>
+            </div>
+          </div>
+          <div id="home-service-categories" class="category-grid"></div>
+        </div>
+      </section>
+
+      <!-- 6. Featured Creators -->
+      <section class="section-full section-pink">
+        <div class="container-inner">
+          <div class="section-header-row">
+            <div>
+              <span class="sticker-tag sticker-white">Community</span>
+              <h2 style="margin-top:0.5rem;">Featured Creators</h2>
+            </div>
+            <a href="creators.html" class="btn btn-lime btn-sm">Meet All Creators</a>
+          </div>
+          <div id="home-featured-creators" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- 7. How It Works -->
+      <section class="section-full section-warm">
+        <div class="container-inner">
+          <h2>How Bookish Talents Works</h2>
+          <div class="cards-grid" style="margin-top:1.5rem;">
+            <div class="stat-card aqua">
+              <span class="sticker-tag">Step 01</span>
+              <h3 style="margin-top:0.75rem;">Discover &amp; Save</h3>
+              <p>Browse premade covers, character illustrations, maps, and editorial services. Save favourites to your Author wishlist.</p>
+            </div>
+            <div class="stat-card lavender">
+              <span class="sticker-tag sticker-pink">Step 02</span>
+              <h3 style="margin-top:0.75rem;">Message Creators Directly</h3>
+              <p>Start a private thread directly from any premade, service, or creator profile to discuss your book details.</p>
+            </div>
+            <div class="stat-card pink">
+              <span class="sticker-tag sticker-white">Step 03</span>
+              <h3 style="margin-top:0.75rem;">Showcase Your Studio</h3>
+              <p>Approved creators receive 10 free shared listing slots across premades and services, with optional annual slot upgrades.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Newsletter Signup -->
+      <section class="section-full section-lime">
+        <div class="container-inner" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:2rem;">
+          <div style="max-width:560px;">
+            <h2>The Bookish Talents Dispatch</h2>
+            <p style="margin-bottom:0;">Monthly highlights of fresh premade drops, newly verified illustrators, and indie publishing resources.</p>
+          </div>
+          <form id="newsletter-form" class="global-search-form" style="margin-bottom:0; flex:1; min-width:290px;">
+            <input type="email" name="email" required placeholder="Enter your email address..." aria-label="Email address" />
+            <button type="submit" class="btn btn-charcoal btn-sm">Subscribe</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 9. Contact Section -->
+      <section class="section-full section-warm">
+        <div class="container-inner" style="max-width:760px;">
+          <h2>Questions or Partnership Enquiries?</h2>
+          <p>Reach out to the Bookish Talents team anytime.</p>
+          <form id="home-contact-form">
+            <div class="form-group"><label>Your Name</label><input class="form-control" type="text" name="name" required /></div>
+            <div class="form-group"><label>Email Address</label><input class="form-control" type="email" name="email" required /></div>
+            <div class="form-group"><label>Subject</label><input class="form-control" type="text" name="subject" required /></div>
+            <div class="form-group"><label>Message</label><textarea class="form-control" name="message" rows="4" required></textarea></div>
+            <button type="submit" class="btn btn-pink">Send Enquiry</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- LOGGED-IN COMMUNITY FEED HOMEPAGE -->
+    <div id="logged-in-home" style="display:none;">
+      <section class="section-full section-aqua" style="padding:2.5rem 1.5rem; border-bottom:2px solid var(--color-charcoal);">
+        <div class="container-inner">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.25rem;">
+            <div>
+              <span class="sticker-tag sticker-lime">Community Feed</span>
+              <h1 id="feed-user-greeting" style="font-size:2.4rem; margin:0.4rem 0 0;">Welcome back!</h1>
+            </div>
+            <form class="global-search-form js-global-search" style="margin-bottom:0; flex:1; max-width:520px;">
+              <input type="search" name="q" placeholder="Search premades, services, creators, categories..." />
+              <button type="submit" class="btn btn-pink btn-sm">Search</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-full section-warm" style="padding-top:2.5rem;">
+        <div class="container-inner feed-layout">
+          <div>
+            <div class="feed-filters">
+              <button type="button" class="btn btn-sm btn-lime" data-feed-filter="All">All Activity</button>
+              <button type="button" class="btn btn-sm btn-white" data-feed-filter="Premades">Premades</button>
+              <button type="button" class="btn btn-sm btn-white" data-feed-filter="Services">Services</button>
+              <button type="button" class="btn btn-sm btn-white" data-feed-filter="Creators">Creators</button>
+              <button type="button" class="btn btn-sm btn-white" data-feed-filter="Updates">Updates</button>
+            </div>
+            <div id="community-feed-list"></div>
+            <div style="text-align:center; margin-top:1.5rem;">
+              <button type="button" id="feed-load-more" class="btn btn-lavender" style="display:none;">Load More Activity</button>
+            </div>
+          </div>
+          <aside class="collage-card" style="background:var(--color-lavender);">
+            <span class="sticker-tag sticker-pink">Quick Shortcuts</span>
+            <h3 style="margin-top:0.75rem;">Explore the Marketplace</h3>
+            <p style="font-size:0.92rem;">Discover fresh premade book covers, custom illustration services, and verified studios.</p>
+            <div style="display:flex; flex-direction:column; gap:0.65rem;">
+              <a href="browse.html" class="btn btn-sm btn-lime">Browse All Premades</a>
+              <a href="services.html" class="btn btn-sm btn-pink">Explore Bookish Services</a>
+              <a href="creators.html" class="btn btn-sm btn-white">Creator Directory</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/activity-feed.js"></script>
+  <script src="js/marketplace.js"></script>
+</body>
+</html>

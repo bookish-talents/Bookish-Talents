@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Directory — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="creators">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <section class="section-full section-pink" style="padding:3rem 1.5rem; border-bottom:2px solid var(--color-charcoal);">
+      <div class="container-inner">
+        <span class="sticker-tag sticker-white">Independent Studios</span>
+        <h1 style="margin-top:0.5rem;">Meet Our Creators</h1>
+        <p style="max-width:650px; margin-bottom:0;">Browse verified designers, illustrators, editors, and publishing professionals open for author collaborations.</p>
+      </div>
+    </section>
+
+    <section class="section-full section-warm">
+      <div class="container-inner">
+        <div class="filter-bar">
+          <div class="form-group" style="margin:0;">
+            <label>Search Creators</label>
+            <input type="search" id="creator-search-input" class="form-control" placeholder="Name, @username, tagline, specialty..." />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Commission Status</label>
+            <select id="creator-commission-filter" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Limited">Limited</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="creators-grid" class="cards-grid"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/creators.js"></script>
+</body>
+</html>

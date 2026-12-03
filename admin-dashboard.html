@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control Center — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="admin-dashboard">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <div class="dashboard-shell">
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-role-badge">Marketplace Admin</div>
+        <button type="button" class="sidebar-nav-btn active" data-sec="overview">Overview</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="applications">Creator Applications</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="creators">Creators &amp; Slots</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="verification">Verification</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="premades">Premade Listings</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="services">Service Listings</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="featured">Featured Requests</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="slots">Slot Purchases</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="authors">Authors</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="messages">Messages</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="categories">Categories</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="feed">Community Feed</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="log">Activity Log</button>
+        <button type="button" class="sidebar-nav-btn" id="admin-logout-btn">Logout</button>
+      </aside>
+
+      <div class="dashboard-main">
+        <section id="sec-overview" class="dash-section active">
+          <h1>Marketplace Overview</h1>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-number" id="a-total-creators">0</div><div class="stat-label">Total Creators</div></div>
+            <div class="stat-card aqua"><div class="stat-number" id="a-active-creators">0</div><div class="stat-label">Active Creators</div></div>
+            <div class="stat-card"><div class="stat-number" id="a-inactive-creators">0</div><div class="stat-label">Inactive Creators</div></div>
+            <div class="stat-card pink"><div class="stat-number" id="a-pending-apps">0</div><div class="stat-label">Pending Applications</div></div>
+            <div class="stat-card lavender"><div class="stat-number" id="a-total-authors">0</div><div class="stat-label">Total Authors</div></div>
+            <div class="stat-card"><div class="stat-number" id="a-total-premades">0</div><div class="stat-label">Total Premades</div></div>
+            <div class="stat-card"><div class="stat-number" id="a-total-services">0</div><div class="stat-label">Total Services</div></div>
+            <div class="stat-card lime"><div class="stat-number" id="a-pending-listings">0</div><div class="stat-label">Pending Approvals</div></div>
+            <div class="stat-card aqua"><div class="stat-number" id="a-avail-premades">0</div><div class="stat-label">Available Premades</div></div>
+            <div class="stat-card"><div class="stat-number" id="a-sold-premades">0</div><div class="stat-label">Sold Premades</div></div>
+            <div class="stat-card"><div class="stat-number" id="a-hold-premades">0</div><div class="stat-label">On Hold Premades</div></div>
+            <div class="stat-card pink"><div class="stat-number" id="a-pending-verif">0</div><div class="stat-label">Pending Verifications</div></div>
+            <div class="stat-card lime"><div class="stat-number" id="a-pending-featured">0</div><div class="stat-label">Featured Requests</div></div>
+            <div class="stat-card lavender"><div class="stat-number" id="a-pending-slots">0</div><div class="stat-label">Slot Requests</div></div>
+            <div class="stat-card pink"><div class="stat-number" id="a-reported-msgs">0</div><div class="stat-label">Reported Messages</div></div>
+          </div>
+        </section>
+
+        <section id="sec-applications" class="dash-section">
+          <h1>Creator Applications</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Applicant</th><th>Categories &amp; Portfolio</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-apps-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-creators" class="dash-section">
+          <h1>Creators &amp; Shared Slot Allowances</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Creator</th><th>Status</th><th>Slot Allowance</th><th>Actions</th></tr></thead><tbody id="admin-creators-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-verification" class="dash-section">
+          <h1>Creator Verification Requests</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Creator</th><th>Portfolio</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-verif-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-premades" class="dash-section">
+          <h1>Premade Listings</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Premade</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-premades-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-services" class="dash-section">
+          <h1>Bookish Services</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Service</th><th>Pricing</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-services-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-featured" class="dash-section">
+          <h1>Featured Listing Requests ($10 / 30 Days)</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Request</th><th>Invoice</th><th>Status</th><th>Manual PayPal Workflow</th></tr></thead><tbody id="admin-featured-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-slots" class="dash-section">
+          <h1>Additional Slot Package Requests</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Package</th><th>Invoice</th><th>Status</th><th>Manual PayPal Workflow</th></tr></thead><tbody id="admin-slots-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-authors" class="dash-section">
+          <h1>Author Accounts</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Author</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-authors-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-messages" class="dash-section">
+          <h1>Marketplace Messages (Read-Only Moderation)</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Conversation</th><th>Sender</th><th>Message</th><th>Timestamp</th></tr></thead><tbody id="admin-messages-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-categories" class="dash-section">
+          <h1>Dynamic Categories</h1>
+          <div class="collage-card" style="margin-bottom:1.5rem;">
+            <form id="admin-add-category-form" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:flex-end;">
+              <div class="form-group" style="margin:0;"><label>Category Name</label><input type="text" name="categoryName" class="form-control" required /></div>
+              <div class="form-group" style="margin:0;">
+                <label>Type</label>
+                <select name="categoryType" class="form-control">
+                  <option value="Premade">Premade</option>
+                  <option value="Service">Service</option>
+                  <option value="Both">Both</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;"><label>Description</label><input type="text" name="description" class="form-control" /></div>
+              <div class="form-group" style="margin:0; width:90px;"><label>Order</label><input type="number" name="displayOrder" class="form-control" value="1" /></div>
+              <button type="submit" class="btn btn-pink">Add Category</button>
+            </form>
+          </div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Type</th><th>Active</th><th>Actions</th></tr></thead><tbody id="admin-categories-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-feed" class="dash-section">
+          <h1>Community Activity Feed Moderation</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Type</th><th>Entry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-feed-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-log" class="dash-section">
+          <h1>Admin Activity Log</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Details</th></tr></thead><tbody id="admin-log-tbody"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

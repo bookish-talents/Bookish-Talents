@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookish Services — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="services">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <section class="section-full section-lavender" style="padding:3rem 1.5rem; border-bottom:2px solid var(--color-charcoal);">
+      <div class="container-inner">
+        <span class="sticker-tag">Custom Services</span>
+        <h1 style="margin-top:0.5rem;">Explore Bookish Services</h1>
+        <p style="max-width:650px; margin-bottom:0;">Commission custom book covers, developmental editing, interior formatting, audiobook narration, and author branding.</p>
+      </div>
+    </section>
+
+    <section class="section-full section-warm">
+      <div class="container-inner">
+        <div class="filter-bar" style="background:var(--color-aqua);">
+          <div class="form-group" style="margin:0;">
+            <label>Search</label>
+            <input type="search" id="filter-service-search" class="form-control" placeholder="Editing, formatting, cover art..." />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Category</label>
+            <select id="filter-service-category" class="form-control"><option value="">All Categories</option></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Creator</label>
+            <select id="filter-service-creator" class="form-control"><option value="">All Creators</option></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Starting / Base Price</label>
+            <select id="filter-service-price" class="form-control">
+              <option value="">Any Price</option>
+              <option value="under100">Under $100</option>
+              <option value="100to300">$100 – $300</option>
+              <option value="over300">Over $300</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Sort By</label>
+            <select id="filter-service-sort" class="form-control">
+              <option value="featured">Featured First</option>
+              <option value="newest">Newest</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="services-grid" class="cards-grid"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/services.js"></script>
+</body>
+</html>
