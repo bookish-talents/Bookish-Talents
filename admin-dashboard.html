@@ -55,7 +55,39 @@
         <section id="sec-applications" class="dash-section">
           <h1>Creator Applications</h1>
           <p style="margin-bottom:0.85rem; color:var(--color-charcoal-soft);">Click any application row or <strong>View Details</strong> to inspect the full submission.</p>
-          <div id="admin-apps-tabs" style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:1.15rem;"></div>
+          <div id="admin-apps-tabs" style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:1rem;"></div>
+
+          <div class="collage-card" style="margin-bottom:1.15rem; padding:1rem 1.25rem;">
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:flex-end;">
+              <div class="form-group" style="margin:0; flex:1.5; min-width:200px;">
+                <label for="apps-search-input">Search Applications</label>
+                <input type="search" id="apps-search-input" class="form-control" placeholder="Name, email, username, category, portfolio..." />
+              </div>
+              <div class="form-group" style="margin:0; min-width:155px;">
+                <label for="apps-month-filter">Filter by Month</label>
+                <input type="month" id="apps-month-filter" class="form-control" />
+              </div>
+              <div class="form-group" style="margin:0; min-width:150px;">
+                <label for="apps-date-from">From Date</label>
+                <input type="date" id="apps-date-from" class="form-control" />
+              </div>
+              <div class="form-group" style="margin:0; min-width:150px;">
+                <label for="apps-date-to">To Date</label>
+                <input type="date" id="apps-date-to" class="form-control" />
+              </div>
+              <div class="form-group" style="margin:0; min-width:160px;">
+                <label for="apps-sort-order">Sort By Date</label>
+                <select id="apps-sort-order" class="form-control">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:0.4rem;">
+                <button type="button" id="apps-reset-filters-btn" class="btn btn-sm btn-white">Reset</button>
+              </div>
+            </div>
+          </div>
+
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Applicant</th><th>Categories &amp; Portfolio</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-apps-tbody"></tbody></table></div>
         </section>
 
