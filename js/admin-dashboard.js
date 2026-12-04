@@ -3,6 +3,7 @@
  */
 const BT_ADMIN = {
   state: null,
+  activeAppTab: "Pending",
 
   async init() {
     const session = BT_API.getSession();
@@ -54,7 +55,117 @@ const BT_ADMIN = {
       });
     }
 
+    this.bindApplicationModal();
     await this.refresh();
+  },
+
+  bindApplicationModal() {
+    const modal = document.getElementById("app-detail-modal");
+    const closeBtn = document.getElementById("close-app-modal-btn");
+    if (!modal) return;
+
+    const closeModal = () => modal.classList.remove("open");
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+  },
+
+  openApplicationModal(applicationId) {
+    const modal = document.getElementById("app-detail-modal");
+    if (!modal) return;
+
+    const apps = (this.state && this.state.applications) || [];
+    const app = apps.find((a) => String(a.ApplicationID) === String(applicationId));
+    if (!app) {
+      BT_UI.toast("Application not found.");
+      return;
+    }
+
+    const status = String(app.ApplicationStatus || "Pending");
+    const statusEl = document.getElementById("app-modal-status");
+    const titleEl = document.getElementById("app-modal-title");
+    const bodyEl = document.getElementById("app-modal-body");
+    const actionsEl = document.getElementById("app-modal-actions");
+
+    statusEl.textContent = status;
+    statusEl.className = "sticker-tag " + (
+      status === "Approved" ? "sticker-lime" : (status === "Rejected" ? "sticker-pink" : "sticker-lavender")
+    );
+    titleEl.textContent = `${app.ApplicantName || "Applicant"} (@${app.UsernamePreference || ""})`;
+
+    const rawPortfolio = String(app.PortfolioURL || "").trim();
+    const portfolioHref = rawPortfolio
+      ? (/^https?:\/\//i.test(rawPortfolio) ? rawPortfolio : `https://${rawPortfolio}`)
+      : "";
+
+    const renderField = (label, valueHtml) => `
+      <div style="background:rgba(41,41,41,0.04); border:1.5px solid rgba(41,41,41,0.14); border-radius:12px; padding:0.7rem 0.9rem;">
+        <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--color-charcoal-soft);">${BT_UI.escapeHtml(label)}</div>
+        <div style="margin-top:0.25rem; white-space:pre-wrap; word-break:break-word;">${valueHtml}</div>
+      </div>
+    `;
+
+    bodyEl.innerHTML = [
+      renderField("Application ID", BT_UI.escapeHtml(app.ApplicationID || "—")),
+      renderField("Applicant / Studio Name", BT_UI.escapeHtml(app.ApplicantName || "—")),
+      renderField("Email Address", BT_UI.escapeHtml(app.Email || "—")),
+      renderField("Preferred Username", `@${BT_UI.escapeHtml(app.UsernamePreference || "—")}`),
+      renderField("Service Categories", BT_UI.escapeHtml(app.ServiceCategories || "None selected")),
+      renderField(
+        "Portfolio / Website URL",
+        portfolioHref
+          ? `<a href="${BT_UI.escapeHtml(portfolioHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:600;">${BT_UI.escapeHtml(rawPortfolio)}</a>`
+          : "Not provided"
+      ),
+      renderField("Instagram", BT_UI.escapeHtml(app.Instagram || "Not provided")),
+      renderField("Short Introduction", BT_UI.escapeHtml(app.Introduction || "Not provided")),
+      renderField("Services & Premades Offered", BT_UI.escapeHtml(app.ServicesOffered || "Not provided")),
+      renderField("Additional Information", BT_UI.escapeHtml(app.AdditionalInformation || "None")),
+      renderField("Submitted At", app.SubmittedAt ? BT_UI.formatDate(app.SubmittedAt) : "—"),
+      app.ReviewedAt ? renderField("Reviewed At", BT_UI.formatDate(app.ReviewedAt)) : "",
+      app.AdminNotes ? renderField("Admin Notes", BT_UI.escapeHtml(app.AdminNotes)) : ""
+    ].filter(Boolean).join("");
+
+    const actionButtons = [];
+    if (status !== "Approved") {
+      actionButtons.push(`<button type="button" class="btn btn-sm btn-lime" id="modal-app-approve">Approve</button>`);
+    }
+    if (status !== "Rejected") {
+      actionButtons.push(`<button type="button" class="btn btn-sm btn-pink" id="modal-app-reject">Reject</button>`);
+    }
+    actionButtons.push(`<button type="button" class="btn btn-sm btn-white" id="modal-app-resend">Resend Invite</button>`);
+    actionsEl.innerHTML = actionButtons.join("");
+
+    const closeModal = () => modal.classList.remove("open");
+    const approveBtn = document.getElementById("modal-app-approve");
+    if (approveBtn) {
+      approveBtn.onclick = async () => {
+        closeModal();
+        await this.appAction("approveApplication", app.ApplicationID);
+      };
+    }
+    const rejectBtn = document.getElementById("modal-app-reject");
+    if (rejectBtn) {
+      rejectBtn.onclick = async () => {
+        closeModal();
+        await this.appAction("rejectApplication", app.ApplicationID);
+      };
+    }
+    const resendBtn = document.getElementById("modal-app-resend");
+    if (resendBtn) {
+      resendBtn.onclick = async () => {
+        closeModal();
+        await this.appAction("resendCreatorInvitation", app.ApplicationID);
+      };
+    }
+
+    modal.classList.add("open");
+  },
+
+  setApplicationTab(tabName) {
+    this.activeAppTab = tabName;
+    this.renderApplications();
   },
 
   async refresh() {
@@ -106,19 +217,59 @@ const BT_ADMIN = {
 
   renderApplications() {
     const tbody = document.getElementById("admin-apps-tbody");
-    const apps = this.state.applications || [];
-    tbody.innerHTML = apps.length ? apps.map((a) => `
-      <tr>
-        <td><strong>${BT_UI.escapeHtml(a.ApplicantName)}</strong><br><small>${BT_UI.escapeHtml(a.Email)} (@${BT_UI.escapeHtml(a.UsernamePreference)})</small></td>
-        <td>${BT_UI.escapeHtml(a.ServiceCategories)}<br><small>${BT_UI.escapeHtml(a.PortfolioURL)}</small></td>
-        <td><span class="sticker-tag sticker-lavender">${BT_UI.escapeHtml(a.ApplicationStatus)}</span></td>
-        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.appAction('approveApplication','${BT_UI.escapeHtml(a.ApplicationID)}')">Approve</button>
-          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.appAction('rejectApplication','${BT_UI.escapeHtml(a.ApplicationID)}')">Reject</button>
-          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.appAction('resendCreatorInvitation','${BT_UI.escapeHtml(a.ApplicationID)}')">Resend Invite</button>
-        </td>
-      </tr>
-    `).join("") : `<tr><td colspan="4">No creator applications.</td></tr>`;
+    if (!tbody) return;
+
+    const allApps = this.state.applications || [];
+    const pendingApps = allApps.filter((a) => String(a.ApplicationStatus || "Pending") === "Pending");
+    const approvedApps = allApps.filter((a) => ["Approved", "Verified"].includes(String(a.ApplicationStatus)));
+    const rejectedApps = allApps.filter((a) => String(a.ApplicationStatus) === "Rejected");
+
+    const tabBar = document.getElementById("admin-apps-tabs");
+    if (tabBar) {
+      const tabs = [
+        { key: "Pending", label: `Pending Approval (${pendingApps.length})` },
+        { key: "Approved", label: `Approved (${approvedApps.length})` },
+        { key: "Rejected", label: `Rejected (${rejectedApps.length})` }
+      ];
+      tabBar.innerHTML = tabs
+        .map((t) => {
+          const activeClass = this.activeAppTab === t.key ? "btn btn-sm btn-lime" : "btn btn-sm btn-white";
+          return `<button type="button" class="${activeClass}" onclick="BT_ADMIN.setApplicationTab('${t.key}')">${BT_UI.escapeHtml(t.label)}</button>`;
+        })
+        .join("");
+    }
+
+    let list = pendingApps;
+    if (this.activeAppTab === "Approved") list = approvedApps;
+    else if (this.activeAppTab === "Rejected") list = rejectedApps;
+
+    tbody.innerHTML = list.length ? list.map((a) => {
+      const safeId = BT_UI.escapeHtml(a.ApplicationID);
+      const status = String(a.ApplicationStatus || "Pending");
+      const badgeClass = status === "Approved" ? "sticker-lime" : (status === "Rejected" ? "sticker-pink" : "sticker-lavender");
+
+      const btns = [
+        `<button type="button" class="btn btn-sm btn-aqua" onclick="event.stopPropagation(); BT_ADMIN.openApplicationModal('${safeId}')">View Details</button>`
+      ];
+      if (status !== "Approved") {
+        btns.push(`<button type="button" class="btn btn-sm btn-lime" onclick="event.stopPropagation(); BT_ADMIN.appAction('approveApplication','${safeId}')">Approve</button>`);
+      }
+      if (status !== "Rejected") {
+        btns.push(`<button type="button" class="btn btn-sm btn-pink" onclick="event.stopPropagation(); BT_ADMIN.appAction('rejectApplication','${safeId}')">Reject</button>`);
+      }
+      btns.push(`<button type="button" class="btn btn-sm btn-white" onclick="event.stopPropagation(); BT_ADMIN.appAction('resendCreatorInvitation','${safeId}')">Resend Invite</button>`);
+
+      return `
+        <tr style="cursor:pointer;" onclick="BT_ADMIN.openApplicationModal('${safeId}')" title="Click to view full application details">
+          <td><strong>${BT_UI.escapeHtml(a.ApplicantName)}</strong><br><small>${BT_UI.escapeHtml(a.Email)} (@${BT_UI.escapeHtml(a.UsernamePreference)})</small></td>
+          <td>${BT_UI.escapeHtml(a.ServiceCategories)}<br><small>${BT_UI.escapeHtml(a.PortfolioURL)}</small></td>
+          <td><span class="sticker-tag ${badgeClass}">${BT_UI.escapeHtml(status)}</span></td>
+          <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            ${btns.join("")}
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="4">No ${BT_UI.escapeHtml(this.activeAppTab.toLowerCase())} creator applications.</td></tr>`;
   },
 
   async appAction(actionName, applicationId) {
