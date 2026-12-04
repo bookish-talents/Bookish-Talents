@@ -475,22 +475,84 @@ const BT_ADMIN = {
     }
   },
 
+  getCreatorServiceCap(tier) {
+    if (tier === "Master") return 30;
+    if (tier === "Super") return 10;
+    return 5;
+  },
+
   renderCreators() {
     const tbody = document.getElementById("admin-creators-tbody");
     const list = this.state.creators || [];
-    tbody.innerHTML = list.length ? list.map((c) => `
-      <tr>
-        <td><strong>${BT_UI.escapeHtml(c.CreatorName)}</strong> (@${BT_UI.escapeHtml(c.Username)}) ${BT_UI.verifiedBadge(c.IsVerified)}</td>
-        <td>${BT_UI.escapeHtml(c.AccountStatus)}</td>
-        <td>Free: ${c.FreeSlots || 10} | Bonus: ${c.ManualBonusSlots || 0}</td>
-        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.adjustSlots('${BT_UI.escapeHtml(c.CreatorID)}')">Adjust Bonus Slots</button>
-          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleCreator('${BT_UI.escapeHtml(c.CreatorID)}','${c.AccountStatus === 'Active' ? 'Suspended' : 'Active'}')">
-            ${c.AccountStatus === 'Active' ? 'Suspend' : 'Activate'}
-          </button>
-        </td>
-      </tr>
-    `).join("") : `<tr><td colspan="4">No creators found.</td></tr>`;
+    tbody.innerHTML = list.length ? list.map((c) => {
+      const tier = c.MembershipTier || "Free";
+      const memStatus = c.MembershipStatus || "Active";
+      const cap = this.getCreatorServiceCap(tier);
+      const expText = c.MembershipExpiresAt ? `<br><small>Expires: ${BT_UI.escapeHtml(BT_UI.formatDate(c.MembershipExpiresAt))}</small>` : "";
+
+      return `
+        <tr>
+          <td><strong>${BT_UI.escapeHtml(c.CreatorName)}</strong> (@${BT_UI.escapeHtml(c.Username)}) ${BT_UI.verifiedBadge(c.IsVerified)}</td>
+          <td>
+            <span class="tier-badge tier-${BT_UI.escapeHtml(tier.toLowerCase())}">${BT_UI.escapeHtml(tier)} Creator</span>
+            <span class="status-pill">${BT_UI.escapeHtml(memStatus)}</span><br>
+            <small>Account: ${BT_UI.escapeHtml(c.AccountStatus)}</small>${expText}
+          </td>
+          <td>
+            Active Services Limit: <strong>${cap}</strong> (Premades: Unlimited)<br>
+            <small>Legacy Bonus: ${c.ManualBonusSlots || 0}</small>
+          </td>
+          <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeCreatorMembership('${BT_UI.escapeHtml(c.CreatorID)}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}')">Change Tier</button>
+            <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.adjustSlots('${BT_UI.escapeHtml(c.CreatorID)}')">Adjust Bonus Slots</button>
+            <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleCreator('${BT_UI.escapeHtml(c.CreatorID)}','${c.AccountStatus === 'Active' ? 'Suspended' : 'Active'}')">
+              ${c.AccountStatus === 'Active' ? 'Suspend' : 'Activate'}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="4">No creators found.</td></tr>`;
+  },
+
+  async changeCreatorMembership(creatorId, currentTier, currentStatus) {
+    const tierInput = prompt("Enter Creator Membership Tier (Free, Super, or Master):", currentTier || "Free");
+    if (tierInput === null) return;
+    const tier = tierInput.trim();
+    if (!["Free", "Super", "Master"].includes(tier)) {
+      BT_UI.toast("Tier must be Free, Super, or Master.");
+      return;
+    }
+
+    const statusInput = prompt("Enter Membership Status (Active, Expired, Cancelled, or Pending payment):", currentStatus || "Active");
+    if (statusInput === null) return;
+    const status = statusInput.trim() || "Active";
+
+    let billingCycle = "Free";
+    let durationDays = "";
+    if (tier !== "Free") {
+      const cycleInput = prompt("Billing Cycle (monthly or yearly):", "monthly");
+      if (cycleInput === null) return;
+      billingCycle = cycleInput.trim().toLowerCase() === "yearly" ? "yearly" : "monthly";
+
+      const daysInput = prompt("Duration in days (leave blank for default 30/365):", "");
+      if (daysInput === null) return;
+      durationDays = daysInput.trim();
+    }
+
+    try {
+      await BT_API.request("updateMemberMembership", {
+        role: "Creator",
+        memberId: creatorId,
+        tier,
+        status,
+        billingCycle,
+        durationDays: durationDays ? Number(durationDays) : undefined
+      });
+      BT_UI.toast(`Creator membership updated to ${tier} (${status}).`);
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
   },
 
   async adjustSlots(creatorId) {
@@ -650,17 +712,69 @@ const BT_ADMIN = {
   renderAuthors() {
     const tbody = document.getElementById("admin-authors-tbody");
     const list = this.state.authors || [];
-    tbody.innerHTML = list.length ? list.map((a) => `
-      <tr>
-        <td><strong>${BT_UI.escapeHtml(a.FullName)}</strong><br><small>${BT_UI.escapeHtml(a.Email)}</small></td>
-        <td>${BT_UI.escapeHtml(a.AccountStatus)}</td>
-        <td>
-          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleAuthor('${BT_UI.escapeHtml(a.AuthorID)}','${a.AccountStatus === 'Active' ? 'Suspended' : 'Active'}')">
-            ${a.AccountStatus === 'Active' ? 'Suspend' : 'Reactivate'}
-          </button>
-        </td>
-      </tr>
-    `).join("") : `<tr><td colspan="3">No authors registered yet.</td></tr>`;
+    tbody.innerHTML = list.length ? list.map((a) => {
+      const tier = a.MembershipTier || "Free";
+      const memStatus = a.MembershipStatus || "Active";
+      const expText = a.MembershipExpiresAt ? `<br><small>Expires: ${BT_UI.escapeHtml(BT_UI.formatDate(a.MembershipExpiresAt))}</small>` : "";
+
+      return `
+        <tr>
+          <td><strong>${BT_UI.escapeHtml(a.FullName)}</strong><br><small>${BT_UI.escapeHtml(a.Email)}</small></td>
+          <td>
+            <span class="tier-badge tier-${BT_UI.escapeHtml(tier.toLowerCase())}">${BT_UI.escapeHtml(tier)} Author</span>
+            <span class="status-pill">${BT_UI.escapeHtml(memStatus)}</span><br>
+            <small>Account: ${BT_UI.escapeHtml(a.AccountStatus)}</small>${expText}
+          </td>
+          <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeAuthorMembership('${BT_UI.escapeHtml(a.AuthorID)}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}')">Change Tier</button>
+            <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleAuthor('${BT_UI.escapeHtml(a.AuthorID)}','${a.AccountStatus === 'Active' ? 'Suspended' : 'Active'}')">
+              ${a.AccountStatus === 'Active' ? 'Suspend' : 'Reactivate'}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="3">No authors registered yet.</td></tr>`;
+  },
+
+  async changeAuthorMembership(authorId, currentTier, currentStatus) {
+    const tierInput = prompt("Enter Author Membership Tier (Free or Pro):", currentTier || "Free");
+    if (tierInput === null) return;
+    const tier = tierInput.trim();
+    if (!["Free", "Pro"].includes(tier)) {
+      BT_UI.toast("Tier must be Free or Pro.");
+      return;
+    }
+
+    const statusInput = prompt("Enter Membership Status (Active, Expired, Cancelled, or Pending payment):", currentStatus || "Active");
+    if (statusInput === null) return;
+    const status = statusInput.trim() || "Active";
+
+    let billingCycle = "Free";
+    let durationDays = "";
+    if (tier !== "Free") {
+      const cycleInput = prompt("Billing Cycle (monthly or yearly):", "monthly");
+      if (cycleInput === null) return;
+      billingCycle = cycleInput.trim().toLowerCase() === "yearly" ? "yearly" : "monthly";
+
+      const daysInput = prompt("Duration in days (leave blank for default 30/365):", "");
+      if (daysInput === null) return;
+      durationDays = daysInput.trim();
+    }
+
+    try {
+      await BT_API.request("updateMemberMembership", {
+        role: "Author",
+        memberId: authorId,
+        tier,
+        status,
+        billingCycle,
+        durationDays: durationDays ? Number(durationDays) : undefined
+      });
+      BT_UI.toast(`Author membership updated to ${tier} (${status}).`);
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
   },
 
   async toggleAuthor(authorId, accountStatus) {
