@@ -124,7 +124,7 @@ const BT_UI = {
         <li><a href="author-dashboard.html#wishlist">My Wishlist</a></li>
         <li><a href="author-dashboard.html#messages">My Messages</a></li>
         <li><a href="author-dashboard.html#settings" class="nav-cta">My Account</a></li>
-        <li><button type="button" id="bt-logout-btn">Logout</button></li>
+        <li><button type="button" id="bt-logout-btn" class="nav-logout-btn">Logout</button></li>
       `;
     } else if (role === "Creator") {
       navItemsHtml = `
@@ -135,7 +135,7 @@ const BT_UI = {
         ${aboutDropdownHtml}
         <li><a href="creator-dashboard.html#messages">My Messages</a></li>
         <li><a href="creator-dashboard.html" class="nav-cta">Creator Dashboard</a></li>
-        <li><button type="button" id="bt-logout-btn">Logout</button></li>
+        <li><button type="button" id="bt-logout-btn" class="nav-logout-btn">Logout</button></li>
       `;
     } else if (role === "Admin") {
       navItemsHtml = `
@@ -145,7 +145,7 @@ const BT_UI = {
         <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
         ${aboutDropdownHtml}
         <li><a href="admin-dashboard.html" class="nav-cta">Admin Dashboard</a></li>
-        <li><button type="button" id="bt-logout-btn">Logout</button></li>
+        <li><button type="button" id="bt-logout-btn" class="nav-logout-btn">Logout</button></li>
       `;
     }
 
@@ -174,15 +174,20 @@ const BT_UI = {
       });
     });
 
-    document.addEventListener("click", (e) => {
-      header.querySelectorAll(".nav-dropdown.open").forEach((dropdown) => {
-        if (!dropdown.contains(e.target)) {
-          dropdown.classList.remove("open");
-          const trigger = dropdown.querySelector(".nav-dropdown-trigger");
-          if (trigger) trigger.setAttribute("aria-expanded", "false");
-        }
+    if (!this._outsideClickBound) {
+      this._outsideClickBound = true;
+      document.addEventListener("click", (e) => {
+        const currentHeader = document.getElementById("site-header");
+        if (!currentHeader) return;
+        currentHeader.querySelectorAll(".nav-dropdown.open").forEach((dropdown) => {
+          if (!dropdown.contains(e.target)) {
+            dropdown.classList.remove("open");
+            const trigger = dropdown.querySelector(".nav-dropdown-trigger");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+          }
+        });
       });
-    });
+    }
 
     const menuBtn = document.getElementById("mobile-menu-btn");
     const navList = document.getElementById("nav-links-list");
@@ -215,7 +220,7 @@ const BT_UI = {
       });
 
       window.addEventListener("resize", () => {
-        if (navList.classList.contains("open")) syncHeaderOffset();
+        syncHeaderOffset();
       });
     }
 
