@@ -6,7 +6,6 @@ const BT_ADMIN = {
   activeAppTab: "Pending",
   appFilters: {
     query: "",
-    month: "",
     dateFrom: "",
     dateTo: "",
     sortOrder: "newest"
@@ -69,7 +68,6 @@ const BT_ADMIN = {
 
   bindApplicationFilterControls() {
     const searchEl = document.getElementById("apps-search-input");
-    const monthEl = document.getElementById("apps-month-filter");
     const fromEl = document.getElementById("apps-date-from");
     const toEl = document.getElementById("apps-date-to");
     const sortEl = document.getElementById("apps-sort-order");
@@ -82,26 +80,9 @@ const BT_ADMIN = {
       });
     }
 
-    if (monthEl) {
-      monthEl.addEventListener("change", () => {
-        this.appFilters.month = monthEl.value;
-        if (monthEl.value) {
-          this.appFilters.dateFrom = "";
-          this.appFilters.dateTo = "";
-          if (fromEl) fromEl.value = "";
-          if (toEl) toEl.value = "";
-        }
-        this.renderApplications();
-      });
-    }
-
     if (fromEl) {
       fromEl.addEventListener("change", () => {
         this.appFilters.dateFrom = fromEl.value;
-        if (fromEl.value && monthEl) {
-          this.appFilters.month = "";
-          monthEl.value = "";
-        }
         this.renderApplications();
       });
     }
@@ -109,10 +90,6 @@ const BT_ADMIN = {
     if (toEl) {
       toEl.addEventListener("change", () => {
         this.appFilters.dateTo = toEl.value;
-        if (toEl.value && monthEl) {
-          this.appFilters.month = "";
-          monthEl.value = "";
-        }
         this.renderApplications();
       });
     }
@@ -128,13 +105,11 @@ const BT_ADMIN = {
       resetBtn.addEventListener("click", () => {
         this.appFilters = {
           query: "",
-          month: "",
           dateFrom: "",
           dateTo: "",
           sortOrder: "newest"
         };
         if (searchEl) searchEl.value = "";
-        if (monthEl) monthEl.value = "";
         if (fromEl) fromEl.value = "";
         if (toEl) toEl.value = "";
         if (sortEl) sortEl.value = "newest";
@@ -147,6 +122,43 @@ const BT_ADMIN = {
     const raw = app && app.SubmittedAt ? new Date(app.SubmittedAt) : null;
     if (!raw || Number.isNaN(raw.getTime())) return null;
     return raw;
+  },
+
+  formatYmd(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  },
+
+  syncApplicationDateBounds() {
+    const fromEl = document.getElementById("apps-date-from");
+    const toEl = document.getElementById("apps-date-to");
+    if (!fromEl || !toEl) return;
+
+    const allApps = (this.state && this.state.applications) || [];
+    const dates = allApps
+      .map((a) => this.parseSubmittedDate(a))
+      .filter(Boolean)
+      .sort((a, b) => a.getTime() - b.getTime());
+
+    if (!dates.length) {
+      fromEl.removeAttribute("min");
+      fromEl.removeAttribute("max");
+      toEl.removeAttribute("min");
+      toEl.removeAttribute("max");
+      return;
+    }
+
+    const minYear = dates[0].getFullYear();
+    const maxYear = dates[dates.length - 1].getFullYear();
+    const minBound = `${minYear}-01-01`;
+    const maxBound = `${maxYear}-12-31`;
+
+    fromEl.min = minBound;
+    fromEl.max = maxBound;
+    toEl.min = minBound;
+    toEl.max = maxBound;
   },
 
   matchesApplicationFilters(app) {
@@ -171,13 +183,6 @@ const BT_ADMIN = {
     }
 
     const submitted = this.parseSubmittedDate(app);
-    if (f.month) {
-      if (!submitted) return false;
-      const y = submitted.getFullYear();
-      const m = String(submitted.getMonth() + 1).padStart(2, "0");
-      if (`${y}-${m}` !== f.month) return false;
-    }
-
     if (f.dateFrom) {
       if (!submitted) return false;
       const start = new Date(`${f.dateFrom}T00:00:00`);
@@ -317,6 +322,7 @@ const BT_ADMIN = {
     try {
       const data = await BT_API.request("getAdminDashboard", {});
       this.state = data;
+      this.syncApplicationDateBounds();
       this.renderOverview();
       this.renderApplications();
       this.renderCreators();
@@ -363,6 +369,8 @@ const BT_ADMIN = {
   renderApplications() {
     const tbody = document.getElementById("admin-apps-tbody");
     if (!tbody) return;
+
+    this.syncApplicationDateBounds();
 
     const allApps = this.state.applications || [];
     const pendingApps = allApps.filter((a) => String(a.ApplicationStatus || "Pending") === "Pending");
