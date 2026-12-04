@@ -206,13 +206,60 @@ const BT_UI = {
     const isAboutPage = ["pricing.html", "faqs.html", "contact.html"].includes(currentPath);
     return `
       <li class="nav-dropdown">
-        <button type="button" class="nav-dropdown-trigger ${isAboutPage ? 'active' : ''}" aria-expanded="false">
+        <button type="button" class="nav-dropdown-trigger ${isAboutPage ? "active" : ""}" aria-expanded="false">
           About &#9662;
         </button>
         <ul class="nav-dropdown-menu">
-          <li><a href="pricing.html" class="${currentPath === 'pricing.html' ? 'active' : ''}">Pricing</a></li>
-          <li><a href="faqs.html" class="${currentPath === 'faqs.html' ? 'active' : ''}">FAQs</a></li>
-          <li><a href="contact.html" class="${currentPath === 'contact.html' ? 'active' : ''}">Contact</a></li>
+          <li><a href="pricing.html" class="${currentPath === "pricing.html" ? "active" : ""}">Pricing</a></li>
+          <li><a href="faqs.html" class="${currentPath === "faqs.html" ? "active" : ""}">FAQs</a></li>
+          <li><a href="contact.html" class="${currentPath === "contact.html" ? "active" : ""}">Contact</a></li>
+        </ul>
+      </li>
+    `;
+  },
+
+  renderExploreDropdown(currentPath, includeAllProjects = false) {
+    const isExplorePage = [
+      "browse.html",
+      "services.html",
+      "creators.html",
+      ...(includeAllProjects ? ["projects.html"] : [])
+    ].includes(currentPath);
+
+    return `
+      <li class="nav-dropdown">
+        <button type="button" class="nav-dropdown-trigger ${isExplorePage ? "active" : ""}" aria-expanded="false">
+          Explore &#9662;
+        </button>
+        <ul class="nav-dropdown-menu">
+          <li><a href="browse.html" class="${currentPath === "browse.html" ? "active" : ""}">Premades</a></li>
+          <li><a href="services.html" class="${currentPath === "services.html" ? "active" : ""}">Services</a></li>
+          <li><a href="creators.html" class="${currentPath === "creators.html" ? "active" : ""}">Creators List</a></li>
+          ${includeAllProjects ? `<li><a href="projects.html" class="${currentPath === "projects.html" ? "active" : ""}">All Projects</a></li>` : ""}
+        </ul>
+      </li>
+    `;
+  },
+
+  renderAccountDropdown(dashboardUrl, currentPath, isDashboardPage) {
+    const userIconSvg = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+    `;
+
+    return `
+      <li class="nav-dropdown">
+        <button type="button" class="nav-dropdown-trigger nav-cta ${isDashboardPage ? "active" : ""}" aria-expanded="false">
+          ${userIconSvg}
+          <span>My Account</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+        <ul class="nav-dropdown-menu">
+          <li><a href="${dashboardUrl}#overview" class="${isDashboardPage && currentPath.includes("dashboard") ? "active" : ""}">Dashboard</a></li>
+          <li><a href="${dashboardUrl}#settings">Settings</a></li>
+          <li><button type="button" id="bt-logout-btn" class="nav-logout-btn">Logout</button></li>
         </ul>
       </li>
     `;
@@ -227,42 +274,59 @@ const BT_UI = {
     const currentPath = window.location.pathname.split("/").pop() || "index.html";
     const isHome = currentPath === "index.html";
     const aboutDropdownHtml = this.renderAboutDropdown(currentPath);
-    const sharedLinksHtml = `
-      <li><a href="index.html" class="${isHome ? 'active' : ''}">Home</a></li>
-      <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
-      <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
-      <li><a href="projects.html" class="${currentPath === 'projects.html' ? 'active' : ''}">Bookish Projects</a></li>
-      <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
-      ${aboutDropdownHtml}
-    `;
 
     let navItemsHtml = "";
 
     if (!session) {
       navItemsHtml = `
-        ${sharedLinksHtml}
+        <li><a href="index.html" class="${isHome ? "active" : ""}">Home</a></li>
+        <li><a href="browse.html" class="${currentPath === "browse.html" ? "active" : ""}">Browse Premades</a></li>
+        <li><a href="services.html" class="${currentPath === "services.html" ? "active" : ""}">Bookish Services</a></li>
+        <li><a href="projects.html" class="${currentPath === "projects.html" ? "active" : ""}">Find Projects</a></li>
+        <li><a href="creators.html" class="${currentPath === "creators.html" ? "active" : ""}">Creators List</a></li>
+        ${aboutDropdownHtml}
         <li><a href="login.html" class="nav-cta">Login / Register</a></li>
       `;
-    } else if (role === "Author") {
-      navItemsHtml = `
-        ${sharedLinksHtml}
-        <li><a href="author-dashboard.html#wishlist">My Wishlist</a></li>
-        <li><a href="author-dashboard.html#messages">My Messages</a></li>
-        <li><a href="author-dashboard.html#settings" class="nav-cta">My Account</a></li>
-        <li><button type="button" id="bt-logout-btn" class="nav-logout-btn">Logout</button></li>
-      `;
     } else if (role === "Creator") {
+      const exploreDropdownHtml = this.renderExploreDropdown(currentPath, false);
+      const accountDropdownHtml = this.renderAccountDropdown(
+        "creator-dashboard.html",
+        currentPath,
+        currentPath === "creator-dashboard.html"
+      );
       navItemsHtml = `
-        ${sharedLinksHtml}
-        <li><a href="creator-dashboard.html#messages">My Messages</a></li>
-        <li><a href="creator-dashboard.html" class="nav-cta">Creator Dashboard</a></li>
-        <li><button type="button" id="bt-logout-btn" class="nav-logout-btn">Logout</button></li>
+        <li><a href="index.html" class="${isHome ? "active" : ""}">Home</a></li>
+        ${exploreDropdownHtml}
+        <li><a href="projects.html" class="${currentPath === "projects.html" ? "active" : ""}">Find Projects</a></li>
+        ${aboutDropdownHtml}
+        ${accountDropdownHtml}
+      `;
+    } else if (role === "Author") {
+      const exploreDropdownHtml = this.renderExploreDropdown(currentPath, true);
+      const accountDropdownHtml = this.renderAccountDropdown(
+        "author-dashboard.html",
+        currentPath,
+        currentPath === "author-dashboard.html"
+      );
+      navItemsHtml = `
+        <li><a href="index.html" class="${isHome ? "active" : ""}">Home</a></li>
+        ${exploreDropdownHtml}
+        ${aboutDropdownHtml}
+        <li><a href="projects.html" class="${currentPath === "projects.html" ? "active" : ""}">Post a Project</a></li>
+        ${accountDropdownHtml}
       `;
     } else if (role === "Admin") {
+      const exploreDropdownHtml = this.renderExploreDropdown(currentPath, true);
+      const accountDropdownHtml = this.renderAccountDropdown(
+        "admin-dashboard.html",
+        currentPath,
+        currentPath === "admin-dashboard.html"
+      );
       navItemsHtml = `
-        ${sharedLinksHtml}
-        <li><a href="admin-dashboard.html" class="nav-cta">Admin Dashboard</a></li>
-        <li><button type="button" id="bt-logout-btn" class="nav-logout-btn">Logout</button></li>
+        <li><a href="index.html" class="${isHome ? "active" : ""}">Home</a></li>
+        ${exploreDropdownHtml}
+        ${aboutDropdownHtml}
+        ${accountDropdownHtml}
       `;
     }
 
@@ -290,6 +354,13 @@ const BT_UI = {
       trigger.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
+        header.querySelectorAll(".nav-dropdown.open").forEach((other) => {
+          if (other !== dropdown) {
+            other.classList.remove("open");
+            const otherTrigger = other.querySelector(".nav-dropdown-trigger");
+            if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
+          }
+        });
         const isOpen = dropdown.classList.toggle("open");
         trigger.setAttribute("aria-expanded", String(isOpen));
       });
@@ -459,7 +530,7 @@ const BT_UI = {
               ${this.renderBrandLogo(this.FOOTER_LOGO_URL, "color: var(--color-warm-white);", "", "color: var(--color-charcoal);")}
             </div>
             <p style="color: rgba(255,253,247,0.82); max-width: 340px;">
-              An editorial creative marketplace connecting independent authors, publishers, and bookish creatives.
+              A playful, editorial creative marketplace connecting independent authors, publishers, and bookish creatives.
             </p>
             <ul class="footer-links" style="margin-top: 0.85rem;">
               <li><a href="mailto:bookishtalents@gmail.com">bookishtalents@gmail.com</a></li>
@@ -528,7 +599,7 @@ const BT_UI = {
               <span class="sticker-tag ${availClass}">${avail}</span>
               ${this.artOriginTag(item)}
             </div>
-            <button type="button" class="wishlist-heart-btn ${isSaved ? 'saved' : ''}"
+            <button type="button" class="wishlist-heart-btn ${isSaved ? "saved" : ""}"
               data-wish-type="Premade" data-wish-id="${this.escapeHtml(item.ID)}" data-wish-creator="${this.escapeHtml(item.CreatorID)}"
               title="Save to Wishlist" aria-label="Save to Wishlist">&#9829;</button>
           </div>
@@ -568,7 +639,7 @@ const BT_UI = {
             <div>
               ${isFeatured ? `<span class="sticker-tag">Featured</span>` : `<span class="sticker-tag sticker-lavender">Service</span>`}
             </div>
-            <button type="button" class="wishlist-heart-btn ${isSaved ? 'saved' : ''}"
+            <button type="button" class="wishlist-heart-btn ${isSaved ? "saved" : ""}"
               data-wish-type="Service" data-wish-id="${this.escapeHtml(item.ServiceID)}" data-wish-creator="${this.escapeHtml(item.CreatorID)}"
               title="Save to Wishlist" aria-label="Save to Wishlist">&#9829;</button>
           </div>
