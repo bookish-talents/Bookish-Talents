@@ -77,6 +77,22 @@ const BT_UI = {
     return `<span class="${badgeClass}">${this.escapeHtml(label)}</span>`;
   },
 
+  renderAboutDropdown(currentPath) {
+    const isAboutPage = ["pricing.html", "faqs.html", "contact.html"].includes(currentPath);
+    return `
+      <li class="nav-dropdown">
+        <button type="button" class="nav-dropdown-trigger ${isAboutPage ? 'active' : ''}" aria-expanded="false">
+          About &#9662;
+        </button>
+        <ul class="nav-dropdown-menu">
+          <li><a href="pricing.html" class="${currentPath === 'pricing.html' ? 'active' : ''}">Pricing</a></li>
+          <li><a href="faqs.html" class="${currentPath === 'faqs.html' ? 'active' : ''}">FAQs</a></li>
+          <li><a href="contact.html" class="${currentPath === 'contact.html' ? 'active' : ''}">Contact</a></li>
+        </ul>
+      </li>
+    `;
+  },
+
   renderNavbar() {
     const header = document.getElementById("site-header");
     if (!header) return;
@@ -85,6 +101,7 @@ const BT_UI = {
     const role = session ? session.role : null;
     const currentPath = window.location.pathname.split("/").pop() || "index.html";
     const isHome = currentPath === "index.html";
+    const aboutDropdownHtml = this.renderAboutDropdown(currentPath);
 
     let navItemsHtml = "";
 
@@ -94,7 +111,7 @@ const BT_UI = {
         <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
         <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
         <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
-        <li><a href="contact.html" class="${currentPath === 'contact.html' ? 'active' : ''}">Contact</a></li>
+        ${aboutDropdownHtml}
         <li><a href="login.html" class="nav-cta">Login / Register</a></li>
       `;
     } else if (role === "Author") {
@@ -103,6 +120,7 @@ const BT_UI = {
         <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
         <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
         <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
+        ${aboutDropdownHtml}
         <li><a href="author-dashboard.html#wishlist">My Wishlist</a></li>
         <li><a href="author-dashboard.html#messages">My Messages</a></li>
         <li><a href="author-dashboard.html#settings" class="nav-cta">My Account</a></li>
@@ -114,6 +132,7 @@ const BT_UI = {
         <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
         <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
         <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
+        ${aboutDropdownHtml}
         <li><a href="creator-dashboard.html#messages">My Messages</a></li>
         <li><a href="creator-dashboard.html" class="nav-cta">Creator Dashboard</a></li>
         <li><button type="button" id="bt-logout-btn">Logout</button></li>
@@ -124,6 +143,7 @@ const BT_UI = {
         <li><a href="browse.html" class="${currentPath === 'browse.html' ? 'active' : ''}">Browse Premade</a></li>
         <li><a href="services.html" class="${currentPath === 'services.html' ? 'active' : ''}">Bookish Services</a></li>
         <li><a href="creators.html" class="${currentPath === 'creators.html' ? 'active' : ''}">Creators</a></li>
+        ${aboutDropdownHtml}
         <li><a href="admin-dashboard.html" class="nav-cta">Admin Dashboard</a></li>
         <li><button type="button" id="bt-logout-btn">Logout</button></li>
       `;
@@ -141,6 +161,28 @@ const BT_UI = {
         </ul>
       </nav>
     `;
+
+    // Toggle About dropdown on click (supports mobile tap & keyboard/click toggle)
+    header.querySelectorAll(".nav-dropdown").forEach((dropdown) => {
+      const trigger = dropdown.querySelector(".nav-dropdown-trigger");
+      if (!trigger) return;
+      trigger.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = dropdown.classList.toggle("open");
+        trigger.setAttribute("aria-expanded", String(isOpen));
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      header.querySelectorAll(".nav-dropdown.open").forEach((dropdown) => {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove("open");
+          const trigger = dropdown.querySelector(".nav-dropdown-trigger");
+          if (trigger) trigger.setAttribute("aria-expanded", "false");
+        }
+      });
+    });
 
     const menuBtn = document.getElementById("mobile-menu-btn");
     const navList = document.getElementById("nav-links-list");
@@ -244,6 +286,8 @@ const BT_UI = {
               <li><a href="services.html">Bookish Services</a></li>
               <li><a href="creators.html">Creator Directory</a></li>
               <li><a href="search.html">Global Search</a></li>
+              <li><a href="pricing.html">Pricing</a></li>
+              <li><a href="faqs.html">FAQs</a></li>
             </ul>
           </div>
           <div>
