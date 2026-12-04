@@ -1,6 +1,24 @@
 /**
  * Bookish Talents — Admin Dashboard (admin-dashboard.html)
  */
+async function withButtonLoading(btn, loadingText, fn) {
+  if (!btn) return await fn();
+  const prevHtml = btn.innerHTML;
+  const prevDisabled = btn.disabled;
+  btn.disabled = true;
+  btn.classList.add("is-loading");
+  btn.setAttribute("aria-busy", "true");
+  if (loadingText) btn.textContent = loadingText;
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = prevDisabled;
+    btn.classList.remove("is-loading");
+    btn.removeAttribute("aria-busy");
+    btn.innerHTML = prevHtml;
+  }
+}
+
 const BT_ADMIN = {
   state: null,
   activeAppTab: "Pending",
@@ -27,10 +45,13 @@ const BT_ADMIN = {
       });
     });
 
-    document.getElementById("admin-logout-btn").addEventListener("click", async () => {
-      try { await BT_API.request("logout", {}); } catch (e) {}
-      BT_API.clearSession();
-      window.location.href = "admin-login.html";
+    document.getElementById("admin-logout-btn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      await withButtonLoading(btn, "Logging out...", async () => {
+        try { await BT_API.request("logout", {}); } catch (err) {}
+        BT_API.clearSession();
+        window.location.href = "admin-login.html";
+      });
     });
 
     const catForm = document.getElementById("admin-add-category-form");
@@ -320,22 +341,28 @@ const BT_ADMIN = {
     const approveBtn = document.getElementById("modal-app-approve");
     if (approveBtn) {
       approveBtn.onclick = async () => {
-        closeModal();
-        await this.appAction("approveApplication", app.ApplicationID);
+        await withButtonLoading(approveBtn, "Approving...", async () => {
+          await this.appAction("approveApplication", app.ApplicationID);
+          closeModal();
+        });
       };
     }
     const rejectBtn = document.getElementById("modal-app-reject");
     if (rejectBtn) {
       rejectBtn.onclick = async () => {
-        closeModal();
-        await this.appAction("rejectApplication", app.ApplicationID);
+        await withButtonLoading(rejectBtn, "Rejecting...", async () => {
+          await this.appAction("rejectApplication", app.ApplicationID);
+          closeModal();
+        });
       };
     }
     const resendBtn = document.getElementById("modal-app-resend");
     if (resendBtn) {
       resendBtn.onclick = async () => {
-        closeModal();
-        await this.appAction("resendCreatorInvitation", app.ApplicationID);
+        await withButtonLoading(resendBtn, "Sending...", async () => {
+          await this.appAction("resendCreatorInvitation", app.ApplicationID);
+          closeModal();
+        });
       };
     }
 
@@ -441,12 +468,12 @@ const BT_ADMIN = {
         `<button type="button" class="btn btn-sm btn-aqua" onclick="event.stopPropagation(); BT_ADMIN.openApplicationModal('${safeId}')">View Details</button>`
       ];
       if (status !== "Approved") {
-        btns.push(`<button type="button" class="btn btn-sm btn-lime" onclick="event.stopPropagation(); BT_ADMIN.appAction('approveApplication','${safeId}')">Approve</button>`);
+        btns.push(`<button type="button" class="btn btn-sm btn-lime" onclick="event.stopPropagation(); BT_ADMIN.appAction('approveApplication','${safeId}', this)">Approve</button>`);
       }
       if (status !== "Rejected") {
-        btns.push(`<button type="button" class="btn btn-sm btn-pink" onclick="event.stopPropagation(); BT_ADMIN.appAction('rejectApplication','${safeId}')">Reject</button>`);
+        btns.push(`<button type="button" class="btn btn-sm btn-pink" onclick="event.stopPropagation(); BT_ADMIN.appAction('rejectApplication','${safeId}', this)">Reject</button>`);
       }
-      btns.push(`<button type="button" class="btn btn-sm btn-white" onclick="event.stopPropagation(); BT_ADMIN.appAction('resendCreatorInvitation','${safeId}')">Resend Invite</button>`);
+      btns.push(`<button type="button" class="btn btn-sm btn-white" onclick="event.stopPropagation(); BT_ADMIN.appAction('resendCreatorInvitation','${safeId}', this)">Resend Invite</button>`);
 
       return `
         <tr style="cursor:pointer;" onclick="BT_ADMIN.openApplicationModal('${safeId}')" title="Click to view full application details">
@@ -465,14 +492,16 @@ const BT_ADMIN = {
     }).join("") : `<tr><td colspan="4">No matching ${BT_UI.escapeHtml(this.activeAppTab.toLowerCase())} creator applications.</td></tr>`;
   },
 
-  async appAction(actionName, applicationId) {
-    try {
-      await BT_API.request(actionName, { applicationId });
-      BT_UI.toast(`Action "${actionName}" completed.`);
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+  async appAction(actionName, applicationId, btn = null) {
+    await withButtonLoading(btn, "Working...", async () => {
+      try {
+        await BT_API.request(actionName, { applicationId });
+        BT_UI.toast(`Action "${actionName}" completed.`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   getCreatorServiceCap(tier) {
@@ -503,9 +532,9 @@ const BT_ADMIN = {
             <small>Legacy Bonus: ${c.ManualBonusSlots || 0}</small>
           </td>
           <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeCreatorMembership('${BT_UI.escapeHtml(c.CreatorID)}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}')">Change Tier</button>
-            <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.adjustSlots('${BT_UI.escapeHtml(c.CreatorID)}')">Adjust Bonus Slots</button>
-            <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleCreator('${BT_UI.escapeHtml(c.CreatorID)}','${c.AccountStatus === 'Active' ? 'Suspended' : 'Active'}')">
+            <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeCreatorMembership('${BT_UI.escapeHtml(c.CreatorID)}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}', this)">Change Tier</button>
+            <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.adjustSlots('${BT_UI.escapeHtml(c.CreatorID)}', this)">Adjust Bonus Slots</button>
+            <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleCreator('${BT_UI.escapeHtml(c.CreatorID)}','${c.AccountStatus === 'Active' ? 'Suspended' : 'Active'}', this)">
               ${c.AccountStatus === 'Active' ? 'Suspend' : 'Activate'}
             </button>
           </td>
@@ -514,7 +543,7 @@ const BT_ADMIN = {
     }).join("") : `<tr><td colspan="4">No creators found.</td></tr>`;
   },
 
-  async changeCreatorMembership(creatorId, currentTier, currentStatus) {
+  async changeCreatorMembership(creatorId, currentTier, currentStatus, btn = null) {
     const tierInput = prompt("Enter Creator Membership Tier (Free, Super, or Master):", currentTier || "Free");
     if (tierInput === null) return;
     const tier = tierInput.trim();
@@ -539,42 +568,48 @@ const BT_ADMIN = {
       durationDays = daysInput.trim();
     }
 
-    try {
-      await BT_API.request("updateMemberMembership", {
-        role: "Creator",
-        memberId: creatorId,
-        tier,
-        status,
-        billingCycle,
-        durationDays: durationDays ? Number(durationDays) : undefined
-      });
-      BT_UI.toast(`Creator membership updated to ${tier} (${status}).`);
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+    await withButtonLoading(btn, "Saving...", async () => {
+      try {
+        await BT_API.request("updateMemberMembership", {
+          role: "Creator",
+          memberId: creatorId,
+          tier,
+          status,
+          billingCycle,
+          durationDays: durationDays ? Number(durationDays) : undefined
+        });
+        BT_UI.toast(`Creator membership updated to ${tier} (${status}).`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
-  async adjustSlots(creatorId) {
+  async adjustSlots(creatorId, btn = null) {
     const val = prompt("Enter total Manual Bonus Slots for this creator (e.g., 5):");
     if (val === null) return;
-    try {
-      await BT_API.request("updateCreatorSlotAllocation", { creatorId, manualBonusSlots: Number(val) });
-      BT_UI.toast("Creator slot allocation updated.");
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+    await withButtonLoading(btn, "Saving...", async () => {
+      try {
+        await BT_API.request("updateCreatorSlotAllocation", { creatorId, manualBonusSlots: Number(val) });
+        BT_UI.toast("Creator slot allocation updated.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
-  async toggleCreator(creatorId, accountStatus) {
-    try {
-      await BT_API.request("updateCreator", { creatorId, accountStatus });
-      BT_UI.toast(`Creator status set to ${accountStatus}.`);
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+  async toggleCreator(creatorId, accountStatus, btn = null) {
+    await withButtonLoading(btn, "Updating...", async () => {
+      try {
+        await BT_API.request("updateCreator", { creatorId, accountStatus });
+        BT_UI.toast(`Creator status set to ${accountStatus}.`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   renderVerifications() {
@@ -586,23 +621,25 @@ const BT_ADMIN = {
         <td><a href="${BT_UI.escapeHtml(v.PortfolioURL)}" target="_blank" rel="noopener">${BT_UI.escapeHtml(v.PortfolioURL)}</a></td>
         <td>${BT_UI.escapeHtml(v.Status)}</td>
         <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verified')">Approve</button>
-          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verification Declined')">Decline</button>
-          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','More Information Required')">Request Info</button>
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verified', this)">Approve</button>
+          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verification Declined', this)">Decline</button>
+          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','More Information Required', this)">Request Info</button>
         </td>
       </tr>
     `).join("") : `<tr><td colspan="4">No verification requests.</td></tr>`;
   },
 
-  async reviewVerif(requestId, status) {
+  async reviewVerif(requestId, status, btn = null) {
     const notes = prompt("Optional admin review notes:") || "";
-    try {
-      await BT_API.request("reviewVerificationRequest", { requestId, status, adminNotes: notes });
-      BT_UI.toast(`Verification marked as ${status}.`);
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+    await withButtonLoading(btn, "Updating...", async () => {
+      try {
+        await BT_API.request("reviewVerificationRequest", { requestId, status, adminNotes: notes });
+        BT_UI.toast(`Verification marked as ${status}.`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   renderPremades() {
@@ -614,8 +651,8 @@ const BT_ADMIN = {
         <td>$${Number(p.Price || 0).toFixed(0)}</td>
         <td>${BT_UI.escapeHtml(p.ApprovalStatus)} (${BT_UI.escapeHtml(p.Availability)})</td>
         <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.listingAction('approvePremade','${BT_UI.escapeHtml(p.CreatorID)}','${BT_UI.escapeHtml(p.ID)}')">Approve</button>
-          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.listingAction('rejectPremade','${BT_UI.escapeHtml(p.CreatorID)}','${BT_UI.escapeHtml(p.ID)}')">Reject</button>
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.listingAction('approvePremade','${BT_UI.escapeHtml(p.CreatorID)}','${BT_UI.escapeHtml(p.ID)}', this)">Approve</button>
+          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.listingAction('rejectPremade','${BT_UI.escapeHtml(p.CreatorID)}','${BT_UI.escapeHtml(p.ID)}', this)">Reject</button>
         </td>
       </tr>
     `).join("") : `<tr><td colspan="4">No premades across creators.</td></tr>`;
@@ -630,21 +667,23 @@ const BT_ADMIN = {
         <td>${BT_UI.formatServicePrice(s)}</td>
         <td>${BT_UI.escapeHtml(s.ApprovalStatus)}</td>
         <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.listingAction('approveService','${BT_UI.escapeHtml(s.CreatorID)}','${BT_UI.escapeHtml(s.ServiceID)}')">Approve</button>
-          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.listingAction('rejectService','${BT_UI.escapeHtml(s.CreatorID)}','${BT_UI.escapeHtml(s.ServiceID)}')">Reject</button>
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.listingAction('approveService','${BT_UI.escapeHtml(s.CreatorID)}','${BT_UI.escapeHtml(s.ServiceID)}', this)">Approve</button>
+          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.listingAction('rejectService','${BT_UI.escapeHtml(s.CreatorID)}','${BT_UI.escapeHtml(s.ServiceID)}', this)">Reject</button>
         </td>
       </tr>
     `).join("") : `<tr><td colspan="4">No services across creators.</td></tr>`;
   },
 
-  async listingAction(actionName, creatorId, itemId) {
-    try {
-      await BT_API.request(actionName, { creatorId, itemId });
-      BT_UI.toast("Listing status updated.");
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+  async listingAction(actionName, creatorId, itemId, btn = null) {
+    await withButtonLoading(btn, "Working...", async () => {
+      try {
+        await BT_API.request(actionName, { creatorId, itemId });
+        BT_UI.toast("Listing status updated.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   renderFeaturedRequests() {
@@ -656,8 +695,8 @@ const BT_ADMIN = {
         <td>$${r.Amount} ${r.Currency}<br><small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small></td>
         <td>${BT_UI.escapeHtml(r.RequestStatus)} / ${BT_UI.escapeHtml(r.PaymentStatus)}</td>
         <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Featured','${BT_UI.escapeHtml(r.RequestID)}')">Record Invoice Sent</button>
-          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.confirmPayment('Featured','${BT_UI.escapeHtml(r.RequestID)}')">Confirm Payment &amp; Activate</button>
+          <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Featured','${BT_UI.escapeHtml(r.RequestID)}', this)">Record Invoice Sent</button>
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.confirmPayment('Featured','${BT_UI.escapeHtml(r.RequestID)}', this)">Confirm Payment &amp; Activate</button>
         </td>
       </tr>
     `).join("") : `<tr><td colspan="4">No featured listing requests.</td></tr>`;
@@ -672,41 +711,45 @@ const BT_ADMIN = {
         <td>$${r.Amount} ${r.Currency}<br><small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small></td>
         <td>${BT_UI.escapeHtml(r.RequestStatus)} / ${BT_UI.escapeHtml(r.PaymentStatus)}</td>
         <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Slots','${BT_UI.escapeHtml(r.RequestID)}')">Record Invoice Sent</button>
-          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.confirmPayment('Slots','${BT_UI.escapeHtml(r.RequestID)}')">Confirm Payment &amp; Activate</button>
+          <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Slots','${BT_UI.escapeHtml(r.RequestID)}', this)">Record Invoice Sent</button>
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.confirmPayment('Slots','${BT_UI.escapeHtml(r.RequestID)}', this)">Confirm Payment &amp; Activate</button>
         </td>
       </tr>
     `).join("") : `<tr><td colspan="4">No slot purchase requests.</td></tr>`;
   },
 
-  async recordInvoice(requestType, requestId) {
+  async recordInvoice(requestType, requestId, btn = null) {
     const invoiceId = prompt("Enter PayPal Invoice ID:");
     if (!invoiceId) return;
     const invoiceReference = prompt("Optional Invoice Reference or URL:") || "";
-    try {
-      await BT_API.request("markInvoiceSent", {
-        requestType,
-        requestId,
-        invoiceId,
-        invoiceDate: new Date().toISOString(),
-        invoiceReference
-      });
-      BT_UI.toast("PayPal invoice recorded as Sent.");
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+    await withButtonLoading(btn, "Saving...", async () => {
+      try {
+        await BT_API.request("markInvoiceSent", {
+          requestType,
+          requestId,
+          invoiceId,
+          invoiceDate: new Date().toISOString(),
+          invoiceReference
+        });
+        BT_UI.toast("PayPal invoice recorded as Sent.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
-  async confirmPayment(requestType, requestId) {
+  async confirmPayment(requestType, requestId, btn = null) {
     if (!confirm("Confirm manual PayPal payment has been received and activate benefit now?")) return;
-    try {
-      await BT_API.request("confirmManualPayment", { requestType, requestId });
-      BT_UI.toast("Payment confirmed and benefit activated!");
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+    await withButtonLoading(btn, "Activating...", async () => {
+      try {
+        await BT_API.request("confirmManualPayment", { requestType, requestId });
+        BT_UI.toast("Payment confirmed and benefit activated!");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   renderAuthors() {
@@ -726,8 +769,8 @@ const BT_ADMIN = {
             <small>Account: ${BT_UI.escapeHtml(a.AccountStatus)}</small>${expText}
           </td>
           <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeAuthorMembership('${BT_UI.escapeHtml(a.AuthorID)}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}')">Change Tier</button>
-            <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleAuthor('${BT_UI.escapeHtml(a.AuthorID)}','${a.AccountStatus === 'Active' ? 'Suspended' : 'Active'}')">
+            <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeAuthorMembership('${BT_UI.escapeHtml(a.AuthorID)}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}', this)">Change Tier</button>
+            <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleAuthor('${BT_UI.escapeHtml(a.AuthorID)}','${a.AccountStatus === 'Active' ? 'Suspended' : 'Active'}', this)">
               ${a.AccountStatus === 'Active' ? 'Suspend' : 'Reactivate'}
             </button>
           </td>
@@ -736,7 +779,7 @@ const BT_ADMIN = {
     }).join("") : `<tr><td colspan="3">No authors registered yet.</td></tr>`;
   },
 
-  async changeAuthorMembership(authorId, currentTier, currentStatus) {
+  async changeAuthorMembership(authorId, currentTier, currentStatus, btn = null) {
     const tierInput = prompt("Enter Author Membership Tier (Free or Pro):", currentTier || "Free");
     if (tierInput === null) return;
     const tier = tierInput.trim();
@@ -761,30 +804,34 @@ const BT_ADMIN = {
       durationDays = daysInput.trim();
     }
 
-    try {
-      await BT_API.request("updateMemberMembership", {
-        role: "Author",
-        memberId: authorId,
-        tier,
-        status,
-        billingCycle,
-        durationDays: durationDays ? Number(durationDays) : undefined
-      });
-      BT_UI.toast(`Author membership updated to ${tier} (${status}).`);
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+    await withButtonLoading(btn, "Saving...", async () => {
+      try {
+        await BT_API.request("updateMemberMembership", {
+          role: "Author",
+          memberId: authorId,
+          tier,
+          status,
+          billingCycle,
+          durationDays: durationDays ? Number(durationDays) : undefined
+        });
+        BT_UI.toast(`Author membership updated to ${tier} (${status}).`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
-  async toggleAuthor(authorId, accountStatus) {
-    try {
-      await BT_API.request("updateAuthorStatus", { authorId, accountStatus });
-      BT_UI.toast(`Author status set to ${accountStatus}.`);
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+  async toggleAuthor(authorId, accountStatus, btn = null) {
+    await withButtonLoading(btn, "Updating...", async () => {
+      try {
+        await BT_API.request("updateAuthorStatus", { authorId, accountStatus });
+        BT_UI.toast(`Author status set to ${accountStatus}.`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   renderMessages() {
@@ -825,9 +872,9 @@ const BT_ADMIN = {
           <td>${isActive ? "Active" : "Inactive"}</td>
           <td style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn btn-sm btn-white" ${isFirst ? "disabled" : ""}
-              onclick="BT_ADMIN.moveCategory('${catId}','up')" title="Move Up">&#8593; Up</button>
+              onclick="BT_ADMIN.moveCategory('${catId}','up', this)" title="Move Up">&#8593; Up</button>
             <button type="button" class="btn btn-sm btn-white" ${isLast ? "disabled" : ""}
-              onclick="BT_ADMIN.moveCategory('${catId}','down')" title="Move Down">&#8595; Down</button>
+              onclick="BT_ADMIN.moveCategory('${catId}','down', this)" title="Move Down">&#8595; Down</button>
             <button type="button" class="btn btn-sm btn-aqua"
               data-edit-id="${catId}"
               data-edit-name="${catName}"
@@ -835,24 +882,26 @@ const BT_ADMIN = {
               data-edit-desc="${catDesc}"
               onclick="BT_ADMIN.editCategoryFromBtn(this)">Edit</button>
             <button type="button" class="btn btn-sm btn-white"
-              onclick="BT_ADMIN.toggleCategory('${catId}','${isActive ? "false" : "true"}')">
+              onclick="BT_ADMIN.toggleCategory('${catId}','${isActive ? "false" : "true"}', this)">
               ${isActive ? "Deactivate" : "Activate"}
             </button>
             <button type="button" class="btn btn-sm btn-pink"
-              onclick="BT_ADMIN.deleteCategory('${catId}','${catName}')">Delete</button>
+              onclick="BT_ADMIN.deleteCategory('${catId}','${catName}', this)">Delete</button>
           </td>
         </tr>
       `;
     }).join("") : `<tr><td colspan="4">No categories found.</td></tr>`;
   },
 
-  async moveCategory(categoryId, direction) {
-    try {
-      await BT_API.request("manageCategories", { subAction: "move", categoryId, direction });
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+  async moveCategory(categoryId, direction, btn = null) {
+    await withButtonLoading(btn, direction === "up" ? "Moving..." : "Moving...", async () => {
+      try {
+        await BT_API.request("manageCategories", { subAction: "move", categoryId, direction });
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   editCategoryFromBtn(btn) {
@@ -876,44 +925,50 @@ const BT_ADMIN = {
     const newDesc = prompt("Description (optional):", currentDesc);
     if (newDesc === null) return;
 
-    this.saveCategoryEdit(categoryId, trimmedName, trimmedType, newDesc.trim());
+    this.saveCategoryEdit(categoryId, trimmedName, trimmedType, newDesc.trim(), btn);
   },
 
-  async saveCategoryEdit(categoryId, categoryName, categoryType, description) {
-    try {
-      await BT_API.request("manageCategories", {
-        subAction: "edit",
-        categoryId,
-        categoryName,
-        categoryType,
-        description
-      });
-      BT_UI.toast("Category updated.");
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+  async saveCategoryEdit(categoryId, categoryName, categoryType, description, btn = null) {
+    await withButtonLoading(btn, "Saving...", async () => {
+      try {
+        await BT_API.request("manageCategories", {
+          subAction: "edit",
+          categoryId,
+          categoryName,
+          categoryType,
+          description
+        });
+        BT_UI.toast("Category updated.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
-  async deleteCategory(categoryId, categoryName) {
+  async deleteCategory(categoryId, categoryName, btn = null) {
     if (!confirm(`Delete category "${categoryName}"? This cannot be undone.`)) return;
-    try {
-      await BT_API.request("manageCategories", { subAction: "delete", categoryId });
-      BT_UI.toast("Category deleted.");
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+    await withButtonLoading(btn, "Deleting...", async () => {
+      try {
+        await BT_API.request("manageCategories", { subAction: "delete", categoryId });
+        BT_UI.toast("Category deleted.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
-  async toggleCategory(categoryId, active) {
-    try {
-      await BT_API.request("manageCategories", { subAction: "toggle", categoryId, active });
-      BT_UI.toast("Category updated.");
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+  async toggleCategory(categoryId, active, btn = null) {
+    await withButtonLoading(btn, "Updating...", async () => {
+      try {
+        await BT_API.request("manageCategories", { subAction: "toggle", categoryId, active });
+        BT_UI.toast("Category updated.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   renderFeed() {
@@ -925,7 +980,7 @@ const BT_ADMIN = {
         <td><strong>${BT_UI.escapeHtml(e.Title)}</strong><br><small>${BT_UI.escapeHtml(e.Description)}</small></td>
         <td>${BT_UI.escapeHtml(e.Status)}</td>
         <td>
-          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.hideFeed('${BT_UI.escapeHtml(e.ActivityID)}','${e.Status === 'Active' ? 'Hidden' : 'Active'}')">
+          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.hideFeed('${BT_UI.escapeHtml(e.ActivityID)}','${e.Status === 'Active' ? 'Hidden' : 'Active'}', this)">
             ${e.Status === 'Active' ? 'Hide' : 'Restore'}
           </button>
         </td>
@@ -933,14 +988,16 @@ const BT_ADMIN = {
     `).join("") : `<tr><td colspan="4">No feed items yet.</td></tr>`;
   },
 
-  async hideFeed(activityId, status) {
-    try {
-      await BT_API.request("moderateActivityEntry", { activityId, status });
-      BT_UI.toast(`Feed item ${status}.`);
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
+  async hideFeed(activityId, status, btn = null) {
+    await withButtonLoading(btn, "Updating...", async () => {
+      try {
+        await BT_API.request("moderateActivityEntry", { activityId, status });
+        BT_UI.toast(`Feed item ${status}.`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   renderLog() {
