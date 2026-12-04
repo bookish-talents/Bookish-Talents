@@ -23,7 +23,11 @@
 
       <div class="dashboard-main">
         <section id="sec-overview" class="dash-section active">
-          <h1>Author Overview</h1>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <h1 style="margin:0;">Author Overview</h1>
+            <span id="author-tier-badge" class="tier-badge tier-free">Free Author &bull; Active</span>
+          </div>
+          <div id="author-membership-panel" style="margin-bottom:1.5rem;"></div>
           <div class="stats-grid">
             <div class="stat-card aqua"><div class="stat-number" id="stat-saved-premades">0</div><div class="stat-label">Saved Premades</div></div>
             <div class="stat-card lavender"><div class="stat-number" id="stat-saved-services">0</div><div class="stat-label">Saved Services</div></div>
