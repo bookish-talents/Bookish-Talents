@@ -114,9 +114,9 @@ const BT_MESSAGING = {
     }
     listEl.innerHTML = this.conversations.map((c) => `
       <div class="conversation-item ${c.ConversationID === this.activeConversationId ? 'active' : ''}" data-conv-id="${BT_UI.escapeHtml(c.ConversationID)}">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
           <strong>${BT_UI.escapeHtml(c.CounterpartyName || "Member")}</strong>
-          ${c.UnreadCount > 0 ? `<span class="sticker-tag sticker-pink">${c.UnreadCount} new</span>` : ""}
+          ${Number(c.UnreadCount || 0) > 0 ? `<span class="unread-pill">${Number(c.UnreadCount)}</span>` : ""}
         </div>
         <div style="font-size:0.8rem; color:var(--color-charcoal-soft);">${BT_UI.escapeHtml(c.RelatedItemType || "General")} &bull; ${BT_UI.formatDate(c.LastMessageAt)}</div>
         <div style="font-size:0.84rem; margin-top:0.25rem;">${BT_UI.escapeHtml((c.LastPreview || "").slice(0, 55))}</div>
@@ -130,7 +130,6 @@ const BT_MESSAGING = {
 
   async openConversation(conversationId) {
     this.activeConversationId = conversationId;
-    this.renderConversationList();
     const session = BT_API.getSession();
     const msgsEl = document.getElementById("bt-chat-messages");
     const headerEl = document.getElementById("bt-chat-header");
@@ -139,9 +138,39 @@ const BT_MESSAGING = {
     try {
       const data = await BT_API.request("getMessages", { conversationId });
       await BT_API.request("markMessagesRead", { conversationId });
+
       const conv = this.conversations.find((c) => c.ConversationID === conversationId);
-      headerEl.textContent = conv ? `Conversation with ${conv.CounterpartyName} (${conv.RelatedItemType})` : "Conversation";
-      composeEl.style.display = "flex";
+      if (conv) conv.UnreadCount = 0;
+      this.renderConversationList();
+
+      const isBlocked = Boolean(data.isBlocked || (conv && conv.IsBlocked));
+      const counterpartyId = data.counterpartyId || (conv && conv.CounterpartyID) || "";
+      const counterpartyName = conv ? conv.CounterpartyName : "Member";
+
+      headerEl.innerHTML = `
+        <span>${BT_UI.escapeHtml(counterpartyName)} <small style="font-weight:500;">(${BT_UI.escapeHtml((conv && conv.RelatedItemType) || "General")})</small></span>
+        ${counterpartyId ? `
+          <button type="button" class="btn btn-sm ${isBlocked ? "btn-lime" : "btn-white"}" id="bt-toggle-block-btn">
+            ${isBlocked ? "Unblock User" : "Block User"}
+          </button>
+        ` : ""}
+      `;
+
+      const blockBtn = document.getElementById("bt-toggle-block-btn");
+      if (blockBtn) {
+        blockBtn.addEventListener("click", async () => {
+          try {
+            const actionName = isBlocked ? "unblockUser" : "blockUser";
+            await BT_API.request(actionName, { targetUserId: counterpartyId, conversationId });
+            BT_UI.toast(isBlocked ? "User unblocked." : "User blocked.");
+            await this.openConversation(conversationId);
+          } catch (err) {
+            BT_UI.toast(err.message);
+          }
+        });
+      }
+
+      composeEl.style.display = isBlocked ? "none" : "flex";
 
       const messages = data.messages || [];
       msgsEl.innerHTML = messages.map((m) => {
@@ -149,7 +178,7 @@ const BT_MESSAGING = {
         return `
           <div class="msg-bubble ${isMine ? 'mine' : 'theirs'}">
             <div>${BT_UI.escapeHtml(m.MessageText)}</div>
-            <div style="font-size:0.74rem; opacity:0.75; margin-top:0.35rem; display:flex; justify-content:space-between; gap:0.75rem;">
+            <div class="msg-meta-row">
               <span>${BT_UI.formatDate(m.Timestamp)}</span>
               ${!isMine ? `<button type="button" style="background:none;border:none;text-decoration:underline;cursor:pointer;font-size:0.74rem;" onclick="BT_MESSAGING.reportMsg('${BT_UI.escapeHtml(m.MessageID)}')">Report</button>` : ""}
             </div>
