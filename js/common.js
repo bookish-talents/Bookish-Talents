@@ -68,6 +68,17 @@ const BT_UI = {
     `;
   },
 
+  renderMobileMenuToggleContent(isOpen = false) {
+    if (isOpen) return "&times;";
+    return `
+      <span class="mobile-lines-icon" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    `;
+  },
+
   setButtonLoading(btn, isLoading, loadingText = "") {
     if (!btn) return;
     if (isLoading) {
@@ -268,14 +279,15 @@ const BT_UI = {
 
     header.innerHTML = `
       <nav class="nav-bar" aria-label="Main Navigation">
+        <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-label="Open menu">${this.renderMobileMenuToggleContent(false)}</button>
         <a href="index.html" class="brand-logo-link" aria-label="Bookish Talents Home">
-          ${this.renderBrandLogo(this.HEADER_LOGO_URL, "", "Studio")}
+          ${this.renderBrandLogo(this.HEADER_LOGO_URL, "", "")}
         </a>
-        <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-label="Open menu">Menu</button>
+        <span class="nav-mobile-spacer" aria-hidden="true"></span>
         <ul class="nav-links" id="nav-links-list">
           <li class="mobile-drawer-header">
             <a href="index.html" class="brand-logo-link mobile-drawer-logo" aria-label="Bookish Talents Home">
-              ${this.renderBrandLogo(this.HEADER_LOGO_URL, "", "Studio")}
+              ${this.renderBrandLogo(this.HEADER_LOGO_URL, "", "")}
             </a>
             <button type="button" class="mobile-drawer-close" id="mobile-drawer-close-btn" aria-label="Close menu">&times;</button>
           </li>
@@ -329,7 +341,7 @@ const BT_UI = {
         menuBtn.classList.toggle("is-open", open);
         menuBtn.setAttribute("aria-expanded", String(open));
         menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-        menuBtn.innerHTML = open ? "&times;" : "Menu";
+        menuBtn.innerHTML = this.renderMobileMenuToggleContent(open);
 
         if (open) {
           savedScrollY = window.scrollY || window.pageYOffset || 0;
@@ -397,6 +409,81 @@ const BT_UI = {
         }, "Logging out...");
       });
     }
+
+    this.initDashboardSidebarToggle();
+  },
+
+  initDashboardSidebarToggle() {
+    const shell = document.querySelector(".dashboard-shell");
+    const sidebar = shell ? shell.querySelector(".dashboard-sidebar") : null;
+    if (!shell || !sidebar) return;
+
+    let toggleBtn = document.getElementById("bt-dash-sidebar-toggle");
+    let backdrop = document.getElementById("bt-dash-sidebar-backdrop");
+
+    if (!toggleBtn) {
+      toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.id = "bt-dash-sidebar-toggle";
+      toggleBtn.className = "dash-sidebar-toggle";
+      toggleBtn.setAttribute("aria-expanded", "false");
+      toggleBtn.setAttribute("aria-label", "Toggle dashboard menu");
+      toggleBtn.innerHTML = `
+        <span class="dash-toggle-lines" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span>Sections</span>
+      `;
+      shell.insertBefore(toggleBtn, shell.firstChild);
+    }
+
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.id = "bt-dash-sidebar-backdrop";
+      backdrop.className = "dash-sidebar-backdrop";
+      shell.insertBefore(backdrop, sidebar);
+    }
+
+    const setOpen = (open) => {
+      sidebar.classList.toggle("is-open", open);
+      backdrop.classList.toggle("is-open", open);
+      toggleBtn.classList.toggle("is-open", open);
+      toggleBtn.setAttribute("aria-expanded", String(open));
+      toggleBtn.setAttribute("aria-label", open ? "Close dashboard menu" : "Open dashboard menu");
+    };
+
+    if (!toggleBtn.dataset.bound) {
+      toggleBtn.dataset.bound = "1";
+      toggleBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(!sidebar.classList.contains("is-open"));
+      });
+    }
+
+    if (!backdrop.dataset.bound) {
+      backdrop.dataset.bound = "1";
+      backdrop.addEventListener("click", () => setOpen(false));
+    }
+
+    sidebar.querySelectorAll(".sidebar-nav-btn, a").forEach((el) => {
+      if (el.dataset.dashCloseBound) return;
+      el.dataset.dashCloseBound = "1";
+      el.addEventListener("click", () => {
+        if (window.innerWidth <= 1024) {
+          setOpen(false);
+        }
+      });
+    });
+
+    if (!this._dashSidebarResizeBound) {
+      this._dashSidebarResizeBound = true;
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 1024) {
+          setOpen(false);
+        }
+      });
+    }
   },
 
   renderFooter() {
@@ -439,7 +526,7 @@ const BT_UI = {
         <div class="footer-grid">
           <div>
             <div style="margin-bottom: 0.85rem;">
-              ${this.renderBrandLogo(this.FOOTER_LOGO_URL, "color: var(--color-warm-white);", "Est. 2026", "color: var(--color-charcoal);")}
+              ${this.renderBrandLogo(this.FOOTER_LOGO_URL, "color: var(--color-warm-white);", "", "color: var(--color-charcoal);")}
             </div>
             <p style="color: rgba(255,253,247,0.82); max-width: 340px;">
               A playful, editorial creative marketplace connecting independent authors, publishers, and bookish creatives.
