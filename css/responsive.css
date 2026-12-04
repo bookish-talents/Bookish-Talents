@@ -69,6 +69,7 @@
     white-space: normal;
   }
 
+  .nav-dropdown.open .nav-dropdown-menu,
   .nav-dropdown-menu {
     position: static;
     box-shadow: none;
