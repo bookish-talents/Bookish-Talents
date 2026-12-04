@@ -2,6 +2,10 @@
  * Bookish Talents — Shared UI, Navigation, Escaping & Helpers
  */
 const BT_UI = {
+  FAVICON_URL: "assets/Bookish talents-favicon.svg",
+  HEADER_LOGO_URL: "assets/Bookish talents-logo-header.svg",
+  FOOTER_LOGO_URL: "assets/Bookish talents-logo-footer.svg",
+
   escapeHtml(str) {
     if (str === null || str === undefined) return "";
     return String(str)
@@ -26,6 +30,42 @@ const BT_UI = {
     this._toastTimer = setTimeout(() => {
       el.style.display = "none";
     }, 3600);
+  },
+
+  applyFavicon() {
+    const href = this.FAVICON_URL;
+    if (!href) return;
+    let link = document.querySelector("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    const lower = href.toLowerCase();
+    if (lower.endsWith(".svg")) {
+      link.type = "image/svg+xml";
+    } else if (lower.endsWith(".png")) {
+      link.type = "image/png";
+    } else if (lower.endsWith(".ico")) {
+      link.type = "image/x-icon";
+    }
+    link.href = href;
+  },
+
+  renderBrandLogo(logoUrl = "", extraStyle = "", badgeText = "", badgeStyle = "") {
+    const safeSrc = this.escapeHtml(logoUrl || "");
+    const imgHtml = safeSrc
+      ? `<img src="${safeSrc}" alt="Bookish Talents" class="brand-logo-img" />`
+      : `<span>Bookish Talents</span>`;
+    const badgeHtml = badgeText
+      ? `<span class="brand-badge" style="${badgeStyle}">${this.escapeHtml(badgeText)}</span>`
+      : "";
+    return `
+      <span class="brand-logo" style="${extraStyle}">
+        ${imgHtml}
+        ${badgeHtml}
+      </span>
+    `;
   },
 
   setButtonLoading(btn, isLoading, loadingText = "") {
@@ -228,16 +268,14 @@ const BT_UI = {
 
     header.innerHTML = `
       <nav class="nav-bar" aria-label="Main Navigation">
-        <a href="index.html" class="brand-logo">
-          <span>Bookish Talents</span>
-          <span class="brand-badge">Studio</span>
+        <a href="index.html" class="brand-logo-link" aria-label="Bookish Talents Home">
+          ${this.renderBrandLogo(this.HEADER_LOGO_URL, "", "Studio")}
         </a>
         <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-label="Open menu">Menu</button>
         <ul class="nav-links" id="nav-links-list">
           <li class="mobile-drawer-header">
-            <a href="index.html" class="brand-logo mobile-drawer-logo">
-              <span>Bookish Talents</span>
-              <span class="brand-badge">Studio</span>
+            <a href="index.html" class="brand-logo-link mobile-drawer-logo" aria-label="Bookish Talents Home">
+              ${this.renderBrandLogo(this.HEADER_LOGO_URL, "", "Studio")}
             </a>
             <button type="button" class="mobile-drawer-close" id="mobile-drawer-close-btn" aria-label="Close menu">&times;</button>
           </li>
@@ -400,9 +438,8 @@ const BT_UI = {
       <div class="container-inner">
         <div class="footer-grid">
           <div>
-            <div class="brand-logo" style="color: var(--color-warm-white); margin-bottom: 0.85rem;">
-              <span>Bookish Talents</span>
-              <span class="brand-badge" style="color: var(--color-charcoal);">Est. 2026</span>
+            <div style="margin-bottom: 0.85rem;">
+              ${this.renderBrandLogo(this.FOOTER_LOGO_URL, "color: var(--color-warm-white);", "Est. 2026", "color: var(--color-charcoal);")}
             </div>
             <p style="color: rgba(255,253,247,0.82); max-width: 340px;">
               A playful, editorial creative marketplace connecting independent authors, publishers, and bookish creatives.
@@ -601,6 +638,7 @@ const BT_UI = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  BT_UI.applyFavicon();
   BT_UI.initGlobalButtonFeedback();
   BT_UI.renderNavbar();
   BT_UI.renderFooter();
