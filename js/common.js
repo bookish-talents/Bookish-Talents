@@ -71,12 +71,14 @@ const BT_UI = {
   syncTopLoader() {
     const topLoader = document.getElementById("bt-top-loader");
     if (!topLoader) return;
-    const anyLoading = Boolean(document.querySelector(".btn.is-loading, button.is-loading"));
+    const anyLoading = Boolean(document.querySelector(".btn.is-loading, button.is-loading:not(.nav-dropdown-trigger)"));
     topLoader.classList.toggle("active", anyLoading);
   },
 
   setButtonLoading(btn, isLoading, loadingText = "") {
     if (!btn) return;
+    if (btn.classList.contains("nav-dropdown-trigger")) return;
+
     if (isLoading) {
       if (btn.dataset.btOrigHtml === undefined) {
         btn.dataset.btOrigHtml = btn.innerHTML;
@@ -128,6 +130,7 @@ const BT_UI = {
       (e) => {
         const btn = e.target.closest("button, .btn");
         if (!btn || btn.disabled) return;
+        if (btn.classList.contains("nav-dropdown-trigger")) return;
         const type = (btn.getAttribute("type") || "").toLowerCase();
         if (type === "submit" && btn.closest("form")) return;
         if (btn.classList.contains("is-loading")) return;
@@ -316,7 +319,7 @@ const BT_UI = {
     } else if (role === "Admin") {
       navItemsHtml = `
         <li><a href="index.html" class="${isHome ? "active" : ""}">Home</a></li>
-        ${this.renderExploreDropdown(currentPath, true)}
+        ${this.renderExploreDropdown(currentPath, false)}
         <li><a href="projects.html" class="${currentPath === "projects.html" ? "active" : ""}">Find Projects</a></li>
         ${aboutDropdownHtml}
         ${this.renderAccountDropdown("admin-dashboard.html", currentPath === "admin-dashboard.html")}
