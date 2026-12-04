@@ -162,7 +162,6 @@ const BT_UI = {
       </nav>
     `;
 
-    // Toggle About dropdown on click (supports mobile tap & keyboard/click toggle)
     header.querySelectorAll(".nav-dropdown").forEach((dropdown) => {
       const trigger = dropdown.querySelector(".nav-dropdown-trigger");
       if (!trigger) return;
@@ -193,11 +192,14 @@ const BT_UI = {
     const navList = document.getElementById("nav-links-list");
     if (menuBtn && navList) {
       const syncHeaderOffset = () => {
-        const rect = header.getBoundingClientRect();
+        const currentHeader = document.getElementById("site-header");
+        if (!currentHeader) return;
+        const rect = currentHeader.getBoundingClientRect();
         const height = Math.round(rect.height || 64);
         document.documentElement.style.setProperty("--header-height", `${height}px`);
       };
 
+      this._syncHeaderOffset = syncHeaderOffset;
       syncHeaderOffset();
 
       const setMenuState = (open) => {
@@ -208,6 +210,13 @@ const BT_UI = {
         menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
         menuBtn.innerHTML = open ? "&times;" : "Menu";
         document.body.style.overflow = open ? "hidden" : "";
+        if (!open) {
+          navList.querySelectorAll(".nav-dropdown.open").forEach((dropdown) => {
+            dropdown.classList.remove("open");
+            const trigger = dropdown.querySelector(".nav-dropdown-trigger");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+          });
+        }
       };
 
       menuBtn.addEventListener("click", () => {
@@ -219,9 +228,14 @@ const BT_UI = {
         link.addEventListener("click", () => setMenuState(false));
       });
 
-      window.addEventListener("resize", () => {
-        syncHeaderOffset();
-      });
+      if (!this._resizeBound) {
+        this._resizeBound = true;
+        window.addEventListener("resize", () => {
+          if (typeof this._syncHeaderOffset === "function") {
+            this._syncHeaderOffset();
+          }
+        });
+      }
     }
 
     const logoutBtn = document.getElementById("bt-logout-btn");
