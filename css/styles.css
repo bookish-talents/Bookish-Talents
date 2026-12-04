@@ -157,6 +157,7 @@ img { max-width: 100%; display: block; }
   flex-shrink: 0;
 }
 
+ul.nav-links,
 .nav-links {
   display: flex;
   align-items: center;
@@ -204,7 +205,6 @@ img { max-width: 100%; display: block; }
   background-color: var(--color-pink);
   border: 2px solid var(--color-charcoal);
   box-shadow: 3px 3px 0 var(--color-charcoal);
-  margin-right: 4px;
 }
 
 .nav-links a.nav-cta:hover {
@@ -455,7 +455,7 @@ img { max-width: 100%; display: block; }
    ========================================================================== */
 .hero-section {
   width: 100%;
-  padding: 4rem 1.5rem;
+  padding: 4rem 1.5rem 5rem;
   background-color: var(--color-warm-white);
 }
 
@@ -488,6 +488,7 @@ img { max-width: 100%; display: block; }
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 2.5rem 1rem;
 }
 
 .collage-card {
@@ -502,13 +503,15 @@ img { max-width: 100%; display: block; }
   width: 100%;
   max-width: 390px;
   transform: rotate(-1.5deg);
+  position: relative;
+  z-index: 1;
 }
 
 .collage-card-float-1 {
   position: absolute;
-  top: -10px;
-  right: 5px;
-  width: 195px;
+  top: 0;
+  right: 0;
+  width: 210px;
   background: var(--color-pink);
   transform: rotate(4deg);
   z-index: 2;
@@ -516,17 +519,17 @@ img { max-width: 100%; display: block; }
 
 .collage-card-float-2 {
   position: absolute;
-  bottom: -15px;
-  left: 10px;
-  width: 210px;
+  bottom: 0;
+  left: 0;
+  width: 220px;
   background: var(--color-lime);
   transform: rotate(-4deg);
   z-index: 3;
 }
 
 @keyframes floatGentle {
-  0%, 100% { transform: translateY(0px) rotate(-3deg); }
-  50% { transform: translateY(-8px) rotate(-2deg); }
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-6px) rotate(-1deg); }
 }
 
 .animate-float {
@@ -540,6 +543,7 @@ img { max-width: 100%; display: block; }
   width: 100%;
   background-color: var(--color-charcoal);
   color: var(--color-lime);
+  border-top: 2px solid var(--color-charcoal);
   border-bottom: 2px solid var(--color-charcoal);
   overflow: hidden;
   padding: 0.7rem 0;
@@ -725,6 +729,7 @@ img { max-width: 100%; display: block; }
   align-items: center;
   gap: 0.5rem;
   width: 100%;
+  max-width: 620px;
   margin-bottom: 1.5rem;
   background-color: var(--color-warm-white);
   border: 2px solid var(--color-charcoal);
