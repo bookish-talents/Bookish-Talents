@@ -1,6 +1,17 @@
 /**
  * Bookish Talents — Creator Application (creator-application.html)
  */
+function isValidEmailFormat(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
+}
+
+function isValidPortfolioInput(rawVal) {
+  const val = String(rawVal || "").trim();
+  if (!val) return false;
+  const normalized = /^https?:\/\//i.test(val) ? val : `https://${val}`;
+  return /^https?:\/\/([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}([\/?#].*)?$/.test(normalized);
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const form = document.getElementById("creator-application-form");
   const catContainer = document.getElementById("app-service-categories");
@@ -22,14 +33,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const selectedCats = [...form.querySelectorAll("input[name='serviceCategories']:checked")].map((cb) => cb.value);
+    const email = form.querySelector("[name='email']").value.trim();
+    const portfolioUrl = form.querySelector("[name='portfolioUrl']").value.trim();
+
+    if (!isValidEmailFormat(email)) {
+      BT_UI.toast("Please enter a valid email address.");
+      return;
+    }
+
+    if (!isValidPortfolioInput(portfolioUrl)) {
+      BT_UI.toast("Please enter a valid portfolio or website URL (such as www.yourportfolio.com).");
+      return;
+    }
+
     const payload = {
       applicantName: form.querySelector("[name='applicantName']").value.trim(),
-      email: form.querySelector("[name='email']").value.trim(),
+      email,
       usernamePreference: form.querySelector("[name='usernamePreference']").value.trim(),
       introduction: form.querySelector("[name='introduction']").value.trim(),
       servicesOffered: form.querySelector("[name='servicesOffered']").value.trim(),
       serviceCategories: selectedCats.join(", "),
-      portfolioUrl: form.querySelector("[name='portfolioUrl']").value.trim(),
+      portfolioUrl,
       instagram: form.querySelector("[name='instagram']").value.trim(),
       additionalInformation: form.querySelector("[name='additionalInformation']").value.trim()
     };
