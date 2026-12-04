@@ -68,13 +68,19 @@ const BT_UI = {
     `;
   },
 
-  setTopLoader(isLoading) {
+  ensureTopLoader() {
     let topLoader = document.getElementById("bt-top-loader");
     if (!topLoader && document.body) {
       topLoader = document.createElement("div");
       topLoader.id = "bt-top-loader";
+      topLoader.setAttribute("aria-hidden", "true");
       document.body.appendChild(topLoader);
     }
+    return topLoader;
+  },
+
+  setTopLoader(isLoading) {
+    const topLoader = this.ensureTopLoader();
     if (!topLoader) return;
     topLoader.classList.toggle("active", Boolean(isLoading));
   },
@@ -750,6 +756,7 @@ const BT_UI = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  BT_UI.ensureTopLoader();
   BT_UI.applyFavicon();
   BT_UI.initGlobalButtonFeedback();
   BT_UI.renderNavbar();
