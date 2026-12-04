@@ -20,7 +20,7 @@
         <button type="button" class="sidebar-nav-btn" data-sec="messages">Messages</button>
         <button type="button" class="sidebar-nav-btn" data-sec="profile">Edit Profile</button>
         <button type="button" class="sidebar-nav-btn" data-sec="verification">Profile Verification</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="slots">Get More Slots</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="slots">Membership &amp; Tiers</button>
         <button type="button" class="sidebar-nav-btn" data-sec="settings">Account Settings</button>
         <button type="button" class="sidebar-nav-btn" id="creator-logout-btn">Logout</button>
       </aside>
@@ -32,14 +32,14 @@
 
           <div class="slot-meter-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-              <strong>Your Shared Listing Slots (Premades + Services)</strong>
-              <span id="slot-summary-text" style="font-weight:700;">10 Free + 0 Additional = 10 Total</span>
+              <strong>Active Service Listing Limit (Premades Are Unlimited)</strong>
+              <span id="slot-summary-text" style="font-weight:700;">Free Creator (Active) — Active Services: 0 / 5 • Premades: Unlimited</span>
             </div>
             <div class="slot-progress-track">
               <div class="slot-progress-fill" id="slot-progress-fill" style="width:0%;"></div>
             </div>
             <p id="slot-limit-warning" style="display:none; color:var(--color-danger); font-weight:700; margin:0.5rem 0 0;">
-              You have used all your available listing slots. Request an additional slot package to publish more premades or services.
+              You have reached your active service limit for your current tier. Archive an existing service or upgrade your membership to add more services. Premades remain unlimited.
             </p>
           </div>
 
@@ -119,7 +119,7 @@
           <h1>Profile Verification</h1>
           <div class="collage-card" style="max-width:740px;">
             <p>Current Verification Status: <span class="sticker-tag sticker-lime" id="verif-current-status">Not Requested</span></p>
-            <p style="font-size:0.9rem; color:var(--color-charcoal-soft);">Verification confirms your active creative identity and portfolio links on Bookish Talents. Do not submit sensitive government IDs.</p>
+            <p style="font-size:0.9rem; color:var(--color-charcoal-soft);">Verification is available for active Super and Master Creator memberships and confirms your creative identity and portfolio links on Bookish Talents. Do not submit sensitive government IDs.</p>
             <form id="verification-request-form">
               <div class="form-group"><label>Full Name or Registered Business Name *</label><input type="text" name="applicantDetails" class="form-control" required /></div>
               <div class="form-group"><label>Portfolio URL *</label><input type="url" name="portfolioUrl" class="form-control" required /></div>
@@ -130,16 +130,16 @@
           </div>
         </section>
 
-        <!-- 7. Get More Slots & Paid Promotions -->
+        <!-- 7. Membership Tiers & Paid Promotions -->
         <section id="sec-slots" class="dash-section">
-          <h1>Get More Listing Slots</h1>
-          <p>Every approved creator starts with 10 free shared listing slots. Need more room? Request an annual slot package below. Invoices are sent manually via PayPal within 24 hours.</p>
+          <h1>Creator Membership Tiers</h1>
+          <p>Premades are unlimited across all creator tiers. Active service limits scale by plan: <strong>Free</strong> (5 active services), <strong>Super</strong> (10 active services), and <strong>Master</strong> (30 active services). Paid upgrade invoices are sent manually via PayPal within 24 hours.</p>
           <div id="slot-packages-cards" class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));"></div>
 
-          <h2>My Slot Package Requests</h2>
+          <h2>Current Membership Summary</h2>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Package</th><th>Amount</th><th>Request Status</th><th>Payment Status</th><th>Expiry Date</th></tr></thead>
+              <thead><tr><th>Plan</th><th>Service Limit &amp; Premades</th><th>Status</th><th>Billing Cycle</th><th>Expiry Date</th></tr></thead>
               <tbody id="creator-slot-requests-tbody"></tbody>
             </table>
           </div>
@@ -212,7 +212,7 @@
         <form id="add-service-form">
           <div class="form-group"><label>Service Title *</label><input type="text" name="title" class="form-control" required /></div>
           <div class="form-group"><label>Category *</label><select name="category" id="service-category-select" class="form-control" required></select></div>
-          <div class="form-group"><label>Description *</label><textarea name="description" class="form-control" rows="3" required></textarea></div
+          <div class="form-group"><label>Description *</label><textarea name="description" class="form-control" rows="3" required></textarea></div>
           <div class="form-group"><label>What's Included &amp; Delivery Info *</label><textarea name="whatsIncluded" class="form-control" rows="3" required></textarea></div>
           <div class="form-group">
             <label>Pricing Format *</label>
