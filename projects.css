@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookish Projects — Bookish Talents</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <style>
+    .projects-board-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .project-post-card {
+      background: var(--color-warm-white);
+      border: 2px solid var(--color-charcoal);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sticker);
+    }
+
+    .project-item-card {
+      background: var(--color-warm-white);
+      border: 2px solid var(--color-charcoal);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sticker);
+      margin-bottom: 1.5rem;
+    }
+
+    .project-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.75rem 0 1rem;
+    }
+
+    .project-bids-box {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px dashed rgba(41, 41, 41, 0.25);
+    }
+
+    .project-bid-item {
+      background: var(--color-warm-white);
+      border: 2px solid var(--color-charcoal);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+      box-shadow: 2px 2px 0 var(--color-charcoal);
+    }
+
+    .project-bid-form {
+      background: var(--color-aqua);
+      border: 2px solid var(--color-charcoal);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .projects-board-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-page="projects">
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <section class="section-full section-aqua" style="padding:3rem 1.5rem; border-bottom:2px solid var(--color-charcoal);">
+      <div class="container-inner">
+        <span class="sticker-tag sticker-lime">Project Board &amp; Bids</span>
+        <h1 style="margin-top:0.5rem;">Bookish Projects</h1>
+        <p style="max-width:720px; margin-bottom:0;">
+          Authors post project briefs with their requirements, budget range, and timeline—and creators place bids/comments that both authors and fellow creators can view. Authors can message any bidder directly.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-full section-warm">
+      <div class="container-inner">
+        <!-- Temporary Coming Soon State (Code below preserved for launch) -->
+        <div id="projects-coming-soon" class="collage-card" style="background:var(--color-lavender); text-align:center; padding:3.5rem 2rem; max-width:720px; margin:0 auto;">
+          <span class="sticker-tag sticker-lime">Coming Soon</span>
+          <h2 style="margin-top:0.85rem; margin-bottom:0.75rem;">This feature is coming soon</h2>
+          <p style="max-width:520px; margin:0 auto 1.5rem; color:var(--color-charcoal-soft);">
+            Bookish Projects—where authors post project briefs with requirements, budget ranges, and timelines, and creators submit bids with direct author messaging—is currently in development.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:center;">
+            <a href="browse.html" class="btn btn-pink">Browse Premades</a>
+            <a href="services.html" class="btn btn-white">Explore Services</a>
+            <a href="pricing.html" class="btn btn-lime">View Membership Plans</a>
+          </div>
+        </div>
+
+        <!-- Preserved Bookish Projects Board & Bidding Markup -->
+        <div id="projects-feature-content" style="display:none;">
+          <div id="projects-allowance-banner" class="membership-banner" style="display:none;"></div>
+
+          <div class="filter-bar" style="background:var(--color-lavender);">
+            <div class="form-group" style="margin:0;">
+              <label for="project-search-input">Search Projects</label>
+              <input type="search" id="project-search-input" class="form-control" placeholder="Cover artist, fantasy map, editing, timeline..." />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="project-category-filter">Role / Category</label>
+              <select id="project-category-filter" class="form-control">
+                <option value="">All Roles &amp; Categories</option>
+                <option value="Cover Design">Cover Design</option>
+                <option value="Character Art">Character Art</option>
+                <option value="Map &amp; Worldbuilding">Map &amp; Worldbuilding</option>
+                <option value="Illustration">Illustration</option>
+                <option value="Editorial &amp; Proofreading">Editorial &amp; Proofreading</option>
+                <option value="Formatting &amp; Typesetting">Formatting &amp; Typesetting</option>
+                <option value="Author Branding">Author Branding</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="project-status-filter">Project Status</label>
+              <select id="project-status-filter" class="form-control">
+                <option value="">All Open &amp; Active</option>
+                <option value="Open">Open for Bids</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="projects-board-layout">
+            <aside id="post-project-panel" class="project-post-card" style="background:var(--color-pink);">
+              <span class="sticker-tag sticker-white">Author Brief</span>
+              <h2 style="font-size:1.75rem; margin-top:0.65rem;">Post a Bookish Project</h2>
+              <p id="post-project-helper" style="font-size:0.9rem;">
+                Share what you're looking for (e.g., cover artist, illustrator, editor), your budget range, and expected duration.
+              </p>
+              <form id="create-project-form">
+                <div class="form-group">
+                  <label for="project-title">Project Title</label>
+                  <input type="text" id="project-title" name="title" class="form-control" placeholder="e.g., Looking for an artist for a dark fantasy cover" required />
+                </div>
+                <div class="form-group">
+                  <label for="project-category">Role / Category Needed</label>
+                  <select id="project-category" name="category" class="form-control" required>
+                    <option value="">Select a role/category...</option>
+                    <option value="Cover Design">Cover Design</option>
+                    <option value="Character Art">Character Art</option>
+                    <option value="Map &amp; Worldbuilding">Map &amp; Worldbuilding</option>
+                    <option value="Illustration">Illustration</option>
+                    <option value="Editorial &amp; Proofreading">Editorial &amp; Proofreading</option>
+                    <option value="Formatting &amp; Typesetting">Formatting &amp; Typesetting</option>
+                    <option value="Author Branding">Author Branding</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="project-budget">Budget Range</label>
+                  <input type="text" id="project-budget" name="budgetRange" class="form-control" placeholder="e.g., $250 – $500 USD" required />
+                </div>
+                <div class="form-group">
+                  <label for="project-duration">Expected Duration / Timeline</label>
+                  <input type="text" id="project-duration" name="duration" class="form-control" placeholder="e.g., 3–4 weeks / by mid-January" required />
+                </div>
+                <div class="form-group">
+                  <label for="project-requirements">Requirements &amp; Project Details</label>
+                  <textarea id="project-requirements" name="requirements" class="form-control" rows="5" placeholder="Describe your book genre, style notes, deliverables, and any key requirements..." required></textarea>
+                </div>
+                <button type="submit" id="create-project-submit" class="btn btn-lime" style="width:100%;">Publish Project</button>
+              </form>
+            </aside>
+
+            <div>
+              <div id="projects-feed-list">
+                <div class="empty-state"><p>Loading bookish projects...</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/messaging.js"></script>
+  <script src="js/projects.js"></script>
+</body>
+</html>
