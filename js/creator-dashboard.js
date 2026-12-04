@@ -61,6 +61,50 @@ const BT_CREATOR_DASH = {
     document.querySelectorAll(".dash-section").forEach((s) => s.classList.toggle("active", s.id === `sec-${secId}`));
   },
 
+  getMembershipSummary() {
+    const creator = (this.data && this.data.creator) || {};
+    const mem = (this.data && this.data.membership) || {};
+    const tier = mem.tier || creator.MembershipTier || "Free";
+    const status = mem.status || creator.MembershipStatus || "Active";
+    const billingCycle = mem.billingCycle || creator.BillingCycle || "Free";
+    const expiresAt = mem.expiresAt || creator.MembershipExpiresAt || "";
+    const plans = (window.BT_CONFIG && window.BT_CONFIG.CREATOR_PLANS) || {};
+    const planConfig = plans[tier] || plans.Free || {
+      tier: "Free",
+      label: "Free Creator",
+      maxActiveServices: 5,
+      unlimitedPremades: true,
+      canRequestVerification: false
+    };
+    return Object.assign({}, planConfig, mem, {
+      tier,
+      status,
+      billingCycle,
+      expiresAt,
+      maxActiveServices: Number(mem.maxActiveServices || planConfig.maxActiveServices || 5)
+    });
+  },
+
+  getServiceUsageSummary() {
+    if (this.data && this.data.serviceUsage) return this.data.serviceUsage;
+    const mem = this.getMembershipSummary();
+    const services = (this.data && this.data.services) || [];
+    const activeServices = services.filter((s) => {
+      const approval = String(s.ApprovalStatus || "");
+      const st = String(s.Status || "");
+      return !["Archived", "Deleted"].includes(approval) && !["Archived", "Deleted", "Draft"].includes(st);
+    }).length;
+    const maxActiveServices = mem.maxActiveServices;
+    return {
+      tier: mem.tier,
+      maxActiveServices,
+      activeServices,
+      remainingServices: Math.max(0, maxActiveServices - activeServices),
+      exceededLimit: activeServices > maxActiveServices,
+      unlimitedPremades: true
+    };
+  },
+
   async refresh() {
     try {
       const [dash, cats] = await Promise.all([
@@ -74,7 +118,7 @@ const BT_CREATOR_DASH = {
       this.renderServices();
       this.renderProfileForm();
       this.renderVerification();
-      this.renderSlots();
+      this.renderMembershipAndSlots();
     } catch (err) {
       BT_UI.toast(err.message);
     }
@@ -84,7 +128,8 @@ const BT_CREATOR_DASH = {
     const d = this.data;
     const premades = d.premades || [];
     const services = d.services || [];
-    const slots = d.slotAllowance || { freeSlots: 10, purchasedSlots: 0, manualBonusSlots: 0, totalAllowance: 10, usedSlots: 0, remainingSlots: 10 };
+    const usage = this.getServiceUsageSummary();
+    const mem = this.getMembershipSummary();
 
     document.getElementById("c-stat-total-premades").textContent = premades.length;
     document.getElementById("c-stat-avail-premades").textContent = premades.filter((p) => p.Availability === "Available").length;
@@ -99,27 +144,41 @@ const BT_CREATOR_DASH = {
       services.filter((s) => String(s.IsFeatured).toLowerCase() === "true").length;
     document.getElementById("c-stat-verification").textContent = d.creator.VerificationStatus || "Not Requested";
 
-    // Slot meter
-    const pct = slots.totalAllowance > 0 ? Math.min(100, Math.round((slots.usedSlots / slots.totalAllowance) * 100)) : 100;
-    document.getElementById("slot-summary-text").textContent =
-      `${slots.freeSlots} Free + ${slots.purchasedSlots + (slots.manualBonusSlots || 0)} Additional = ${slots.totalAllowance} Total (${slots.usedSlots} / ${slots.totalAllowance} Used, ${slots.remainingSlots} Remaining)`;
-    document.getElementById("slot-progress-fill").style.width = `${pct}%`;
+    // Active service listing limit meter (premades are unlimited across all tiers)
+    const pct = usage.maxActiveServices > 0
+      ? Math.min(100, Math.round((usage.activeServices / usage.maxActiveServices) * 100))
+      : 100;
+    const summaryEl = document.getElementById("slot-summary-text");
+    if (summaryEl) {
+      summaryEl.textContent =
+        `${mem.label} (${mem.status}) — Active Services: ${usage.activeServices} / ${usage.maxActiveServices} (${usage.remainingServices} remaining) • Premades: Unlimited`;
+    }
+    const fillEl = document.getElementById("slot-progress-fill");
+    if (fillEl) {
+      fillEl.style.width = `${pct}%`;
+      fillEl.className = "slot-progress-fill" + (usage.exceededLimit ? " is-full" : (usage.remainingServices === 0 ? " is-warning" : ""));
+    }
 
     const fullMsg = document.getElementById("slot-limit-warning");
     const addPremadeBtn = document.getElementById("open-add-premade-btn");
     const addServiceBtn = document.getElementById("open-add-service-btn");
-    const isFull = slots.remainingSlots <= 0;
+    const isServiceLimitReached = usage.activeServices >= usage.maxActiveServices;
 
-    if (fullMsg) fullMsg.style.display = isFull ? "block" : "none";
-    if (addPremadeBtn) addPremadeBtn.disabled = isFull;
-    if (addServiceBtn) addServiceBtn.disabled = isFull;
+    if (fullMsg) {
+      fullMsg.style.display = isServiceLimitReached ? "block" : "none";
+      if (isServiceLimitReached) {
+        fullMsg.textContent = `You have reached your ${mem.tier} Creator limit of ${usage.maxActiveServices} active service listings. Archive an existing service or upgrade your membership to publish more services. Premade listings remain unlimited.`;
+      }
+    }
+    if (addPremadeBtn) addPremadeBtn.disabled = false;
+    if (addServiceBtn) addServiceBtn.disabled = isServiceLimitReached;
   },
 
   renderPremades() {
     const tbody = document.getElementById("creator-premades-tbody");
     const list = this.data.premades || [];
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="6">No premades created yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6">No premades created yet. Premades are unlimited on all creator tiers.</td></tr>`;
       return;
     }
     tbody.innerHTML = list.map((p) => `
@@ -180,50 +239,136 @@ const BT_CREATOR_DASH = {
 
   renderVerification() {
     const c = this.data.creator;
+    const mem = this.getMembershipSummary();
     document.getElementById("verif-current-status").textContent = c.VerificationStatus || "Not Requested";
     const form = document.getElementById("verification-request-form");
-    if (c.VerificationStatus === "Verified" || c.VerificationStatus === "Pending Review") {
-      form.style.display = "none";
-    } else {
-      form.style.display = "block";
+    const eligible = ["Super", "Master"].includes(mem.tier) && mem.status === "Active";
+
+    let noticeEl = document.getElementById("verif-tier-notice");
+    if (!noticeEl && form && form.parentNode) {
+      noticeEl = document.createElement("div");
+      noticeEl.id = "verif-tier-notice";
+      noticeEl.className = "membership-banner";
+      form.parentNode.insertBefore(noticeEl, form);
+    }
+
+    if (!eligible) {
+      if (noticeEl) {
+        noticeEl.style.display = "flex";
+        noticeEl.innerHTML = `
+          <div>
+            <strong>Verification Eligibility:</strong> Profile verification is available to active <strong>Super Creator</strong> and <strong>Master Creator</strong> accounts. Upgrade your membership to apply for verification.
+          </div>
+          <button type="button" class="btn btn-sm btn-lime" onclick="BT_CREATOR_DASH.activateSection('slots')">View Membership Tiers</button>
+        `;
+      }
+      if (form) form.style.display = "none";
+      return;
+    }
+
+    if (noticeEl) noticeEl.style.display = "none";
+    if (form) {
+      if (c.VerificationStatus === "Verified" || c.VerificationStatus === "Pending Review") {
+        form.style.display = "none";
+      } else {
+        form.style.display = "block";
+      }
     }
   },
 
-  renderSlots() {
+  renderMembershipAndSlots() {
+    const mem = this.getMembershipSummary();
+    const usage = this.getServiceUsageSummary();
     const pkgListEl = document.getElementById("slot-packages-cards");
-    pkgListEl.innerHTML = window.BT_CONFIG.SLOT_PACKAGES.map((pkg) => `
-      <div class="stat-card lavender">
-        <div class="sticker-tag">${pkg.name} Package</div>
-        <h3 style="margin-top:0.75rem;">+${pkg.slots} Listing Slots</h3>
-        <div class="stat-number">$${pkg.price} <small style="font-size:0.9rem; font-family:var(--font-sans);">/ year</small></div>
-        <p style="font-size:0.86rem; margin:0.65rem 0 1rem;">Active for 12 months from payment confirmation. Shared across premades &amp; services.</p>
-        <button type="button" class="btn btn-pink btn-sm" onclick="BT_CREATOR_DASH.requestSlotPackage('${pkg.name}')">Request Package</button>
-      </div>
-    `).join("");
+
+    if (pkgListEl) {
+      const plans = (window.BT_CONFIG && window.BT_CONFIG.CREATOR_PLANS) || {};
+      const order = ["Free", "Super", "Master"];
+      pkgListEl.innerHTML = order.map((tierKey) => {
+        const plan = plans[tierKey] || { tier: tierKey, label: `${tierKey} Creator`, monthlyPrice: 0, yearlyPrice: 0, maxActiveServices: 5 };
+        const isCurrent = mem.tier === tierKey;
+        const cardTone = tierKey === "Master" ? "lime" : (tierKey === "Super" ? "lavender" : "aqua");
+
+        const actionHtml = tierKey === "Free"
+          ? (isCurrent
+              ? `<span class="sticker-tag sticker-white">Current Plan</span>`
+              : `<button type="button" class="btn btn-white btn-sm" onclick="BT_CREATOR_DASH.cancelPaidMembership()">Switch to Free</button>`)
+          : `
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-pink btn-sm" onclick="BT_CREATOR_DASH.requestMembershipUpgrade('${tierKey}', 'monthly')">
+                $${plan.monthlyPrice}/mo
+              </button>
+              <button type="button" class="btn btn-lime btn-sm" onclick="BT_CREATOR_DASH.requestMembershipUpgrade('${tierKey}', 'yearly')">
+                $${plan.yearlyPrice}/yr
+              </button>
+            </div>
+          `;
+
+        return `
+          <div class="stat-card ${cardTone}">
+            <div style="display:flex; justify-content:space-between; gap:0.4rem; flex-wrap:wrap;">
+              <span class="sticker-tag">${BT_UI.escapeHtml(plan.label)}</span>
+              ${isCurrent ? `<span class="status-pill status-active">${BT_UI.escapeHtml(mem.status)}</span>` : ""}
+            </div>
+            <h3 style="margin-top:0.75rem;">Up to ${plan.maxActiveServices} Active Services</h3>
+            <p style="font-size:0.86rem; margin:0.5rem 0 1rem;">
+              Unlimited premades &bull; ${plan.monthlyBidAllowance || 10} monthly bids &bull;
+              ${plan.canRequestVerification ? "Verification eligible" : "Standard directory"}
+            </p>
+            ${actionHtml}
+          </div>
+        `;
+      }).join("");
+    }
 
     const reqTbody = document.getElementById("creator-slot-requests-tbody");
-    const reqs = this.data.slotRequests || [];
-    reqTbody.innerHTML = reqs.length ? reqs.map((r) => `
-      <tr>
-        <td><strong>${BT_UI.escapeHtml(r.PackageName)}</strong> (+${r.AdditionalSlots} slots)</td>
-        <td>$${r.Amount} ${r.Currency}</td>
-        <td>${BT_UI.escapeHtml(r.RequestStatus)}</td>
-        <td>${BT_UI.escapeHtml(r.PaymentStatus)}</td>
-        <td>${BT_UI.formatDate(r.ExpiresAt)}</td>
-      </tr>
-    `).join("") : `<tr><td colspan="5">No slot package requests yet.</td></tr>`;
+    if (reqTbody) {
+      const expText = mem.expiresAt ? BT_UI.formatDate(mem.expiresAt) : "No expiration";
+      reqTbody.innerHTML = `
+        <tr>
+          <td><strong>${BT_UI.escapeHtml(mem.label)}</strong> (${BT_UI.escapeHtml(mem.billingCycle)})</td>
+          <td>Active Services: ${usage.activeServices} / ${usage.maxActiveServices} (Premades: Unlimited)</td>
+          <td>${BT_UI.escapeHtml(mem.status)}</td>
+          <td>${BT_UI.escapeHtml(mem.billingCycle)}</td>
+          <td>${BT_UI.escapeHtml(expText)}</td>
+        </tr>
+      `;
+    }
 
     const featTbody = document.getElementById("creator-featured-requests-tbody");
-    const fReqs = this.data.featuredRequests || [];
-    featTbody.innerHTML = fReqs.length ? fReqs.map((r) => `
-      <tr>
-        <td>${BT_UI.escapeHtml(r.ItemType)}: ${BT_UI.escapeHtml(r.ItemID)}</td>
-        <td>$${r.Amount} ${r.Currency} (30 days)</td>
-        <td>${BT_UI.escapeHtml(r.RequestStatus)}</td>
-        <td>${BT_UI.escapeHtml(r.PaymentStatus)}</td>
-        <td>${BT_UI.formatDate(r.ExpiresAt)}</td>
-      </tr>
-    `).join("") : `<tr><td colspan="5">No featured listing requests yet.</td></tr>`;
+    if (featTbody) {
+      const fReqs = this.data.featuredRequests || [];
+      featTbody.innerHTML = fReqs.length ? fReqs.map((r) => `
+        <tr>
+          <td>${BT_UI.escapeHtml(r.ItemType)}: ${BT_UI.escapeHtml(r.ItemID)}</td>
+          <td>$${r.Amount} ${r.Currency} (30 days)</td>
+          <td>${BT_UI.escapeHtml(r.RequestStatus)}</td>
+          <td>${BT_UI.escapeHtml(r.PaymentStatus)}</td>
+          <td>${BT_UI.formatDate(r.ExpiresAt)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="5">No featured listing requests yet.</td></tr>`;
+    }
+  },
+
+  async requestMembershipUpgrade(targetTier, billingCycle) {
+    try {
+      const res = await BT_API.request("requestMembershipUpgrade", { targetTier, billingCycle });
+      BT_UI.toast(res.message || "Membership upgrade request received. Our team will send a PayPal invoice within 24 hours.");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  },
+
+  async cancelPaidMembership() {
+    if (!confirm("Cancel your paid Creator membership and revert to Free Creator ($0)? Existing listings are preserved.")) return;
+    try {
+      await BT_API.request("cancelPaidMembership", {});
+      BT_UI.toast("Membership updated to Free Creator.");
+      await this.refresh();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
   },
 
   bindForms() {
@@ -246,7 +391,7 @@ const BT_CREATOR_DASH = {
       });
     }
 
-    // Add Premade
+    // Add Premade (Unlimited across all tiers)
     document.getElementById("add-premade-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
@@ -277,7 +422,7 @@ const BT_CREATOR_DASH = {
       }
     });
 
-    // Add Service
+    // Add Service (Enforces 5 / 10 / 30 active service limit)
     document.getElementById("add-service-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
@@ -390,10 +535,10 @@ const BT_CREATOR_DASH = {
   },
 
   async deletePremade(premadeId) {
-    if (!confirm("Archive this premade? This releases 1 shared listing slot.")) return;
+    if (!confirm("Archive this premade?")) return;
     try {
       await BT_API.request("deletePremade", { premadeId });
-      BT_UI.toast("Premade archived and slot released.");
+      BT_UI.toast("Premade archived.");
       await this.refresh();
     } catch (err) {
       BT_UI.toast(err.message);
@@ -401,20 +546,10 @@ const BT_CREATOR_DASH = {
   },
 
   async deleteService(serviceId) {
-    if (!confirm("Archive this service? This releases 1 shared listing slot.")) return;
+    if (!confirm("Archive this service? This frees an active service listing slot.")) return;
     try {
       await BT_API.request("deleteService", { serviceId });
-      BT_UI.toast("Service archived and slot released.");
-      await this.refresh();
-    } catch (err) {
-      BT_UI.toast(err.message);
-    }
-  },
-
-  async requestSlotPackage(packageName) {
-    try {
-      await BT_API.request("requestAdditionalSlots", { packageName });
-      BT_UI.toast("Your request has been received. Our team will send a PayPal invoice to your registered email within 24 hours. Your benefit will be activated within 24 hours after payment confirmation.");
+      BT_UI.toast("Service archived and active service slot freed.");
       await this.refresh();
     } catch (err) {
       BT_UI.toast(err.message);
