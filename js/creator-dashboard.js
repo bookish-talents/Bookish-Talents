@@ -4,6 +4,8 @@
 const BT_CREATOR_DASH = {
   data: null,
   categories: [],
+  myBids: [],
+  bidAllowance: null,
 
   async init() {
     const session = BT_API.getSession();
@@ -105,15 +107,45 @@ const BT_CREATOR_DASH = {
     };
   },
 
+  async loadBidsData(session) {
+    try {
+      const board = await BT_API.request("getProjectsBoard", { status: "" });
+      this.bidAllowance = board.allowance || null;
+      const projects = Array.isArray(board.projects) ? board.projects : [];
+      const collected = [];
+      projects.forEach((proj) => {
+        const bids = Array.isArray(proj.Bids) ? proj.Bids : [];
+        bids.forEach((b) => {
+          if (session && session.creatorId && b.CreatorID === session.creatorId) {
+            collected.push(Object.assign({}, b, {
+              ProjectTitle: proj.Title || "Bookish Project",
+              ProjectCategory: proj.Category || "",
+              ProjectStatus: proj.Status || "Open",
+              AuthorName: proj.AuthorName || "Author"
+            }));
+          }
+        });
+      });
+      collected.sort((a, b) => new Date(b.CreatedAt || 0) - new Date(a.CreatedAt || 0));
+      this.myBids = collected;
+    } catch (e) {
+      this.myBids = [];
+      this.bidAllowance = null;
+    }
+  },
+
   async refresh() {
     try {
+      const session = BT_API.getSession();
       const [dash, cats] = await Promise.all([
         BT_API.request("getCreatorDashboard", {}),
         BT_API.request("getCategories", {})
       ]);
       this.data = dash;
       this.categories = cats.categories || [];
+      await this.loadBidsData(session);
       this.renderOverview();
+      this.renderBids();
       this.renderPremades();
       this.renderServices();
       this.renderProfileForm();
@@ -122,6 +154,71 @@ const BT_CREATOR_DASH = {
     } catch (err) {
       BT_UI.toast(err.message);
     }
+  },
+
+  renderBids() {
+    const allowanceEl = document.getElementById("creator-bids-allowance");
+    const listEl = document.getElementById("creator-bids-list");
+    if (!listEl) return;
+
+    const mem = this.getMembershipSummary();
+    const fallbackLimit = mem.tier === "Master" ? 50 : (mem.tier === "Super" ? 30 : 10);
+    const allowance = this.bidAllowance || {
+      tier: mem.tier,
+      periodKey: "",
+      used: this.myBids.length,
+      limit: fallbackLimit,
+      remaining: Math.max(0, fallbackLimit - this.myBids.length)
+    };
+
+    if (allowanceEl) {
+      allowanceEl.style.display = "flex";
+      allowanceEl.style.justifyContent = "space-between";
+      allowanceEl.style.alignItems = "center";
+      allowanceEl.style.flexWrap = "wrap";
+      allowanceEl.style.gap = "0.75rem";
+      allowanceEl.innerHTML = `
+        <div>
+          <span class="tier-badge tier-${BT_UI.escapeHtml(String(allowance.tier || "Free").toLowerCase())}">${BT_UI.escapeHtml(allowance.tier || "Free")} Creator</span>
+          <strong style="margin-left:0.5rem;">Monthly Bid Allowance${allowance.periodKey ? ` (${BT_UI.escapeHtml(allowance.periodKey)})` : ""}:</strong>
+          <span>${Number(allowance.used || 0)} of ${Number(allowance.limit || fallbackLimit)} used (${Number(allowance.remaining || 0)} remaining; resets monthly without rollover).</span>
+        </div>
+        <a href="projects.html" class="btn btn-sm btn-pink">Browse Projects &amp; Bid</a>
+      `;
+    }
+
+    if (!this.myBids.length) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <h3>No project bids submitted yet</h3>
+          <p>Browse open Bookish Projects to leave bids/comments on author briefs.</p>
+          <a href="projects.html" class="btn btn-sm btn-lime">Open Bookish Projects</a>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = this.myBids.map((bid) => `
+      <article class="collage-card" style="margin-bottom:1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <span class="sticker-tag sticker-lavender">${BT_UI.escapeHtml(bid.ProjectCategory || "Project")}</span>
+            <span class="sticker-tag sticker-aqua" style="margin-left:0.35rem;">Project: ${BT_UI.escapeHtml(bid.ProjectStatus || "Open")}</span>
+            <h3 style="margin:0.5rem 0 0.25rem;">${BT_UI.escapeHtml(bid.ProjectTitle || bid.ProjectID)}</h3>
+            <div class="listing-card-meta" style="margin:0;">
+              Author: <strong>${BT_UI.escapeHtml(bid.AuthorName || "Author")}</strong>
+              &bull; Submitted ${BT_UI.formatDate(bid.CreatedAt)}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span class="sticker-tag sticker-lime">Bid: ${BT_UI.escapeHtml(bid.ProposedPrice || "—")}</span>
+            <span class="sticker-tag sticker-white">Est: ${BT_UI.escapeHtml(bid.EstimatedDuration || "—")}</span>
+            <a href="projects.html" class="btn btn-sm btn-lavender">View Thread</a>
+          </div>
+        </div>
+        <p style="margin:0.75rem 0 0; font-size:0.92rem; white-space:pre-line;">${BT_UI.escapeHtml(bid.PitchComment || "")}</p>
+      </article>
+    `).join("");
   },
 
   renderOverview() {
