@@ -69,12 +69,39 @@ const BT_UI = {
   },
 
   ensureTopLoader() {
+    if (!document.getElementById("bt-top-loader-style") && document.head) {
+      const style = document.createElement("style");
+      style.id = "bt-top-loader-style";
+      style.textContent = `
+        #bt-top-loader {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 4px;
+          background: linear-gradient(90deg, var(--color-pink, #ff9ecd), var(--color-lime, #d8ff49), var(--color-aqua, #9ceae8), var(--color-lavender, #d5beff));
+          z-index: 9999;
+          display: none;
+          pointer-events: none;
+        }
+        #bt-top-loader.active {
+          display: block;
+          animation: btLoaderPulse 1.2s ease-in-out infinite;
+        }
+        @keyframes btLoaderPulse {
+          0%, 100% { opacity: 0.65; }
+          50% { opacity: 1; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
     let topLoader = document.getElementById("bt-top-loader");
     if (!topLoader && document.body) {
       topLoader = document.createElement("div");
       topLoader.id = "bt-top-loader";
       topLoader.setAttribute("aria-hidden", "true");
-      document.body.appendChild(topLoader);
+      document.body.prepend(topLoader);
     }
     return topLoader;
   },
@@ -159,6 +186,22 @@ const BT_UI = {
     document.addEventListener(
       "click",
       (e) => {
+        const link = e.target.closest("a[href]");
+        if (link && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+          const href = link.getAttribute("href") || "";
+          const target = link.getAttribute("target") || "";
+          if (
+            href &&
+            !href.startsWith("#") &&
+            !href.startsWith("mailto:") &&
+            !href.startsWith("tel:") &&
+            !href.startsWith("javascript:") &&
+            target !== "_blank"
+          ) {
+            this.setTopLoader(true);
+          }
+        }
+
         const btn = e.target.closest("button, .btn");
         if (!btn || !this.shouldAutoLoad(btn)) return;
         const type = (btn.getAttribute("type") || "").toLowerCase();
@@ -184,6 +227,10 @@ const BT_UI = {
       },
       true
     );
+
+    window.addEventListener("beforeunload", () => {
+      this.setTopLoader(true);
+    });
 
     window.addEventListener("pageshow", () => {
       this.clearLoadingStates();
@@ -754,6 +801,10 @@ const BT_UI = {
     });
   }
 };
+
+if (document.body) {
+  BT_UI.ensureTopLoader();
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   BT_UI.ensureTopLoader();
