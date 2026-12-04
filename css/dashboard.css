@@ -108,7 +108,7 @@
   margin-top: 0.35rem;
 }
 
-/* Slot Progress Bar */
+/* Slot & Service Limit Progress Bar */
 .slot-meter-card {
   background: var(--color-aqua);
   border: 2px solid var(--color-charcoal);
@@ -133,6 +133,98 @@
   background: var(--color-pink);
   transition: width 0.3s ease;
 }
+
+.slot-progress-fill.is-warning {
+  background: var(--color-lime);
+}
+
+.slot-progress-fill.is-full {
+  background: var(--color-danger);
+}
+
+/* Membership Cards, Tier Badges & Upgrade Banners */
+.membership-banner {
+  background: var(--color-lavender);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sticker);
+  margin-bottom: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.membership-banner.is-warning {
+  background: var(--color-pink);
+}
+
+.membership-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.membership-plan-card {
+  background: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-sticker);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.membership-plan-card.tier-super {
+  background: var(--color-lavender);
+}
+
+.membership-plan-card.tier-master,
+.membership-plan-card.tier-pro {
+  background: var(--color-lime);
+}
+
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-charcoal);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--color-warm-white);
+  color: var(--color-charcoal);
+}
+
+.tier-badge.tier-free { background: var(--color-aqua); }
+.tier-badge.tier-super { background: var(--color-lavender); }
+.tier-badge.tier-master,
+.tier-badge.tier-pro { background: var(--color-lime); }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-charcoal);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--color-warm-white);
+  color: var(--color-charcoal);
+}
+
+.status-pill.status-active { background: var(--color-lime); }
+.status-pill.status-pending { background: var(--color-aqua); }
+.status-pill.status-expired,
+.status-pill.status-cancelled { background: var(--color-pink); }
 
 /* Data Tables */
 .table-wrap {
@@ -198,6 +290,21 @@
   background: var(--color-warm-white);
 }
 
+.unread-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-charcoal);
+  background: var(--color-pink);
+  color: var(--color-charcoal);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
 .chat-pane {
   display: flex;
   flex-direction: column;
@@ -209,6 +316,11 @@
   background: var(--color-lavender);
   border-bottom: 2px solid var(--color-charcoal);
   font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .chat-messages {
@@ -236,6 +348,16 @@
 .msg-bubble.theirs {
   align-self: flex-start;
   background: var(--color-warm-white);
+}
+
+.msg-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  opacity: 0.8;
 }
 
 .chat-compose {
