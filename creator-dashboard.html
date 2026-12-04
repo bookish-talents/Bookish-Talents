@@ -17,6 +17,7 @@
         <button type="button" class="sidebar-nav-btn active" data-sec="overview">Overview</button>
         <button type="button" class="sidebar-nav-btn" data-sec="premades">My Premades</button>
         <button type="button" class="sidebar-nav-btn" data-sec="services">My Services</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="bids">My Bids</button>
         <button type="button" class="sidebar-nav-btn" data-sec="messages">Messages</button>
         <button type="button" class="sidebar-nav-btn" data-sec="profile">Edit Profile</button>
         <button type="button" class="sidebar-nav-btn" data-sec="verification">Profile Verification</button>
@@ -83,13 +84,25 @@
           </div>
         </section>
 
-        <!-- 4. Messages -->
+        <!-- 4. My Bids -->
+        <section id="sec-bids" class="dash-section">
+          <div class="section-header-row">
+            <h1>My Bids</h1>
+            <a href="projects.html" class="btn btn-sm btn-pink">Browse Bookish Projects</a>
+          </div>
+          <div id="creator-bids-allowance" class="membership-banner" style="display:none; margin-bottom:1.25rem;"></div>
+          <div id="creator-bids-list">
+            <div class="empty-state"><p>Bookish Projects is currently coming soon. Once live, your monthly bid allowance and submitted bids will appear here.</p></div>
+          </div>
+        </section>
+
+        <!-- 5. Messages -->
         <section id="sec-messages" class="dash-section">
           <h1>Author Messages</h1>
           <div id="creator-messages-pane"></div>
         </section>
 
-        <!-- 5. Edit Profile -->
+        <!-- 6. Edit Profile -->
         <section id="sec-profile" class="dash-section">
           <h1>Edit Creator Profile</h1>
           <div class="collage-card" style="max-width:740px;">
@@ -114,7 +127,7 @@
           </div>
         </section>
 
-        <!-- 6. Profile Verification -->
+        <!-- 7. Profile Verification -->
         <section id="sec-verification" class="dash-section">
           <h1>Profile Verification</h1>
           <div class="collage-card" style="max-width:740px;">
@@ -130,7 +143,7 @@
           </div>
         </section>
 
-        <!-- 7. Membership Tiers & Paid Promotions -->
+        <!-- 8. Membership Tiers & Paid Promotions -->
         <section id="sec-slots" class="dash-section">
           <h1>Creator Membership Tiers</h1>
           <p>Premades are unlimited across all creator tiers. Active service limits scale by plan: <strong>Free</strong> (5 active services), <strong>Super</strong> (10 active services), and <strong>Master</strong> (30 active services). Paid upgrade invoices are sent manually via PayPal within 24 hours.</p>
@@ -153,7 +166,7 @@
           </div>
         </section>
 
-        <!-- 8. Account Settings -->
+        <!-- 9. Account Settings -->
         <section id="sec-settings" class="dash-section">
           <h1>Account Settings</h1>
           <div class="collage-card" style="max-width:520px;">
