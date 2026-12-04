@@ -232,8 +232,15 @@ const BT_UI = {
           <span>Bookish Talents</span>
           <span class="brand-badge">Studio</span>
         </a>
-        <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-label="Toggle menu">Menu</button>
+        <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-label="Open menu">Menu</button>
         <ul class="nav-links" id="nav-links-list">
+          <li class="mobile-drawer-header">
+            <a href="index.html" class="brand-logo mobile-drawer-logo">
+              <span>Bookish Talents</span>
+              <span class="brand-badge">Studio</span>
+            </a>
+            <button type="button" class="mobile-drawer-close" id="mobile-drawer-close-btn" aria-label="Close menu">&times;</button>
+          </li>
           ${navItemsHtml}
         </ul>
       </nav>
@@ -266,28 +273,39 @@ const BT_UI = {
     }
 
     const menuBtn = document.getElementById("mobile-menu-btn");
+    const closeDrawerBtn = document.getElementById("mobile-drawer-close-btn");
     const navList = document.getElementById("nav-links-list");
     if (menuBtn && navList) {
-      const syncHeaderOffset = () => {
-        const currentHeader = document.getElementById("site-header");
-        if (!currentHeader) return;
-        const rect = currentHeader.getBoundingClientRect();
-        const height = Math.round(rect.height || 64);
-        document.documentElement.style.setProperty("--header-height", `${height}px`);
+      let savedScrollY = 0;
+
+      const unlockPageScroll = () => {
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.width = "";
       };
 
-      this._syncHeaderOffset = syncHeaderOffset;
-      syncHeaderOffset();
-
       const setMenuState = (open) => {
-        if (open) syncHeaderOffset();
         navList.classList.toggle("open", open);
         menuBtn.classList.toggle("is-open", open);
         menuBtn.setAttribute("aria-expanded", String(open));
         menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
         menuBtn.innerHTML = open ? "&times;" : "Menu";
-        document.body.style.overflow = open ? "hidden" : "";
-        if (!open) {
+
+        if (open) {
+          savedScrollY = window.scrollY || window.pageYOffset || 0;
+          document.documentElement.style.overflow = "hidden";
+          document.body.style.overflow = "hidden";
+          document.body.style.position = "fixed";
+          document.body.style.top = `-${savedScrollY}px`;
+          document.body.style.width = "100%";
+        } else {
+          unlockPageScroll();
+          if (savedScrollY) {
+            window.scrollTo(0, savedScrollY);
+            savedScrollY = 0;
+          }
           navList.querySelectorAll(".nav-dropdown.open").forEach((dropdown) => {
             dropdown.classList.remove("open");
             const trigger = dropdown.querySelector(".nav-dropdown-trigger");
@@ -296,29 +314,42 @@ const BT_UI = {
         }
       };
 
-      menuBtn.addEventListener("click", () => {
+      setMenuState(false);
+
+      menuBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const nextOpen = !navList.classList.contains("open");
         setMenuState(nextOpen);
       });
 
-      navList.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => setMenuState(false));
-      });
-
-      if (!this._resizeBound) {
-        this._resizeBound = true;
-        window.addEventListener("resize", () => {
-          if (typeof this._syncHeaderOffset === "function") {
-            this._syncHeaderOffset();
-          }
+      if (closeDrawerBtn) {
+        closeDrawerBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setMenuState(false);
         });
       }
+
+      navList.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          unlockPageScroll();
+          navList.classList.remove("open");
+        });
+      });
+
+      window.addEventListener("hashchange", () => setMenuState(false));
+      window.addEventListener("pagehide", () => setMenuState(false));
     }
 
     const logoutBtn = document.getElementById("bt-logout-btn");
     if (logoutBtn) {
       logoutBtn.addEventListener("click", async () => {
+        document.documentElement.style.overflow = "";
         document.body.style.overflow = "";
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.width = "";
         await this.runWithLoading(logoutBtn, async () => {
           try {
             await BT_API.request("logout", {});
