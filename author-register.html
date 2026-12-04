@@ -17,11 +17,34 @@
           <span class="sticker-tag sticker-lavender">Author Account</span>
           <h1 style="font-size:2.3rem; margin-top:0.6rem;">Register as an Author</h1>
           <p>Save your favourite premades, explore creative services, and message creators directly.</p>
-          <form id="author-register-form">
-            <div class="form-group"><label>Full Name</label><input type="text" name="fullName" class="form-control" required /></div>
-            <div class="form-group"><label>Email Address</label><input type="email" name="email" class="form-control" required /></div>
-            <div class="form-group"><label>Password (min. 8 characters)</label><input type="password" name="password" class="form-control" minlength="8" required /></div>
-            <div class="form-group"><label>Confirm Password</label><input type="password" name="confirmPassword" class="form-control" minlength="8" required /></div>
+          <form id="author-register-form" novalidate>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" name="fullName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input
+                type="email"
+                name="email"
+                id="author-register-email"
+                class="form-control"
+                pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$"
+                placeholder="you@example.com"
+                required
+              />
+              <small id="author-email-error" style="display:none; margin-top:0.35rem; color:var(--color-danger); font-weight:600;">
+                Please enter a valid email address (for example, name@example.com).
+              </small>
+            </div>
+            <div class="form-group">
+              <label>Password (min. 8 characters)</label>
+              <input type="password" name="password" class="form-control" minlength="8" required />
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <input type="password" name="confirmPassword" class="form-control" minlength="8" required />
+            </div>
             <button type="submit" class="btn btn-pink" style="width:100%;">Create Author Account</button>
           </form>
         </div>
@@ -33,5 +56,43 @@
   <script src="js/api.js"></script>
   <script src="js/common.js"></script>
   <script src="js/registration.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById("author-register-form");
+      const emailInput = document.getElementById("author-register-email");
+      const emailError = document.getElementById("author-email-error");
+      if (!form || !emailInput) return;
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      function validateEmailField() {
+        const val = emailInput.value.trim();
+        const isValid = emailRegex.test(val);
+        if (!isValid && val.length > 0) {
+          emailInput.setCustomValidity("Please enter a valid email address.");
+          if (emailError) emailError.style.display = "block";
+        } else {
+          emailInput.setCustomValidity("");
+          if (emailError) emailError.style.display = "none";
+        }
+        return isValid;
+      }
+
+      emailInput.addEventListener("input", validateEmailField);
+
+      form.addEventListener("submit", function (e) {
+        const val = emailInput.value.trim();
+        if (!emailRegex.test(val)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (emailError) emailError.style.display = "block";
+          emailInput.focus();
+          if (window.BT_UI && typeof BT_UI.toast === "function") {
+            BT_UI.toast("Please enter a valid email address.");
+          }
+        }
+      }, true);
+    })();
+  </script>
 </body>
 </html>
