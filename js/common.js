@@ -68,17 +68,6 @@ const BT_UI = {
     `;
   },
 
-  renderMobileMenuToggleContent(isOpen = false) {
-    if (isOpen) return "&times;";
-    return `
-      <span class="mobile-lines-icon" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-      </span>
-    `;
-  },
-
   setButtonLoading(btn, isLoading, loadingText = "") {
     if (!btn) return;
     if (isLoading) {
@@ -279,11 +268,10 @@ const BT_UI = {
 
     header.innerHTML = `
       <nav class="nav-bar" aria-label="Main Navigation">
-        <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-label="Open menu">${this.renderMobileMenuToggleContent(false)}</button>
         <a href="index.html" class="brand-logo-link" aria-label="Bookish Talents Home">
           ${this.renderBrandLogo(this.HEADER_LOGO_URL, "", "")}
         </a>
-        <span class="nav-mobile-spacer" aria-hidden="true"></span>
+        <button type="button" class="mobile-menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-label="Open menu">Menu</button>
         <ul class="nav-links" id="nav-links-list">
           <li class="mobile-drawer-header">
             <a href="index.html" class="brand-logo-link mobile-drawer-logo" aria-label="Bookish Talents Home">
@@ -341,7 +329,7 @@ const BT_UI = {
         menuBtn.classList.toggle("is-open", open);
         menuBtn.setAttribute("aria-expanded", String(open));
         menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-        menuBtn.innerHTML = this.renderMobileMenuToggleContent(open);
+        menuBtn.innerHTML = open ? "&times;" : "Menu";
 
         if (open) {
           savedScrollY = window.scrollY || window.pageYOffset || 0;
