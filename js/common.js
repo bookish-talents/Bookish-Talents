@@ -459,7 +459,7 @@ const BT_UI = {
               ${this.renderBrandLogo(this.FOOTER_LOGO_URL, "color: var(--color-warm-white);", "", "color: var(--color-charcoal);")}
             </div>
             <p style="color: rgba(255,253,247,0.82); max-width: 340px;">
-              A playful, editorial creative marketplace connecting independent authors, publishers, and bookish creatives.
+              An editorial creative marketplace connecting independent authors, publishers, and bookish creatives.
             </p>
             <ul class="footer-links" style="margin-top: 0.85rem;">
               <li><a href="mailto:bookishtalents@gmail.com">bookishtalents@gmail.com</a></li>
