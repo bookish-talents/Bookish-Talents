@@ -406,31 +406,48 @@ const BT_UI = {
     const session = BT_API.getSession();
     const role = session ? session.role : null;
 
-    let accountHeading = "Get Started";
-    let accountLinksHtml = `
+    let quickLinksHtml = `
       <li><a href="login.html">Member Login</a></li>
-      <li><a href="register.html">Join as an Author</a></li>
-      <li><a href="creator-application.html">Apply as a Creator</a></li>
+      <li><a href="register.html">Join as Author</a></li>
+      <li><a href="creator-application.html">Apply as Creator</a></li>
+      <li><a href="search.html">Global Search</a></li>
     `;
 
     if (role === "Author") {
-      accountHeading = "My Account";
-      accountLinksHtml = `
+      quickLinksHtml = `
+        <li><a href="author-dashboard.html#overview">Overview</a></li>
+        <li><a href="author-dashboard.html#projects">My Projects</a></li>
         <li><a href="author-dashboard.html#wishlist">My Wishlist</a></li>
         <li><a href="author-dashboard.html#messages">My Messages</a></li>
         <li><a href="author-dashboard.html#settings">Account Settings</a></li>
       `;
     } else if (role === "Creator") {
-      accountHeading = "Creator Studio";
-      accountLinksHtml = `
-        <li><a href="creator-dashboard.html">Creator Dashboard</a></li>
-        <li><a href="creator-dashboard.html#messages">My Messages</a></li>
-        <li><a href="creator-dashboard.html#premades">Manage Listings</a></li>
+      quickLinksHtml = `
+        <li><a href="creator-dashboard.html#overview">Overview</a></li>
+        <li><a href="creator-dashboard.html#premades">My Premades</a></li>
+        <li><a href="creator-dashboard.html#services">My Services</a></li>
+        <li><a href="creator-dashboard.html#messages">Author Messages</a></li>
+        <li><a href="creator-dashboard.html#profile">Edit Creator Profile</a></li>
+        <li><a href="creator-dashboard.html#verification">Profile Verification</a></li>
+        <li><a href="creator-dashboard.html#slots">Get More Listing Slots</a></li>
+        <li><a href="creator-dashboard.html#settings">Account Settings</a></li>
       `;
     } else if (role === "Admin") {
-      accountHeading = "Admin";
-      accountLinksHtml = `
-        <li><a href="admin-dashboard.html">Admin Dashboard</a></li>
+      quickLinksHtml = `
+        <li><a href="admin-dashboard.html#overview">Overview</a></li>
+        <li><a href="admin-dashboard.html#applications">Creator Applications</a></li>
+        <li><a href="admin-dashboard.html#creators">Creators &amp; Tiers</a></li>
+        <li><a href="admin-dashboard.html#upgrades">Membership Upgrades</a></li>
+        <li><a href="admin-dashboard.html#verification">Verification</a></li>
+        <li><a href="admin-dashboard.html#premades">Premade Listings</a></li>
+        <li><a href="admin-dashboard.html#services">Service Listings</a></li>
+        <li><a href="admin-dashboard.html#featured">Featured Requests</a></li>
+        <li><a href="admin-dashboard.html#slots">Slot Purchases</a></li>
+        <li><a href="admin-dashboard.html#authors">Authors &amp; Tiers</a></li>
+        <li><a href="admin-dashboard.html#messages">Messages</a></li>
+        <li><a href="admin-dashboard.html#categories">Categories</a></li>
+        <li><a href="admin-dashboard.html#feed">Community Feed</a></li>
+        <li><a href="admin-dashboard.html#log">Activity Log</a></li>
       `;
     }
 
@@ -444,32 +461,8 @@ const BT_UI = {
             <p style="color: rgba(255,253,247,0.82); max-width: 340px;">
               A playful, editorial creative marketplace connecting independent authors, publishers, and bookish creatives.
             </p>
-          </div>
-          <div>
-            <div class="footer-heading">Marketplace</div>
-            <ul class="footer-links">
-              <li><a href="browse.html">Browse Premades</a></li>
-              <li><a href="services.html">Bookish Services</a></li>
-              <li><a href="projects.html">Bookish Projects</a></li>
-              <li><a href="creators.html">Creator Directory</a></li>
-              <li><a href="search.html">Global Search</a></li>
-              <li><a href="pricing.html">Pricing</a></li>
-              <li><a href="faqs.html">FAQs</a></li>
-            </ul>
-          </div>
-          <div>
-            <div class="footer-heading">${accountHeading}</div>
-            <ul class="footer-links">
-              ${accountLinksHtml}
-            </ul>
-          </div>
-          <div>
-            <div class="footer-heading">Get in Touch</div>
-            <ul class="footer-links">
-              <li><a href="contact.html">Send an Enquiry</a></li>
+            <ul class="footer-links" style="margin-top: 0.85rem;">
               <li><a href="mailto:bookishtalents@gmail.com">bookishtalents@gmail.com</a></li>
-              <li><a href="terms.html">Terms &amp; Conditions</a></li>
-              <li><a href="privacy.html">Privacy Policy</a></li>
               <li>
                 <a href="https://instagram.com/bookishtalents" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.5rem;">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -480,6 +473,31 @@ const BT_UI = {
                   <span>@bookishtalents</span>
                 </a>
               </li>
+            </ul>
+          </div>
+          <div>
+            <div class="footer-heading">Marketplace</div>
+            <ul class="footer-links">
+              <li><a href="browse.html">Browse Premades</a></li>
+              <li><a href="services.html">Bookish Services</a></li>
+              <li><a href="projects.html">Bid Projects</a></li>
+              <li><a href="creators.html">Creators List</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="footer-heading">Quick Links</div>
+            <ul class="footer-links">
+              ${quickLinksHtml}
+            </ul>
+          </div>
+          <div>
+            <div class="footer-heading">Info</div>
+            <ul class="footer-links">
+              <li><a href="pricing.html">Pricing</a></li>
+              <li><a href="faqs.html">FAQs</a></li>
+              <li><a href="contact.html">Contact</a></li>
+              <li><a href="terms.html">Terms &amp; Conditions</a></li>
+              <li><a href="privacy.html">Privacy Policy</a></li>
             </ul>
           </div>
         </div>
