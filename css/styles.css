@@ -455,8 +455,13 @@ ul.nav-links,
    ========================================================================== */
 .hero-section {
   width: 100%;
+  background-color: var(--color-aqua);
+  background-image: radial-gradient(rgba(41, 41, 41, 0.12) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  border-bottom: 2px solid var(--color-charcoal);
   padding: 4rem 1.5rem 5rem;
-  background-color: var(--color-warm-white);
+  position: relative;
+  overflow: hidden;
 }
 
 .hero-grid {
@@ -470,7 +475,7 @@ ul.nav-links,
 .hero-subcopy {
   font-size: 1.12rem;
   max-width: 560px;
-  color: var(--color-charcoal-soft);
+  color: var(--color-charcoal);
   margin-bottom: 1.75rem;
 }
 
@@ -484,7 +489,7 @@ ul.nav-links,
 .scrapbook-collage,
 .collage-stage {
   position: relative;
-  min-height: 430px;
+  min-height: 440px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -501,7 +506,8 @@ ul.nav-links,
 
 .collage-card-main {
   width: 100%;
-  max-width: 390px;
+  max-width: 340px;
+  margin-right: 4rem;
   transform: rotate(-1.5deg);
   position: relative;
   z-index: 1;
@@ -511,7 +517,7 @@ ul.nav-links,
   position: absolute;
   top: 0;
   right: 0;
-  width: 210px;
+  width: 185px;
   background: var(--color-pink);
   transform: rotate(4deg);
   z-index: 2;
