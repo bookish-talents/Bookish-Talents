@@ -4,6 +4,7 @@
 const BT_ADMIN = {
   state: null,
   activeAppTab: "Pending",
+  filtersOpen: false,
   appFilters: {
     query: "",
     dateFrom: "",
@@ -66,16 +67,45 @@ const BT_ADMIN = {
     await this.refresh();
   },
 
+  hasActiveAppFilters() {
+    const f = this.appFilters;
+    return Boolean(f.query || f.dateFrom || f.dateTo || f.sortOrder !== "newest");
+  },
+
+  syncFilterPanelState() {
+    const panel = document.getElementById("apps-filter-panel");
+    const btn = document.getElementById("apps-toggle-filters-btn");
+    if (panel) {
+      panel.style.display = this.filtersOpen ? "block" : "none";
+    }
+    if (btn) {
+      btn.setAttribute("aria-expanded", String(this.filtersOpen));
+      const activeBadge = this.hasActiveAppFilters() ? " *" : "";
+      btn.innerHTML = this.filtersOpen
+        ? `Hide Filters${activeBadge} &#9652;`
+        : `Filters${activeBadge} &#9662;`;
+    }
+  },
+
   bindApplicationFilterControls() {
+    const toggleBtn = document.getElementById("apps-toggle-filters-btn");
     const searchEl = document.getElementById("apps-search-input");
     const fromEl = document.getElementById("apps-date-from");
     const toEl = document.getElementById("apps-date-to");
     const sortEl = document.getElementById("apps-sort-order");
     const resetBtn = document.getElementById("apps-reset-filters-btn");
 
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        this.filtersOpen = !this.filtersOpen;
+        this.syncFilterPanelState();
+      });
+    }
+
     if (searchEl) {
       searchEl.addEventListener("input", () => {
         this.appFilters.query = searchEl.value.trim().toLowerCase();
+        this.syncFilterPanelState();
         this.renderApplications();
       });
     }
@@ -83,6 +113,7 @@ const BT_ADMIN = {
     if (fromEl) {
       fromEl.addEventListener("change", () => {
         this.appFilters.dateFrom = fromEl.value;
+        this.syncFilterPanelState();
         this.renderApplications();
       });
     }
@@ -90,6 +121,7 @@ const BT_ADMIN = {
     if (toEl) {
       toEl.addEventListener("change", () => {
         this.appFilters.dateTo = toEl.value;
+        this.syncFilterPanelState();
         this.renderApplications();
       });
     }
@@ -97,6 +129,7 @@ const BT_ADMIN = {
     if (sortEl) {
       sortEl.addEventListener("change", () => {
         this.appFilters.sortOrder = sortEl.value === "oldest" ? "oldest" : "newest";
+        this.syncFilterPanelState();
         this.renderApplications();
       });
     }
@@ -113,22 +146,18 @@ const BT_ADMIN = {
         if (fromEl) fromEl.value = "";
         if (toEl) toEl.value = "";
         if (sortEl) sortEl.value = "newest";
+        this.syncFilterPanelState();
         this.renderApplications();
       });
     }
+
+    this.syncFilterPanelState();
   },
 
   parseSubmittedDate(app) {
     const raw = app && app.SubmittedAt ? new Date(app.SubmittedAt) : null;
     if (!raw || Number.isNaN(raw.getTime())) return null;
     return raw;
-  },
-
-  formatYmd(dateObj) {
-    const y = dateObj.getFullYear();
-    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const d = String(dateObj.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
   },
 
   syncApplicationDateBounds() {
@@ -323,6 +352,7 @@ const BT_ADMIN = {
       const data = await BT_API.request("getAdminDashboard", {});
       this.state = data;
       this.syncApplicationDateBounds();
+      this.syncFilterPanelState();
       this.renderOverview();
       this.renderApplications();
       this.renderCreators();
@@ -371,6 +401,7 @@ const BT_ADMIN = {
     if (!tbody) return;
 
     this.syncApplicationDateBounds();
+    this.syncFilterPanelState();
 
     const allApps = this.state.applications || [];
     const pendingApps = allApps.filter((a) => String(a.ApplicationStatus || "Pending") === "Pending");
