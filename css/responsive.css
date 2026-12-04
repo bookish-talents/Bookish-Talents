@@ -35,13 +35,13 @@
   .nav-links {
     display: none;
     position: fixed;
-    top: 58px;
+    top: var(--header-height, 68px);
     right: 0;
     bottom: 0;
     left: 0;
     width: 100vw;
-    height: calc(100vh - 58px);
-    height: calc(100dvh - 58px);
+    height: calc(100vh - var(--header-height, 68px));
+    height: calc(100dvh - var(--header-height, 68px));
     background: var(--color-warm-white);
     flex-direction: column;
     align-items: stretch;
@@ -67,6 +67,14 @@
     padding: 0.85rem 1.15rem;
     font-size: 1.05rem;
     white-space: normal;
+  }
+
+  .nav-dropdown-menu {
+    position: static;
+    box-shadow: none;
+    margin-top: 0.35rem;
+    margin-left: 1rem;
+    width: calc(100% - 1rem);
   }
 }
 
@@ -99,6 +107,15 @@
 
   .messaging-layout {
     grid-template-columns: 1fr;
+  }
+
+  .membership-plans-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .membership-banner {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .footer-grid {
