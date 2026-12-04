@@ -71,7 +71,9 @@ const BT_UI = {
   syncTopLoader() {
     const topLoader = document.getElementById("bt-top-loader");
     if (!topLoader) return;
-    const anyLoading = Boolean(document.querySelector(".btn.is-loading, button.is-loading:not(.nav-dropdown-trigger)"));
+    const anyLoading = Boolean(
+      document.querySelector(".btn.is-loading, button.is-loading:not(.nav-dropdown-trigger)")
+    );
     topLoader.classList.toggle("active", anyLoading);
   },
 
@@ -105,11 +107,15 @@ const BT_UI = {
     this.syncTopLoader();
   },
 
-  clearAllButtonLoading() {
+  clearLoadingStates() {
     document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
       this.setButtonLoading(btn, false);
     });
     this.syncTopLoader();
+  },
+
+  clearAllButtonLoading() {
+    this.clearLoadingStates();
   },
 
   async runWithLoading(btn, fn, loadingText = "") {
@@ -121,6 +127,25 @@ const BT_UI = {
     }
   },
 
+  shouldAutoLoad(btn) {
+    if (!btn || btn.disabled) return false;
+    if (
+      btn.classList.contains("nav-dropdown-trigger") ||
+      btn.classList.contains("sidebar-nav-btn") ||
+      btn.hasAttribute("data-sec") ||
+      btn.hasAttribute("data-wish-tab") ||
+      btn.hasAttribute("data-feed-filter") ||
+      btn.hasAttribute("data-modal-close")
+    ) {
+      return false;
+    }
+    const onclickAttr = btn.getAttribute("onclick") || "";
+    if (/classList\.(add|remove|toggle)\(['"].*modal/i.test(onclickAttr)) {
+      return false;
+    }
+    return true;
+  },
+
   initGlobalButtonFeedback() {
     if (this._buttonFeedbackBound) return;
     this._buttonFeedbackBound = true;
@@ -129,8 +154,7 @@ const BT_UI = {
       "click",
       (e) => {
         const btn = e.target.closest("button, .btn");
-        if (!btn || btn.disabled) return;
-        if (btn.classList.contains("nav-dropdown-trigger")) return;
+        if (!btn || !this.shouldAutoLoad(btn)) return;
         const type = (btn.getAttribute("type") || "").toLowerCase();
         if (type === "submit" && btn.closest("form")) return;
         if (btn.classList.contains("is-loading")) return;
@@ -148,7 +172,7 @@ const BT_UI = {
         const submitBtn =
           (e.submitter && e.submitter.closest("button, .btn")) ||
           form.querySelector("button[type='submit'], input[type='submit'], .btn");
-        if (!submitBtn) return;
+        if (!submitBtn || !this.shouldAutoLoad(submitBtn)) return;
 
         this.setButtonLoading(submitBtn, true);
       },
@@ -156,7 +180,7 @@ const BT_UI = {
     );
 
     window.addEventListener("pageshow", () => {
-      this.clearAllButtonLoading();
+      this.clearLoadingStates();
     });
   },
 
