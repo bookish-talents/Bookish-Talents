@@ -468,6 +468,8 @@ const BT_UI = {
             <ul class="footer-links">
               <li><a href="contact.html">Send an Enquiry</a></li>
               <li><a href="mailto:bookishtalents@gmail.com">bookishtalents@gmail.com</a></li>
+              <li><a href="terms.html">Terms &amp; Conditions</a></li>
+              <li><a href="privacy.html">Privacy Policy</a></li>
               <li>
                 <a href="https://instagram.com/bookishtalents" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.5rem;">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
