@@ -243,9 +243,6 @@ const BT_UI = {
 
   renderExploreDropdown(currentPath, includeAllProjects = false) {
     const explorePages = ["browse.html", "services.html", "creators.html"];
-    if (includeAllProjects) {
-      explorePages.push("projects.html");
-    }
     const items = [
       { label: "Premades", href: "browse.html", active: currentPath === "browse.html" },
       { label: "Services", href: "services.html", active: currentPath === "services.html" },
