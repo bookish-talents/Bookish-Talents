@@ -16,13 +16,14 @@
         <div class="sidebar-role-badge">Marketplace Admin</div>
         <button type="button" class="sidebar-nav-btn active" data-sec="overview">Overview</button>
         <button type="button" class="sidebar-nav-btn" data-sec="applications">Creator Applications</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="creators">Creators &amp; Slots</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="creators">Creators &amp; Tiers</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="memberships">Membership Upgrades</button>
         <button type="button" class="sidebar-nav-btn" data-sec="verification">Verification</button>
         <button type="button" class="sidebar-nav-btn" data-sec="premades">Premade Listings</button>
         <button type="button" class="sidebar-nav-btn" data-sec="services">Service Listings</button>
         <button type="button" class="sidebar-nav-btn" data-sec="featured">Featured Requests</button>
         <button type="button" class="sidebar-nav-btn" data-sec="slots">Slot Purchases</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="authors">Authors</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="authors">Authors &amp; Tiers</button>
         <button type="button" class="sidebar-nav-btn" data-sec="messages">Messages</button>
         <button type="button" class="sidebar-nav-btn" data-sec="categories">Categories</button>
         <button type="button" class="sidebar-nav-btn" data-sec="feed">Community Feed</button>
@@ -94,8 +95,13 @@
         </section>
 
         <section id="sec-creators" class="dash-section">
-          <h1>Creators &amp; Shared Slot Allowances</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Creator</th><th>Status</th><th>Slot Allowance</th><th>Actions</th></tr></thead><tbody id="admin-creators-tbody"></tbody></table></div>
+          <h1>Creators, Membership Tiers &amp; Service Limits</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Creator</th><th>Tier &amp; Status</th><th>Service Usage</th><th>Actions</th></tr></thead><tbody id="admin-creators-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-memberships" class="dash-section">
+          <h1>Membership Upgrade &amp; Renewal Requests</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th>Requested Plan</th><th>Status &amp; Payment</th><th>Manual PayPal Workflow</th></tr></thead><tbody id="admin-memberships-tbody"></tbody></table></div>
         </section>
 
         <section id="sec-verification" class="dash-section">
@@ -124,8 +130,8 @@
         </section>
 
         <section id="sec-authors" class="dash-section">
-          <h1>Author Accounts</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Author</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-authors-tbody"></tbody></table></div>
+          <h1>Author Accounts &amp; Membership Tiers</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Author</th><th>Tier &amp; Status</th><th>Actions</th></tr></thead><tbody id="admin-authors-tbody"></tbody></table></div>
         </section>
 
         <section id="sec-messages" class="dash-section">
