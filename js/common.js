@@ -68,13 +68,15 @@ const BT_UI = {
     `;
   },
 
-  syncTopLoader() {
-    const topLoader = document.getElementById("bt-top-loader");
+  setTopLoader(isLoading) {
+    let topLoader = document.getElementById("bt-top-loader");
+    if (!topLoader && document.body) {
+      topLoader = document.createElement("div");
+      topLoader.id = "bt-top-loader";
+      document.body.appendChild(topLoader);
+    }
     if (!topLoader) return;
-    const anyLoading = Boolean(
-      document.querySelector(".btn.is-loading, button.is-loading:not(.nav-dropdown-trigger)")
-    );
-    topLoader.classList.toggle("active", anyLoading);
+    topLoader.classList.toggle("active", Boolean(isLoading));
   },
 
   setButtonLoading(btn, isLoading, loadingText = "") {
@@ -104,14 +106,12 @@ const BT_UI = {
         btn.disabled = false;
       }
     }
-    this.syncTopLoader();
   },
 
   clearLoadingStates() {
     document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
       this.setButtonLoading(btn, false);
     });
-    this.syncTopLoader();
   },
 
   clearAllButtonLoading() {
@@ -181,6 +181,7 @@ const BT_UI = {
 
     window.addEventListener("pageshow", () => {
       this.clearLoadingStates();
+      this.setTopLoader(false);
     });
   },
 
