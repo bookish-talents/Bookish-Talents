@@ -15,6 +15,7 @@
       <aside class="dashboard-sidebar">
         <div class="sidebar-role-badge">Author Account</div>
         <button type="button" class="sidebar-nav-btn active" data-sec="overview">Overview</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="projects">My Projects</button>
         <button type="button" class="sidebar-nav-btn" data-sec="wishlist">My Wishlist</button>
         <button type="button" class="sidebar-nav-btn" data-sec="messages">My Messages</button>
         <button type="button" class="sidebar-nav-btn" data-sec="settings">Account Settings</button>
@@ -33,6 +34,17 @@
             <div class="stat-card lavender"><div class="stat-number" id="stat-saved-services">0</div><div class="stat-label">Saved Services</div></div>
             <div class="stat-card pink"><div class="stat-number" id="stat-saved-creators">0</div><div class="stat-label">Saved Creators</div></div>
             <div class="stat-card lime"><div class="stat-number" id="stat-unread-messages">0</div><div class="stat-label">Unread Messages</div></div>
+          </div>
+        </section>
+
+        <section id="sec-projects" class="dash-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <h1 style="margin:0;">My Projects</h1>
+            <a href="projects.html" class="btn btn-sm btn-pink">Open Bookish Projects Board</a>
+          </div>
+          <div id="author-projects-allowance" class="membership-banner" style="display:none; margin-bottom:1.25rem;"></div>
+          <div id="author-projects-list">
+            <div class="empty-state"><p>Bookish Projects is currently coming soon. Once live, your posted projects and bids will appear here.</p></div>
           </div>
         </section>
 
