@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  let currentMembership = null;
+
   // Sidebar tab switching
   function activateSection(secId) {
     document.querySelectorAll(".sidebar-nav-btn[data-sec]").forEach((b) => {
@@ -32,6 +34,93 @@ document.addEventListener("DOMContentLoaded", async () => {
     BT_API.clearSession();
     window.location.href = "index.html";
   });
+
+  function renderMembershipPanel(mem) {
+    const container = document.getElementById("author-membership-panel");
+    const tierBadgeEl = document.getElementById("author-tier-badge");
+    const tier = (mem && mem.tier) || "Free";
+    const status = (mem && mem.status) || "Active";
+    const cycle = (mem && mem.billingCycle) || "Free";
+    const expiresAt = mem && mem.expiresAt ? BT_UI.formatDate(mem.expiresAt) : "";
+
+    if (tierBadgeEl) {
+      tierBadgeEl.textContent = `${tier} Author • ${status}`;
+      tierBadgeEl.className = `tier-badge tier-${String(tier).toLowerCase()}`;
+    }
+
+    if (!container) return;
+
+    const isProActive = tier === "Pro" && status === "Active";
+    container.innerHTML = `
+      <div class="membership-banner ${status === "Expired" || status === "Pending payment" ? "is-warning" : ""}">
+        <div>
+          <span class="tier-badge tier-${BT_UI.escapeHtml(tier.toLowerCase())}">${BT_UI.escapeHtml(tier)} Author</span>
+          <span class="status-pill">${BT_UI.escapeHtml(status)}</span>
+          <h3 style="margin-top:0.5rem; margin-bottom:0.25rem;">${BT_UI.escapeHtml((mem && mem.label) || (tier + " Author"))}</h3>
+          <p style="margin-bottom:0; font-size:0.9rem;">
+            Billing: <strong>${BT_UI.escapeHtml(cycle)}</strong>
+            ${expiresAt ? ` &bull; Expires: <strong>${BT_UI.escapeHtml(expiresAt)}</strong>` : ""}
+            &bull; Directory Access: <strong>${isProActive ? "Full Searchable Directory & All Creator Links" : "Master Creator External Links Only"}</strong>
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          ${!isProActive ? `
+            <button type="button" class="btn btn-sm btn-lime" id="btn-upgrade-pro-monthly">Request Pro Monthly ($10/mo)</button>
+            <button type="button" class="btn btn-sm btn-pink" id="btn-upgrade-pro-yearly">Request Pro Yearly ($99/yr)</button>
+          ` : `
+            <button type="button" class="btn btn-sm btn-white" id="btn-cancel-pro-membership">Cancel Pro Plan</button>
+          `}
+        </div>
+      </div>
+    `;
+
+    const monthlyBtn = document.getElementById("btn-upgrade-pro-monthly");
+    if (monthlyBtn) {
+      monthlyBtn.addEventListener("click", () => requestProUpgrade("monthly"));
+    }
+    const yearlyBtn = document.getElementById("btn-upgrade-pro-yearly");
+    if (yearlyBtn) {
+      yearlyBtn.addEventListener("click", () => requestProUpgrade("yearly"));
+    }
+    const cancelBtn = document.getElementById("btn-cancel-pro-membership");
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", async () => {
+        if (!confirm("Cancel your Pro Author membership? You will revert to Free Author once cancelled.")) return;
+        try {
+          await BT_API.request("cancelPaidMembership", {});
+          BT_UI.toast("Pro Author membership cancelled. Reverted to Free Author.");
+          await loadMembership();
+        } catch (err) {
+          BT_UI.toast(err.message);
+        }
+      });
+    }
+  }
+
+  async function requestProUpgrade(billingCycle) {
+    try {
+      const res = await BT_API.request("requestMembershipUpgrade", {
+        targetTier: "Pro",
+        billingCycle
+      });
+      BT_UI.toast(res.message || `Pro Author (${billingCycle}) upgrade request submitted.`);
+      await loadMembership();
+    } catch (err) {
+      BT_UI.toast(err.message);
+    }
+  }
+
+  async function loadMembership() {
+    try {
+      const data = await BT_API.request("getMyMembership", {});
+      currentMembership = data.membership || null;
+      renderMembershipPanel(currentMembership);
+    } catch (e) {
+      renderMembershipPanel({ tier: "Free", status: "Active", billingCycle: "Free", label: "Free Author" });
+    }
+  }
+
+  await loadMembership();
 
   // Load wishlist & overview counts
   await BT_WISHLIST.load("author-wishlist-grid");
