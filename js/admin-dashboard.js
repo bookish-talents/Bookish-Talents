@@ -4,6 +4,13 @@
 const BT_ADMIN = {
   state: null,
   activeAppTab: "Pending",
+  appFilters: {
+    query: "",
+    month: "",
+    dateFrom: "",
+    dateTo: "",
+    sortOrder: "newest"
+  },
 
   async init() {
     const session = BT_API.getSession();
@@ -56,7 +63,145 @@ const BT_ADMIN = {
     }
 
     this.bindApplicationModal();
+    this.bindApplicationFilterControls();
     await this.refresh();
+  },
+
+  bindApplicationFilterControls() {
+    const searchEl = document.getElementById("apps-search-input");
+    const monthEl = document.getElementById("apps-month-filter");
+    const fromEl = document.getElementById("apps-date-from");
+    const toEl = document.getElementById("apps-date-to");
+    const sortEl = document.getElementById("apps-sort-order");
+    const resetBtn = document.getElementById("apps-reset-filters-btn");
+
+    if (searchEl) {
+      searchEl.addEventListener("input", () => {
+        this.appFilters.query = searchEl.value.trim().toLowerCase();
+        this.renderApplications();
+      });
+    }
+
+    if (monthEl) {
+      monthEl.addEventListener("change", () => {
+        this.appFilters.month = monthEl.value;
+        if (monthEl.value) {
+          this.appFilters.dateFrom = "";
+          this.appFilters.dateTo = "";
+          if (fromEl) fromEl.value = "";
+          if (toEl) toEl.value = "";
+        }
+        this.renderApplications();
+      });
+    }
+
+    if (fromEl) {
+      fromEl.addEventListener("change", () => {
+        this.appFilters.dateFrom = fromEl.value;
+        if (fromEl.value && monthEl) {
+          this.appFilters.month = "";
+          monthEl.value = "";
+        }
+        this.renderApplications();
+      });
+    }
+
+    if (toEl) {
+      toEl.addEventListener("change", () => {
+        this.appFilters.dateTo = toEl.value;
+        if (toEl.value && monthEl) {
+          this.appFilters.month = "";
+          monthEl.value = "";
+        }
+        this.renderApplications();
+      });
+    }
+
+    if (sortEl) {
+      sortEl.addEventListener("change", () => {
+        this.appFilters.sortOrder = sortEl.value === "oldest" ? "oldest" : "newest";
+        this.renderApplications();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        this.appFilters = {
+          query: "",
+          month: "",
+          dateFrom: "",
+          dateTo: "",
+          sortOrder: "newest"
+        };
+        if (searchEl) searchEl.value = "";
+        if (monthEl) monthEl.value = "";
+        if (fromEl) fromEl.value = "";
+        if (toEl) toEl.value = "";
+        if (sortEl) sortEl.value = "newest";
+        this.renderApplications();
+      });
+    }
+  },
+
+  parseSubmittedDate(app) {
+    const raw = app && app.SubmittedAt ? new Date(app.SubmittedAt) : null;
+    if (!raw || Number.isNaN(raw.getTime())) return null;
+    return raw;
+  },
+
+  matchesApplicationFilters(app) {
+    const f = this.appFilters;
+
+    if (f.query) {
+      const hay = [
+        app.ApplicationID,
+        app.ApplicantName,
+        app.Email,
+        app.UsernamePreference,
+        app.ServiceCategories,
+        app.PortfolioURL,
+        app.Instagram,
+        app.Introduction,
+        app.ServicesOffered
+      ]
+        .map((x) => String(x || ""))
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(f.query)) return false;
+    }
+
+    const submitted = this.parseSubmittedDate(app);
+    if (f.month) {
+      if (!submitted) return false;
+      const y = submitted.getFullYear();
+      const m = String(submitted.getMonth() + 1).padStart(2, "0");
+      if (`${y}-${m}` !== f.month) return false;
+    }
+
+    if (f.dateFrom) {
+      if (!submitted) return false;
+      const start = new Date(`${f.dateFrom}T00:00:00`);
+      if (submitted < start) return false;
+    }
+
+    if (f.dateTo) {
+      if (!submitted) return false;
+      const end = new Date(`${f.dateTo}T23:59:59.999`);
+      if (submitted > end) return false;
+    }
+
+    return true;
+  },
+
+  sortApplicationsByDate(list) {
+    const dir = this.appFilters.sortOrder === "oldest" ? 1 : -1;
+    return list.slice().sort((a, b) => {
+      const da = this.parseSubmittedDate(a);
+      const db = this.parseSubmittedDate(b);
+      const ta = da ? da.getTime() : 0;
+      const tb = db ? db.getTime() : 0;
+      return (ta - tb) * dir;
+    });
   },
 
   bindApplicationModal() {
@@ -243,10 +388,15 @@ const BT_ADMIN = {
     if (this.activeAppTab === "Approved") list = approvedApps;
     else if (this.activeAppTab === "Rejected") list = rejectedApps;
 
-    tbody.innerHTML = list.length ? list.map((a) => {
+    const filtered = this.sortApplicationsByDate(
+      list.filter((a) => this.matchesApplicationFilters(a))
+    );
+
+    tbody.innerHTML = filtered.length ? filtered.map((a) => {
       const safeId = BT_UI.escapeHtml(a.ApplicationID);
       const status = String(a.ApplicationStatus || "Pending");
       const badgeClass = status === "Approved" ? "sticker-lime" : (status === "Rejected" ? "sticker-pink" : "sticker-lavender");
+      const dateLabel = a.SubmittedAt ? BT_UI.formatDate(a.SubmittedAt) : "";
 
       const btns = [
         `<button type="button" class="btn btn-sm btn-aqua" onclick="event.stopPropagation(); BT_ADMIN.openApplicationModal('${safeId}')">View Details</button>`
@@ -261,7 +411,11 @@ const BT_ADMIN = {
 
       return `
         <tr style="cursor:pointer;" onclick="BT_ADMIN.openApplicationModal('${safeId}')" title="Click to view full application details">
-          <td><strong>${BT_UI.escapeHtml(a.ApplicantName)}</strong><br><small>${BT_UI.escapeHtml(a.Email)} (@${BT_UI.escapeHtml(a.UsernamePreference)})</small></td>
+          <td>
+            <strong>${BT_UI.escapeHtml(a.ApplicantName)}</strong><br>
+            <small>${BT_UI.escapeHtml(a.Email)} (@${BT_UI.escapeHtml(a.UsernamePreference)})</small>
+            ${dateLabel ? `<br><small style="opacity:0.75;">Submitted: ${BT_UI.escapeHtml(dateLabel)}</small>` : ""}
+          </td>
           <td>${BT_UI.escapeHtml(a.ServiceCategories)}<br><small>${BT_UI.escapeHtml(a.PortfolioURL)}</small></td>
           <td><span class="sticker-tag ${badgeClass}">${BT_UI.escapeHtml(status)}</span></td>
           <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
@@ -269,7 +423,7 @@ const BT_ADMIN = {
           </td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="4">No ${BT_UI.escapeHtml(this.activeAppTab.toLowerCase())} creator applications.</td></tr>`;
+    }).join("") : `<tr><td colspan="4">No matching ${BT_UI.escapeHtml(this.activeAppTab.toLowerCase())} creator applications.</td></tr>`;
   },
 
   async appAction(actionName, applicationId) {
