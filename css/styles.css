@@ -1,12 +1,12 @@
 /* ==========================================================================
    BOOKISH TALENTS — CORE DESIGN SYSTEM & PUBLIC STYLES
    Palette:
-   * Soft Aqua:     #C8F0EF
-   * Lavender:      #E4D3FF
-   * Soft Pink:     #FFB9D5
-   * Lime:          #DDF404
-   * Charcoal Grey: #292929
-   * Warm White:    #FFFDF7
+- Soft Aqua:     #C8F0EF
+- Lavender:      #E4D3FF
+- Soft Pink:     #FFB9D5
+- Lime:          #DDF404
+- Charcoal Grey: #292929
+- Warm White:    #FFFDF7
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
@@ -389,8 +389,9 @@ ul.nav-links,
   box-shadow: 2px 2px 0 var(--color-charcoal);
 }
 
-.btn:disabled {
-  opacity: 0.5;
+.btn:disabled,
+button:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
   transform: none !important;
 }
@@ -982,7 +983,7 @@ ul.nav-links,
 }
 
 /* ==========================================================================
-   LOADING ANIMATIONS (SPINNER & TOP PROGRESS BAR)
+   LOADING ANIMATIONS (BUTTON SPINNER, SPINNER & TOP PROGRESS BAR)
    ========================================================================== */
 @keyframes btSpin {
   to { transform: rotate(360deg); }
@@ -999,9 +1000,26 @@ ul.nav-links,
   vertical-align: middle;
 }
 
-.btn.is-loading {
-  opacity: 0.85;
+.btn.is-loading,
+button.is-loading {
+  opacity: 0.78;
   cursor: wait;
+  pointer-events: none;
+  position: relative;
+}
+
+.btn.is-loading::after,
+button.is-loading::after {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.45rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.12em;
+  animation: btSpin 0.65s linear infinite;
 }
 
 #bt-top-loader {
