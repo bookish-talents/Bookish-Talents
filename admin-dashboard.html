@@ -54,6 +54,8 @@
 
         <section id="sec-applications" class="dash-section">
           <h1>Creator Applications</h1>
+          <p style="margin-bottom:0.85rem; color:var(--color-charcoal-soft);">Click any application row or <strong>View Details</strong> to inspect the full submission.</p>
+          <div id="admin-apps-tabs" style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:1.15rem;"></div>
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Applicant</th><th>Categories &amp; Portfolio</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-apps-tbody"></tbody></table></div>
         </section>
 
@@ -127,6 +129,21 @@
           <h1>Admin Activity Log</h1>
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Details</th></tr></thead><tbody id="admin-log-tbody"></tbody></table></div>
         </section>
+      </div>
+    </div>
+
+    <!-- Modal: Creator Application Details -->
+    <div id="app-detail-modal" class="modal-backdrop">
+      <div class="modal-box" style="max-width:680px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <span class="sticker-tag sticker-lavender" id="app-modal-status">Pending</span>
+            <h3 id="app-modal-title" style="margin:0.55rem 0 0;">Application Details</h3>
+          </div>
+          <button type="button" id="close-app-modal-btn" class="btn btn-sm btn-white">Close</button>
+        </div>
+        <div id="app-modal-body" style="display:grid; gap:0.75rem; font-size:0.94rem;"></div>
+        <div id="app-modal-actions" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1.5rem; padding-top:1rem; border-top:1.5px solid rgba(41,41,41,0.18);"></div>
       </div>
     </div>
   </main>
