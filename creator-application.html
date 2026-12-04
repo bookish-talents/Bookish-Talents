@@ -28,7 +28,11 @@
               <label>Service Categories</label>
               <div id="app-service-categories"></div>
             </div>
-            <div class="form-group"><label>Portfolio or Website URL *</label><input type="url" name="portfolioUrl" class="form-control" placeholder="https://..." required /></div>
+            <div class="form-group">
+              <label>Portfolio or Website URL *</label>
+              <input type="text" name="portfolioUrl" class="form-control" placeholder="e.g. www.studiowillow.com or https://..." required />
+              <small style="display:block; margin-top:0.35rem; color:var(--color-charcoal-soft);">You can enter a link starting with www. or https://.</small>
+            </div>
             <div class="form-group"><label>Instagram URL or Handle</label><input type="text" name="instagram" class="form-control" placeholder="https://instagram.com/..." /></div>
             <div class="form-group"><label>Additional Information</label><textarea name="additionalInformation" class="form-control" rows="3"></textarea></div>
             <button type="submit" class="btn btn-lime">Submit Creator Application</button>
