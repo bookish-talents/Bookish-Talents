@@ -2,6 +2,10 @@
    BOOKISH TALENTS — RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
+.mobile-drawer-header {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   .hero-grid,
   .detail-grid,
@@ -35,27 +39,64 @@
   .nav-links {
     display: none !important;
     position: fixed;
-    top: var(--header-height, 68px);
-    right: 0;
-    bottom: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     max-width: 100%;
-    height: calc(100vh - var(--header-height, 68px));
-    height: calc(100dvh - var(--header-height, 68px));
+    height: 100vh;
+    height: 100dvh;
     background: var(--color-warm-white);
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    padding: 1.25rem 1rem 2.5rem;
+    padding: 0 1rem 2.5rem;
     gap: 0.65rem;
     overflow-y: auto;
     overflow-x: hidden;
-    z-index: 999;
+    z-index: 2000;
+    overscroll-behavior: contain;
   }
 
   .nav-links.open {
     display: flex !important;
+  }
+
+  .nav-links li.mobile-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    position: sticky;
+    top: 0;
+    background: var(--color-warm-white);
+    border-bottom: 2px solid var(--color-charcoal);
+    padding: 0.85rem 0.25rem;
+    margin: 0 0 0.35rem;
+    z-index: 5;
+    width: 100%;
+  }
+
+  .mobile-drawer-logo {
+    width: auto !important;
+    padding: 0 !important;
+    font-size: 1.32rem !important;
+    white-space: nowrap !important;
+  }
+
+  .mobile-drawer-close {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: var(--color-pink) !important;
+    border: 2px solid var(--color-charcoal) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: 2px 2px 0 var(--color-charcoal) !important;
+    font-size: 1.5rem !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
   }
 
   .nav-links li,
@@ -64,12 +105,12 @@
     max-width: 100%;
   }
 
-  .nav-links a,
-  .nav-links button {
+  .nav-links a:not(.mobile-drawer-logo),
+  .nav-links button:not(.mobile-drawer-close) {
     width: 100%;
     max-width: 100%;
     justify-content: flex-start;
-    padding: 0.85rem 1.15rem;
+    padding: 0.85rem 1.1rem;
     font-size: 1.05rem;
     white-space: normal;
   }
