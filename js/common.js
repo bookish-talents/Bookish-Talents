@@ -28,6 +28,91 @@ const BT_UI = {
     }, 3600);
   },
 
+  setButtonLoading(btn, isLoading, loadingText = "") {
+    if (!btn) return;
+    if (isLoading) {
+      if (btn.dataset.btOrigHtml === undefined) {
+        btn.dataset.btOrigHtml = btn.innerHTML;
+        btn.dataset.btOrigDisabled = btn.disabled ? "1" : "0";
+      }
+      btn.classList.add("is-loading");
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+      if (loadingText) {
+        btn.textContent = loadingText;
+      }
+    } else {
+      btn.classList.remove("is-loading");
+      btn.removeAttribute("aria-busy");
+      if (btn.dataset.btOrigHtml !== undefined) {
+        btn.innerHTML = btn.dataset.btOrigHtml;
+        btn.disabled = btn.dataset.btOrigDisabled === "1";
+        delete btn.dataset.btOrigHtml;
+        delete btn.dataset.btOrigDisabled;
+      } else {
+        btn.disabled = false;
+      }
+    }
+  },
+
+  async runWithLoading(btn, fn, loadingText = "") {
+    this.setButtonLoading(btn, true, loadingText);
+    try {
+      return await fn();
+    } finally {
+      this.setButtonLoading(btn, false);
+    }
+  },
+
+  initGlobalButtonFeedback() {
+    if (this._buttonFeedbackBound) return;
+    this._buttonFeedbackBound = true;
+
+    const releaseSoon = (btn) => {
+      if (!btn) return;
+      clearTimeout(btn._btLoadingTimer);
+      btn._btLoadingTimer = setTimeout(() => {
+        if (!btn.dataset.btManualLoading) {
+          this.setButtonLoading(btn, false);
+        }
+      }, 900);
+    };
+
+    document.addEventListener(
+      "click",
+      (e) => {
+        const btn = e.target.closest("button, .btn");
+        if (!btn || btn.disabled) return;
+        const type = (btn.getAttribute("type") || "").toLowerCase();
+        if (type === "submit" && btn.closest("form")) return;
+
+        btn.dataset.btManualLoading = "1";
+        this.setButtonLoading(btn, true);
+        delete btn.dataset.btManualLoading;
+        releaseSoon(btn);
+      },
+      true
+    );
+
+    document.addEventListener(
+      "submit",
+      (e) => {
+        const form = e.target;
+        if (!form || !form.querySelector) return;
+        const submitBtn =
+          (e.submitter && e.submitter.closest("button, .btn")) ||
+          form.querySelector("button[type='submit'], input[type='submit'], .btn");
+        if (!submitBtn) return;
+
+        submitBtn.dataset.btManualLoading = "1";
+        this.setButtonLoading(submitBtn, true);
+        delete submitBtn.dataset.btManualLoading;
+        releaseSoon(submitBtn);
+      },
+      true
+    );
+  },
+
   getQueryParam(key) {
     return new URLSearchParams(window.location.search).get(key) || "";
   },
@@ -234,11 +319,13 @@ const BT_UI = {
     if (logoutBtn) {
       logoutBtn.addEventListener("click", async () => {
         document.body.style.overflow = "";
-        try {
-          await BT_API.request("logout", {});
-        } catch (e) {}
-        BT_API.clearSession();
-        window.location.href = "index.html";
+        await this.runWithLoading(logoutBtn, async () => {
+          try {
+            await BT_API.request("logout", {});
+          } catch (e) {}
+          BT_API.clearSession();
+          window.location.href = "index.html";
+        }, "Logging out...");
       });
     }
   },
@@ -439,19 +526,21 @@ const BT_UI = {
         const itemId = btn.dataset.wishId;
         const creatorId = btn.dataset.wishCreator;
         const isSaved = btn.classList.contains("saved");
-        try {
-          if (isSaved) {
-            await BT_API.request("removeWishlistItem", { itemType, itemId });
-            btn.classList.remove("saved");
-            BT_UI.toast("Removed from wishlist.");
-          } else {
-            await BT_API.request("addWishlistItem", { itemType, itemId, creatorId });
-            btn.classList.add("saved");
-            BT_UI.toast("Saved to your wishlist!");
+        await this.runWithLoading(btn, async () => {
+          try {
+            if (isSaved) {
+              await BT_API.request("removeWishlistItem", { itemType, itemId });
+              btn.classList.remove("saved");
+              BT_UI.toast("Removed from wishlist.");
+            } else {
+              await BT_API.request("addWishlistItem", { itemType, itemId, creatorId });
+              btn.classList.add("saved");
+              BT_UI.toast("Saved to your wishlist!");
+            }
+          } catch (err) {
+            BT_UI.toast(err.message);
           }
-        } catch (err) {
-          BT_UI.toast(err.message);
-        }
+        });
       });
     });
   },
@@ -481,6 +570,7 @@ const BT_UI = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  BT_UI.initGlobalButtonFeedback();
   BT_UI.renderNavbar();
   BT_UI.renderFooter();
 });
