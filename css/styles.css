@@ -179,7 +179,9 @@ img { max-width: 100%; display: block; }
   flex-shrink: 0;
 }
 
-.nav-links a:hover, .nav-links a.active {
+.nav-links a:hover, .nav-links a.active,
+.nav-dropdown-trigger:hover, .nav-dropdown.open .nav-dropdown-trigger,
+.nav-dropdown-trigger.active {
   background-color: var(--color-lavender);
   border-color: var(--color-charcoal);
 }
@@ -193,6 +195,53 @@ img { max-width: 100%; display: block; }
 .nav-links a.nav-cta:hover {
   background-color: var(--color-lime);
   transform: translate(-1px, -1px);
+}
+
+/* Header Dropdown ("About" -> Pricing, FAQs, Contact) */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  min-width: 190px;
+  background-color: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sticker);
+  list-style: none;
+  margin: 0;
+  padding: 0.45rem;
+  z-index: 1050;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nav-dropdown:hover .nav-dropdown-menu,
+.nav-dropdown:focus-within .nav-dropdown-menu,
+.nav-dropdown.open .nav-dropdown-menu {
+  display: flex;
+}
+
+.nav-dropdown-menu li {
+  width: 100%;
+}
+
+.nav-dropdown-menu a {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.nav-dropdown-menu a:hover,
+.nav-dropdown-menu a.active {
+  background-color: var(--color-lime);
+  border-color: var(--color-charcoal);
 }
 
 @media (max-width: 1160px) {
@@ -249,13 +298,13 @@ img { max-width: 100%; display: block; }
   .nav-links {
     display: none;
     position: fixed;
-    top: 58px;
+    top: var(--header-height, 68px);
     right: 0;
     bottom: 0;
     left: 0;
     width: 100vw;
-    height: calc(100vh - 58px);
-    height: calc(100dvh - 58px);
+    height: calc(100vh - var(--header-height, 68px));
+    height: calc(100dvh - var(--header-height, 68px));
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
@@ -281,6 +330,14 @@ img { max-width: 100%; display: block; }
     padding: 0.85rem 1.15rem;
     font-size: 1.05rem;
     white-space: normal;
+  }
+
+  .nav-dropdown-menu {
+    position: static;
+    box-shadow: none;
+    margin-top: 0.35rem;
+    margin-left: 1rem;
+    width: calc(100% - 1rem);
   }
 }
 
