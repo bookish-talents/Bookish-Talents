@@ -68,6 +68,13 @@ const BT_UI = {
     `;
   },
 
+  syncTopLoader() {
+    const topLoader = document.getElementById("bt-top-loader");
+    if (!topLoader) return;
+    const anyLoading = Boolean(document.querySelector(".btn.is-loading, button.is-loading"));
+    topLoader.classList.toggle("active", anyLoading);
+  },
+
   setButtonLoading(btn, isLoading, loadingText = "") {
     if (!btn) return;
     if (isLoading) {
@@ -93,6 +100,14 @@ const BT_UI = {
         btn.disabled = false;
       }
     }
+    this.syncTopLoader();
+  },
+
+  clearAllButtonLoading() {
+    document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
+      this.setButtonLoading(btn, false);
+    });
+    this.syncTopLoader();
   },
 
   async runWithLoading(btn, fn, loadingText = "") {
@@ -108,16 +123,6 @@ const BT_UI = {
     if (this._buttonFeedbackBound) return;
     this._buttonFeedbackBound = true;
 
-    const releaseSoon = (btn) => {
-      if (!btn) return;
-      clearTimeout(btn._btLoadingTimer);
-      btn._btLoadingTimer = setTimeout(() => {
-        if (!btn.dataset.btManualLoading) {
-          this.setButtonLoading(btn, false);
-        }
-      }, 900);
-    };
-
     document.addEventListener(
       "click",
       (e) => {
@@ -125,11 +130,9 @@ const BT_UI = {
         if (!btn || btn.disabled) return;
         const type = (btn.getAttribute("type") || "").toLowerCase();
         if (type === "submit" && btn.closest("form")) return;
+        if (btn.classList.contains("is-loading")) return;
 
-        btn.dataset.btManualLoading = "1";
         this.setButtonLoading(btn, true);
-        delete btn.dataset.btManualLoading;
-        releaseSoon(btn);
       },
       true
     );
@@ -144,13 +147,14 @@ const BT_UI = {
           form.querySelector("button[type='submit'], input[type='submit'], .btn");
         if (!submitBtn) return;
 
-        submitBtn.dataset.btManualLoading = "1";
         this.setButtonLoading(submitBtn, true);
-        delete submitBtn.dataset.btManualLoading;
-        releaseSoon(submitBtn);
       },
       true
     );
+
+    window.addEventListener("pageshow", () => {
+      this.clearAllButtonLoading();
+    });
   },
 
   getQueryParam(key) {
