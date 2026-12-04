@@ -120,7 +120,104 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  async function loadMyProjects() {
+    const allowanceEl = document.getElementById("author-projects-allowance");
+    const listEl = document.getElementById("author-projects-list");
+    if (!listEl) return;
+
+    try {
+      const data = await BT_API.request("getProjectsBoard", { status: "" });
+      const allowance = data.allowance || null;
+      const allProjects = Array.isArray(data.projects) ? data.projects : [];
+      const mine = session.authorId
+        ? allProjects.filter((p) => p.AuthorID === session.authorId)
+        : allProjects;
+
+      if (allowanceEl && allowance) {
+        const tierLabel = allowance.tier === "Pro" ? "Pro Author" : "Free Author";
+        allowanceEl.style.display = "flex";
+        allowanceEl.style.justifyContent = "space-between";
+        allowanceEl.style.alignItems = "center";
+        allowanceEl.style.flexWrap = "wrap";
+        allowanceEl.style.gap = "0.75rem";
+        allowanceEl.innerHTML = `
+          <div>
+            <span class="tier-badge tier-${BT_UI.escapeHtml(String(allowance.tier || "Free").toLowerCase())}">${BT_UI.escapeHtml(tierLabel)}</span>
+            <strong style="margin-left:0.5rem;">Monthly Projects (${BT_UI.escapeHtml(allowance.periodKey || "")}):</strong>
+            <span>${Number(allowance.used || 0)} of ${Number(allowance.limit || 3)} posted (${Number(allowance.remaining || 0)} remaining).</span>
+          </div>
+          <a href="projects.html" class="btn btn-sm btn-lime">Post / Manage on Board</a>
+        `;
+      }
+
+      if (!mine.length) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <h3>No projects posted yet</h3>
+            <p>Post a project brief with your requirements, budget range, and duration to receive bids from creators.</p>
+            <a href="projects.html" class="btn btn-sm btn-pink">Go to Bookish Projects</a>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = mine
+        .map((proj) => {
+          const bidCount = Array.isArray(proj.Bids) ? proj.Bids.length : Number(proj.BidCount || 0);
+          return `
+            <article class="collage-card" style="margin-bottom:1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
+                <div>
+                  <span class="sticker-tag sticker-lavender">${BT_UI.escapeHtml(proj.Category || "Project")}</span>
+                  <span class="sticker-tag sticker-aqua" style="margin-left:0.35rem;">${bidCount} ${bidCount === 1 ? "Bid" : "Bids"}</span>
+                  <h3 style="margin:0.5rem 0 0.25rem;">${BT_UI.escapeHtml(proj.Title)}</h3>
+                  <div class="listing-card-meta" style="margin:0;">
+                    Budget: <strong>${BT_UI.escapeHtml(proj.BudgetRange || "—")}</strong>
+                    &bull; Duration: <strong>${BT_UI.escapeHtml(proj.Duration || "—")}</strong>
+                    &bull; Posted ${BT_UI.formatDate(proj.CreatedAt)}
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                  <select class="form-control js-author-proj-status" data-project-id="${BT_UI.escapeHtml(proj.ProjectID)}" style="width:auto; padding:0.35rem 0.65rem; font-size:0.85rem;">
+                    <option value="Open" ${proj.Status === "Open" ? "selected" : ""}>Open</option>
+                    <option value="In Progress" ${proj.Status === "In Progress" ? "selected" : ""}>In Progress</option>
+                    <option value="Closed" ${proj.Status === "Closed" ? "selected" : ""}>Closed</option>
+                  </select>
+                  <a href="projects.html" class="btn btn-sm btn-lavender">View Bids &amp; Message</a>
+                </div>
+              </div>
+              <p style="margin:0.75rem 0 0; font-size:0.92rem; white-space:pre-line;">${BT_UI.escapeHtml(proj.Requirements || "")}</p>
+            </article>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".js-author-proj-status").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          try {
+            await BT_API.request("updateProjectStatus", {
+              projectId: sel.dataset.projectId,
+              status: sel.value
+            });
+            BT_UI.toast(`Project status updated to ${sel.value}.`);
+            await loadMyProjects();
+          } catch (err) {
+            BT_UI.toast(err.message);
+            await loadMyProjects();
+          }
+        });
+      });
+    } catch (err) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <p>Bookish Projects is currently coming soon. Once live, your posted projects and bids will appear here.</p>
+        </div>
+      `;
+    }
+  }
+
   await loadMembership();
+  await loadMyProjects();
 
   // Load wishlist & overview counts
   await BT_WISHLIST.load("author-wishlist-grid");
