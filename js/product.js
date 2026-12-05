@@ -4,6 +4,8 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const id = BT_UI.getQueryParam("id");
   const container = document.getElementById("product-detail-container");
+  if (!container) return;
+
   if (!id) {
     container.innerHTML = `<div class="empty-state"><h2>Premade not found</h2><a href="browse.html" class="btn btn-pink">Back to Premades</a></div>`;
     return;
@@ -13,7 +15,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const session = BT_API.getSession();
     const data = await BT_API.request("getPremadeDetails", { premadeId: id });
     const item = data.premade;
-    const images = [item.Image1, item.Image2, item.Image3, item.Image4, item.Image5].filter(Boolean);
+    const rawImages = [item.Image1, item.Image2, item.Image3, item.Image4, item.Image5].filter(Boolean);
+    const images = rawImages.map((u) => BT_UI.safeUrl(u, "https://placehold.co/800x600/E4D3FF/292929?text=Premade+Artwork"));
     const mainImg = images[0] || "https://placehold.co/800x600/E4D3FF/292929?text=Premade+Artwork";
     const avail = item.Availability || "Available";
     const isFeatured = String(item.IsFeatured).toLowerCase() === "true";
@@ -33,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <img id="main-gallery-img" src="${BT_UI.escapeHtml(mainImg)}" alt="${BT_UI.escapeHtml(item.Title)}" />
           </div>
           <div class="gallery-thumbs">
-            ${images.map((src, idx) => `<img src="${BT_UI.escapeHtml(src)}" alt="Preview ${idx + 1}" onclick="document.getElementById('main-gallery-img').src=this.src" />`).join("")}
+            ${images.map((src, idx) => `<img src="${BT_UI.escapeHtml(src)}" alt="Preview ${idx + 1}" style="cursor:pointer;" />`).join("")}
           </div>
         </div>
         <div>
@@ -72,6 +75,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
       </div>
     `;
+
+    const mainGalleryImg = document.getElementById("main-gallery-img");
+    if (mainGalleryImg) {
+      container.querySelectorAll(".gallery-thumbs img").forEach((thumb) => {
+        thumb.addEventListener("click", () => {
+          mainGalleryImg.src = thumb.src;
+        });
+      });
+    }
 
     BT_UI.bindWishlistButtons(container);
 
