@@ -270,6 +270,7 @@ const BT_UI = {
     this._wavingHeartsObserverBound = true;
     this.ensureAnimationStyles();
 
+    const gridSelector = "#premades-grid, #services-grid, #projects-grid, #creators-grid, #home-featured-premades, #home-latest-premades, #home-services, #home-featured-creators, #author-wishlist-grid, #creator-wishlist-grid";
     const targetGridIds = [
       "premades-grid",
       "services-grid",
@@ -279,7 +280,8 @@ const BT_UI = {
       "home-latest-premades",
       "home-services",
       "home-featured-creators",
-      "author-wishlist-grid"
+      "author-wishlist-grid",
+      "creator-wishlist-grid"
     ];
 
     const targets = new Set();
@@ -293,9 +295,9 @@ const BT_UI = {
       mutations.forEach((m) => {
         const host = m.target.nodeType === 1 ? m.target : m.target.parentElement;
         if (!host) return;
-        const container = host.matches("#premades-grid, #services-grid, #projects-grid, #creators-grid, #home-featured-premades, #home-latest-premades, #home-services, #home-featured-creators, #author-wishlist-grid, tbody")
+        const container = host.matches(`${gridSelector}, tbody`)
           ? host
-          : host.closest("#premades-grid, #services-grid, #projects-grid, #creators-grid, #home-featured-premades, #home-latest-premades, #home-services, #home-featured-creators, #author-wishlist-grid, tbody");
+          : host.closest(`${gridSelector}, tbody`);
         if (container && container.children.length === 0) {
           this.fillIfEmpty(container);
         }
@@ -958,20 +960,24 @@ const BT_UI = {
           window.location.href = `login.html?redirect=${ret}`;
           return;
         }
-        if (session.role !== "Author") {
-          BT_UI.toast("Only Author accounts can save items to a wishlist.");
+        if (!["Author", "Creator"].includes(session.role)) {
+          BT_UI.toast("Only Author or Creator accounts can save items to a wishlist.");
           return;
         }
         const itemType = btn.dataset.wishType;
         const itemId = btn.dataset.wishId;
         const creatorId = btn.dataset.wishCreator;
+        if (session.role === "Creator" && session.creatorId && (itemId === session.creatorId || creatorId === session.creatorId)) {
+          BT_UI.toast("You cannot save your own profile or listings.");
+          return;
+        }
         const isSaved = btn.classList.contains("saved");
         await this.runWithLoading(btn, async () => {
           try {
             if (isSaved) {
               await BT_API.request("removeWishlistItem", { itemType, itemId });
               btn.classList.remove("saved");
-              BT_UI.toast("Removed from wishlist.");
+              BT_UI.toast("Removed from saved items.");
             } else {
               await BT_API.request("addWishlistItem", { itemType, itemId, creatorId });
               btn.classList.add("saved");
