@@ -68,6 +68,11 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+:focus-visible {
+  outline: 2.5px solid var(--color-charcoal);
+  outline-offset: 2px;
+}
+
 h1, h2, h3, h4, .editorial-heading {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -946,6 +951,10 @@ button:disabled {
   z-index: 3000;
   box-shadow: var(--shadow-sticker);
   display: none;
+}
+
+.toast-banner.show {
+  display: block;
 }
 
 /* ==========================================================================
