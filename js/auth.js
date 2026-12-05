@@ -138,12 +138,12 @@ document.addEventListener("DOMContentLoaded", () => {
         BT_UI.toast("Passwords do not match.");
         return;
       }
-      await withButtonLoading(submitBtn, "Activating...", async () => {
+      await withButtonLoading(submitBtn, "Activating your studio...", async () => {
         try {
           const session = await BT_API.request("activateCreatorAccount", { token, password });
           BT_API.setSession(session);
-          BT_UI.toast("Account activated! Welcome to Bookish Talents.");
-          window.location.href = "creator-dashboard.html";
+          sessionStorage.setItem("BT_WELCOME_CREATOR_POPUP", "1");
+          window.location.href = "creator-dashboard.html#profile";
         } catch (err) {
           BT_UI.toast(err.message);
         }
