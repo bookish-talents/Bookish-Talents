@@ -18,6 +18,7 @@
         <button type="button" class="sidebar-nav-btn" data-sec="premades">My Premades</button>
         <button type="button" class="sidebar-nav-btn" data-sec="services">My Services</button>
         <button type="button" class="sidebar-nav-btn" data-sec="bids">My Bids</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="wishlist">Saved / Wishlist</button>
         <button type="button" class="sidebar-nav-btn" data-sec="messages">Messages</button>
         <button type="button" class="sidebar-nav-btn" data-sec="profile">Edit Profile</button>
         <button type="button" class="sidebar-nav-btn" data-sec="verification">Profile Verification</button>
@@ -96,13 +97,24 @@
           </div>
         </section>
 
-        <!-- 5. Messages -->
+        <!-- 5. Saved / Wishlist -->
+        <section id="sec-wishlist" class="dash-section">
+          <h1>My Saved Items</h1>
+          <div style="display:flex; gap:0.65rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-lime" data-creator-wish-tab="Premade">Premades</button>
+            <button type="button" class="btn btn-sm btn-white" data-creator-wish-tab="Service">Services</button>
+            <button type="button" class="btn btn-sm btn-white" data-creator-wish-tab="Creator">Creators</button>
+          </div>
+          <div id="creator-wishlist-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- 6. Messages -->
         <section id="sec-messages" class="dash-section">
           <h1>Author Messages</h1>
           <div id="creator-messages-pane"></div>
         </section>
 
-        <!-- 6. Edit Profile -->
+        <!-- 7. Edit Profile -->
         <section id="sec-profile" class="dash-section">
           <h1>Edit Creator Profile</h1>
           <div class="collage-card" style="max-width:740px;">
@@ -127,7 +139,7 @@
           </div>
         </section>
 
-        <!-- 7. Profile Verification -->
+        <!-- 8. Profile Verification -->
         <section id="sec-verification" class="dash-section">
           <h1>Profile Verification</h1>
           <div class="collage-card" style="max-width:740px;">
@@ -143,7 +155,7 @@
           </div>
         </section>
 
-        <!-- 8. Membership Tiers & Paid Promotions -->
+        <!-- 9. Membership Tiers & Paid Promotions -->
         <section id="sec-slots" class="dash-section">
           <h1>Creator Membership Tiers</h1>
           <p>Premades are unlimited across all creator tiers. Active service limits scale by plan: <strong>Free</strong> (5 active services), <strong>Super</strong> (10 active services), and <strong>Master</strong> (30 active services). Paid upgrade invoices are sent manually via PayPal within 24 hours.</p>
@@ -166,7 +178,7 @@
           </div>
         </section>
 
-        <!-- 9. Account Settings -->
+        <!-- 10. Account Settings -->
         <section id="sec-settings" class="dash-section">
           <h1>Account Settings</h1>
           <div class="collage-card" style="max-width:520px;">
@@ -288,6 +300,7 @@
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/wishlist.js"></script>
   <script src="js/messaging.js"></script>
   <script src="js/creator-dashboard.js"></script>
 </body>
