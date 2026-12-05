@@ -78,13 +78,13 @@ const BT_UI = {
       .bt-heart-wave-wrap {
         grid-column: 1 / -1;
         width: 100%;
-        min-height: 180px;
-        padding: 2.5rem 1.25rem;
+        min-height: 190px;
+        padding: 2.75rem 1.25rem;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 0.75rem;
+        gap: 0.8rem;
       }
       .bt-heart-wave {
         display: inline-flex;
@@ -93,22 +93,22 @@ const BT_UI = {
         gap: 0.75rem;
       }
       .bt-wave-heart-svg {
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
         filter: drop-shadow(2px 2px 0 #292929);
-        animation: btHeartWaveBounce 0.9s ease-in-out infinite;
+        animation: btHeartWaveBounce 0.85s ease-in-out infinite;
       }
-      .bt-wave-heart-svg:nth-child(2) { animation-delay: 0.15s; }
-      .bt-wave-heart-svg:nth-child(3) { animation-delay: 0.3s; }
-      .bt-wave-heart-svg:nth-child(4) { animation-delay: 0.45s; }
-      .bt-wave-heart-svg:nth-child(5) { animation-delay: 0.6s; }
+      .bt-wave-heart-svg:nth-child(2) { animation-delay: 0.14s; }
+      .bt-wave-heart-svg:nth-child(3) { animation-delay: 0.28s; }
+      .bt-wave-heart-svg:nth-child(4) { animation-delay: 0.42s; }
+      .bt-wave-heart-svg:nth-child(5) { animation-delay: 0.56s; }
       @keyframes btHeartWaveBounce {
-        0%, 100% { transform: translateY(6px) scale(0.92); }
-        50% { transform: translateY(-11px) scale(1.14); }
+        0%, 100% { transform: translateY(7px) scale(0.92); }
+        50% { transform: translateY(-12px) scale(1.15); }
       }
       .bt-heart-wave-label {
         font-family: var(--font-sans);
-        font-size: 0.92rem;
+        font-size: 0.95rem;
         font-weight: 600;
         color: var(--color-charcoal-soft);
       }
@@ -161,17 +161,27 @@ const BT_UI = {
 
     gridIds.forEach((id) => {
       const el = document.getElementById(id);
-      if (el && !el.querySelector("[data-bt-heart-wave]")) {
-        el.innerHTML = this.renderHeartWaveHtml("Loading...");
+      if (el) {
+        const hasRealContent = el.children.length > 0 && !el.querySelector("[data-bt-heart-wave]");
+        if (!hasRealContent) {
+          el.innerHTML = this.renderHeartWaveHtml("Loading...");
+        }
       }
     });
 
     document.querySelectorAll("tbody").forEach((tbody) => {
-      if (!tbody.querySelector("[data-bt-heart-wave]")) {
+      const hasRealRows = tbody.children.length > 0 && !tbody.querySelector("[data-bt-heart-wave]");
+      if (!hasRealRows) {
         const table = tbody.closest("table");
         const colCount = (table && table.querySelectorAll("thead th").length) || 4;
         tbody.innerHTML = `<tr><td colspan="${colCount}">${this.renderHeartWaveHtml("Loading...")}</td></tr>`;
       }
+    });
+
+    document.querySelectorAll(".bt-wave-heart-svg").forEach((svg) => {
+      svg.style.animation = "none";
+      void svg.offsetWidth;
+      svg.style.animation = "";
     });
   },
 
