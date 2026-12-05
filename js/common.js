@@ -78,25 +78,25 @@ const BT_UI = {
       .bt-heart-wave-wrap {
         grid-column: 1 / -1;
         width: 100%;
-        min-height: 150px;
-        padding: 2.25rem 1.25rem;
+        min-height: 170px;
+        padding: 2.5rem 1.25rem;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 0.65rem;
+        gap: 0.7rem;
       }
       .bt-heart-wave {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.65rem;
+        gap: 0.7rem;
       }
       .bt-wave-heart-svg {
-        width: 26px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
         filter: drop-shadow(2px 2px 0 #292929);
-        animation: btHeartWaveBounce 0.9s ease-in-out infinite;
+        animation: btHeartWaveBounce 0.85s ease-in-out infinite;
       }
       .bt-wave-heart-svg:nth-child(2) { animation-delay: 0.14s; }
       .bt-wave-heart-svg:nth-child(3) { animation-delay: 0.28s; }
@@ -104,11 +104,11 @@ const BT_UI = {
       .bt-wave-heart-svg:nth-child(5) { animation-delay: 0.56s; }
       @keyframes btHeartWaveBounce {
         0%, 100% { transform: translateY(6px) scale(0.92); }
-        50% { transform: translateY(-9px) scale(1.12); }
+        50% { transform: translateY(-10px) scale(1.14); }
       }
       .bt-heart-wave-label {
         font-family: var(--font-sans);
-        font-size: 0.9rem;
+        font-size: 0.92rem;
         font-weight: 600;
         color: var(--color-charcoal-soft);
       }
@@ -192,12 +192,14 @@ const BT_UI = {
       this.showInlineDataLoaders();
     } else {
       this._activeRequestIds.delete(reqId);
-      clearTimeout(this._settleTimer);
-      this._settleTimer = setTimeout(() => {
-        if (this._activeRequestIds.size === 0) {
-          this.clearInlineDataLoaders();
-        }
-      }, 150);
+      if (this._activeRequestIds.size === 0) {
+        clearTimeout(this._settleTimer);
+        this._settleTimer = setTimeout(() => {
+          if (this._activeRequestIds.size === 0) {
+            this.clearInlineDataLoaders();
+          }
+        }, 200);
+      }
     }
   },
 
