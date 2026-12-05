@@ -90,37 +90,52 @@ const BT_UI = {
         #bt-butterfly-loader.active {
           display: flex;
         }
-        .bt-bird-flight {
+        .bt-hearts-orbit {
+          position: relative;
+          width: 104px;
+          height: 104px;
+          animation: btHeartsSpin 1.9s linear infinite;
+        }
+        .bt-heart-node {
+          position: absolute;
+          inset: 0;
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           justify-content: center;
-          animation: btBirdFlyPath 2.5s ease-in-out infinite;
         }
-        .bt-bird-svg {
-          width: 112px;
-          height: 112px;
-          overflow: visible;
-          filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.16));
+        .bt-heart-node--1 { transform: rotate(0deg); }
+        .bt-heart-node--2 { transform: rotate(90deg); }
+        .bt-heart-node--3 { transform: rotate(180deg); }
+        .bt-heart-node--4 { transform: rotate(270deg); }
+
+        .bt-heart-svg {
+          width: 24px;
+          height: 24px;
+          filter: drop-shadow(2px 2px 0 #292929);
+          animation: btHeartPulse 0.95s ease-in-out infinite alternate;
         }
-        .bt-bird-wing-flap {
-          transform-box: fill-box;
-          transform-origin: 78% 85%;
-          animation: btWingFlapMotion 0.34s ease-in-out infinite alternate;
+        @keyframes btHeartsSpin {
+          to { transform: rotate(360deg); }
         }
-        @keyframes btWingFlapMotion {
-          0% { transform: rotate(-18deg) translateY(2px); }
-          50% { transform: rotate(4deg) translateY(-1px); }
-          100% { transform: rotate(28deg) translateY(-5px); }
-        }
-        @keyframes btBirdFlyPath {
-          0%, 100% { transform: translate(12px, 4px) rotate(2deg); }
-          25% { transform: translate(0px, -10px) rotate(-2deg); }
-          50% { transform: translate(-14px, -4px) rotate(-1deg); }
-          75% { transform: translate(-2px, 8px) rotate(2deg); }
+        @keyframes btHeartPulse {
+          0% { transform: scale(0.92); }
+          100% { transform: scale(1.1); }
         }
       `;
       document.head.appendChild(style);
     }
+
+    const heartSvg = (fill) => `
+      <svg class="bt-heart-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M12 20.5 C12 20.5 3 14.3 3 8.2 C3 5.3 5.3 3 8.1 3 C9.9 3 11.4 3.9 12 5.3 C12.6 3.9 14.1 3 15.9 3 C18.7 3 21 5.3 21 8.2 C21 14.3 12 20.5 12 20.5 Z"
+          fill="${fill}"
+          stroke="#292929"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+      </svg>
+    `;
 
     let overlay = document.getElementById("bt-butterfly-loader");
     if (!overlay && document.body) {
@@ -128,44 +143,11 @@ const BT_UI = {
       overlay.id = "bt-butterfly-loader";
       overlay.setAttribute("aria-hidden", "true");
       overlay.innerHTML = `
-        <div class="bt-bird-flight">
-          <svg class="bt-bird-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="btHummingbirdBody" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#C8F0EF" />
-                <stop offset="50%" stop-color="#E4D3FF" />
-                <stop offset="100%" stop-color="#FFB9D5" />
-              </linearGradient>
-              <linearGradient id="btHummingbirdWing" x1="100%" y1="0%" x2="20%" y2="100%">
-                <stop offset="0%" stop-color="#FFB9D5" />
-                <stop offset="55%" stop-color="#E4D3FF" />
-                <stop offset="100%" stop-color="#DDF404" />
-              </linearGradient>
-            </defs>
-
-            <!-- Left-facing hummingbird body, slender beak, tail & perching foot -->
-            <path
-              d="M36 52 L8 45 L35 58 C38 69, 49 77, 63 77 L75 94 L79 91 L76 85 L81 84 L79 81 L74 81 L70 75 C78 70, 84 62, 87 54 L94 64 L96 61 L92 54 L97 53 L96 50 L90 50 L87 45 C82 37, 72 34, 62 37 C52 40, 44 45, 36 52 Z"
-              fill="url(#btHummingbirdBody)"
-              stroke="#292929"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-
-            <!-- Eye -->
-            <circle cx="46" cy="46" r="2.2" fill="#292929" />
-
-            <!-- Flapping left-facing feathered wing -->
-            <g class="bt-bird-wing-flap">
-              <path
-                d="M66 52 C60 36, 51 22, 39 12 C42 22, 43 29, 42 35 C36 28, 30 23, 24 20 C28 29, 31 36, 31 42 C26 37, 21 34, 17 33 C22 41, 26 47, 28 52 C38 56, 51 57, 66 52 Z"
-                fill="url(#btHummingbirdWing)"
-                stroke="#292929"
-                stroke-width="2"
-                stroke-linejoin="round"
-              />
-            </g>
-          </svg>
+        <div class="bt-hearts-orbit">
+          <div class="bt-heart-node bt-heart-node--1">${heartSvg("#FFB9D5")}</div>
+          <div class="bt-heart-node bt-heart-node--2">${heartSvg("#E4D3FF")}</div>
+          <div class="bt-heart-node bt-heart-node--3">${heartSvg("#C8F0EF")}</div>
+          <div class="bt-heart-node bt-heart-node--4">${heartSvg("#DDF404")}</div>
         </div>
       `;
       document.body.appendChild(overlay);
