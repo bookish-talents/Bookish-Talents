@@ -404,14 +404,14 @@ const BT_UI = {
         const submitBtn =
           (e.submitter && e.submitter.closest("button, .btn")) ||
           form.querySelector("button[type='submit'], input[type='submit'], .btn");
-        if (!submitBtn) return;
-
-        this.setButtonLoading(submitBtn, true);
-        setTimeout(() => {
-          if (submitBtn.classList.contains("is-loading")) {
-            this.setButtonLoading(submitBtn, false);
-          }
-        }, 4000);
+        if (submitBtn) {
+          this.setButtonLoading(submitBtn, true);
+          setTimeout(() => {
+            if (submitBtn.classList.contains("is-loading")) {
+              this.setButtonLoading(submitBtn, false);
+            }
+          }, 4000);
+        }
         this.setRotatingHearts(true, 5000);
       },
       true
@@ -512,9 +512,6 @@ const BT_UI = {
 
   renderExploreDropdown(currentPath, includeAllProjects = false) {
     const explorePages = ["browse.html", "services.html", "creators.html"];
-    if (includeAllProjects) {
-      explorePages.push("projects.html");
-    }
     const items = [
       { label: "Premades", href: "browse.html", active: currentPath === "browse.html" },
       { label: "Services", href: "services.html", active: currentPath === "services.html" },
@@ -588,7 +585,7 @@ const BT_UI = {
     } else if (role === "Admin") {
       navItemsHtml = `
         <li><a href="index.html" class="${isHome ? "active" : ""}">Home</a></li>
-        ${this.renderExploreDropdown(currentPath, true)}
+        ${this.renderExploreDropdown(currentPath, false)}
         <li><a href="projects.html" class="${currentPath === "projects.html" ? "active" : ""}">Find Projects</a></li>
         ${aboutDropdownHtml}
         ${this.renderAccountDropdown("admin-dashboard.html", currentPath === "admin-dashboard.html")}
