@@ -34,7 +34,7 @@ const BT_API = {
   },
 
   async request(action, payload = {}) {
-    const url = window.BT_CONFIG.API_BASE_URL;
+    const url = (window.BT_CONFIG && window.BT_CONFIG.API_BASE_URL) || "";
     if (!url || url.includes("REPLACE_WITH_YOUR_APPS_SCRIPT_DEPLOYMENT_ID")) {
       throw new Error("Apps Script Web App URL is not configured in js/config.js.");
     }
