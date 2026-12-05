@@ -78,33 +78,33 @@ const BT_UI = {
       .bt-heart-wave-wrap {
         grid-column: 1 / -1;
         width: 100%;
-        min-height: 170px;
+        min-height: 180px;
         padding: 2.5rem 1.25rem;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 0.7rem;
+        gap: 0.75rem;
       }
       .bt-heart-wave {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.7rem;
+        gap: 0.75rem;
       }
       .bt-wave-heart-svg {
         width: 28px;
         height: 28px;
         filter: drop-shadow(2px 2px 0 #292929);
-        animation: btHeartWaveBounce 0.85s ease-in-out infinite;
+        animation: btHeartWaveBounce 0.9s ease-in-out infinite;
       }
-      .bt-wave-heart-svg:nth-child(2) { animation-delay: 0.14s; }
-      .bt-wave-heart-svg:nth-child(3) { animation-delay: 0.28s; }
-      .bt-wave-heart-svg:nth-child(4) { animation-delay: 0.42s; }
-      .bt-wave-heart-svg:nth-child(5) { animation-delay: 0.56s; }
+      .bt-wave-heart-svg:nth-child(2) { animation-delay: 0.15s; }
+      .bt-wave-heart-svg:nth-child(3) { animation-delay: 0.3s; }
+      .bt-wave-heart-svg:nth-child(4) { animation-delay: 0.45s; }
+      .bt-wave-heart-svg:nth-child(5) { animation-delay: 0.6s; }
       @keyframes btHeartWaveBounce {
         0%, 100% { transform: translateY(6px) scale(0.92); }
-        50% { transform: translateY(-10px) scale(1.14); }
+        50% { transform: translateY(-11px) scale(1.14); }
       }
       .bt-heart-wave-label {
         font-family: var(--font-sans);
@@ -161,15 +161,17 @@ const BT_UI = {
 
     gridIds.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
+      if (el && !el.querySelector("[data-bt-heart-wave]")) {
         el.innerHTML = this.renderHeartWaveHtml("Loading...");
       }
     });
 
     document.querySelectorAll("tbody").forEach((tbody) => {
-      const table = tbody.closest("table");
-      const colCount = (table && table.querySelectorAll("thead th").length) || 4;
-      tbody.innerHTML = `<tr><td colspan="${colCount}">${this.renderHeartWaveHtml("Loading...")}</td></tr>`;
+      if (!tbody.querySelector("[data-bt-heart-wave]")) {
+        const table = tbody.closest("table");
+        const colCount = (table && table.querySelectorAll("thead th").length) || 4;
+        tbody.innerHTML = `<tr><td colspan="${colCount}">${this.renderHeartWaveHtml("Loading...")}</td></tr>`;
+      }
     });
   },
 
@@ -198,7 +200,7 @@ const BT_UI = {
           if (this._activeRequestIds.size === 0) {
             this.clearInlineDataLoaders();
           }
-        }, 200);
+        }, 250);
       }
     }
   },
