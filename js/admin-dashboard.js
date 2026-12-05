@@ -139,14 +139,17 @@ const BT_ADMIN = {
       }
     });
 
-    document.getElementById("admin-logout-btn").addEventListener("click", async (e) => {
-      const btn = e.currentTarget;
-      await withButtonLoading(btn, "Logging out...", async () => {
-        try { await BT_API.request("logout", {}); } catch (err) {}
-        BT_API.clearSession();
-        window.location.href = "admin-login.html";
+    const logoutBtn = document.getElementById("admin-logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        await withButtonLoading(btn, "Logging out...", async () => {
+          try { await BT_API.request("logout", {}); } catch (err) {}
+          BT_API.clearSession();
+          window.location.href = "admin-login.html";
+        });
       });
-    });
+    }
 
     const catForm = document.getElementById("admin-add-category-form");
     if (catForm) {
@@ -235,8 +238,8 @@ const BT_ADMIN = {
     setVal("slot-bid-creator-super", (cSlots.Super && cSlots.Super.bidding) ?? 30);
     setVal("slot-bid-creator-master", (cSlots.Master && cSlots.Master.bidding) ?? 50);
 
-    setVal("slot-project-author-free", (aSlots.Free && aSlots.Free.project) ?? 3);
-    setVal("slot-project-author-pro", (aSlots.Pro && aSlots.Pro.project) ?? 10);
+    setVal("slot-project-author-free", (aSlots.Free && (aSlots.Free.project ?? aSlots.Free.projects)) ?? 3);
+    setVal("slot-project-author-pro", (aSlots.Pro && (aSlots.Pro.project ?? aSlots.Pro.projects)) ?? 10);
 
     const setTier = (prefix, tierObj, defTier) => {
       const t = Object.assign({}, defTier, tierObj || {});
@@ -598,7 +601,7 @@ const BT_ADMIN = {
 
     const rawPortfolio = String(app.PortfolioURL || "").trim();
     const portfolioHref = rawPortfolio
-      ? (/^https?:\/\//i.test(rawPortfolio) ? rawPortfolio : `https://${rawPortfolio}`)
+      ? BT_UI.safeUrl(/^https?:\/\//i.test(rawPortfolio) ? rawPortfolio : `https://${rawPortfolio}`, "")
       : "";
 
     const renderField = (label, valueHtml) => `
@@ -707,7 +710,7 @@ const BT_ADMIN = {
   },
 
   renderOverview() {
-    const s = this.state.stats || {};
+    const s = (this.state && this.state.stats) || {};
     const map = {
       "a-total-creators": s.totalCreators,
       "a-active-creators": s.activeCreators,
@@ -738,7 +741,7 @@ const BT_ADMIN = {
     this.syncApplicationDateBounds();
     this.syncFilterPanelState();
 
-    const allApps = this.state.applications || [];
+    const allApps = (this.state && this.state.applications) || [];
     const pendingApps = allApps.filter((a) => String(a.ApplicationStatus || "Pending") === "Pending");
     const approvedApps = allApps.filter((a) => ["Approved", "Verified"].includes(String(a.ApplicationStatus)));
     const rejectedApps = allApps.filter((a) => String(a.ApplicationStatus) === "Rejected");
@@ -824,7 +827,8 @@ const BT_ADMIN = {
 
   renderCreators() {
     const tbody = document.getElementById("admin-creators-tbody");
-    const list = this.state.creators || [];
+    if (!tbody) return;
+    const list = (this.state && this.state.creators) || [];
     tbody.innerHTML = list.length ? list.map((c) => {
       const tier = c.MembershipTier || "Free";
       const memStatus = c.MembershipStatus || "Active";
@@ -926,19 +930,23 @@ const BT_ADMIN = {
 
   renderVerifications() {
     const tbody = document.getElementById("admin-verif-tbody");
-    const list = this.state.verificationRequests || [];
-    tbody.innerHTML = list.length ? list.map((v) => `
-      <tr>
-        <td>${BT_UI.escapeHtml(v.CreatorID)} — ${BT_UI.escapeHtml(v.ApplicantDetails)}</td>
-        <td><a href="${BT_UI.escapeHtml(v.PortfolioURL)}" target="_blank" rel="noopener">${BT_UI.escapeHtml(v.PortfolioURL)}</a></td>
-        <td>${BT_UI.escapeHtml(v.Status)}</td>
-        <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verified', this)">Approve</button>
-          <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verification Declined', this)">Decline</button>
-          <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','More Information Required', this)">Request Info</button>
-        </td>
-      </tr>
-    `).join("") : `<tr><td colspan="4">No verification requests.</td></tr>`;
+    if (!tbody) return;
+    const list = (this.state && this.state.verificationRequests) || [];
+    tbody.innerHTML = list.length ? list.map((v) => {
+      const safeUrl = BT_UI.escapeHtml(BT_UI.safeUrl(v.PortfolioURL, ""));
+      return `
+        <tr>
+          <td>${BT_UI.escapeHtml(v.CreatorID)} — ${BT_UI.escapeHtml(v.ApplicantDetails)}</td>
+          <td>${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener">${BT_UI.escapeHtml(v.PortfolioURL)}</a>` : "—"}</td>
+          <td>${BT_UI.escapeHtml(v.Status)}</td>
+          <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verified', this)">Approve</button>
+            <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','Verification Declined', this)">Decline</button>
+            <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.reviewVerif('${BT_UI.escapeHtml(v.RequestID)}','More Information Required', this)">Request Info</button>
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="4">No verification requests.</td></tr>`;
   },
 
   async reviewVerif(requestId, status, btn = null) {
@@ -956,7 +964,8 @@ const BT_ADMIN = {
 
   renderPremades() {
     const tbody = document.getElementById("admin-premades-tbody");
-    const list = this.state.premades || [];
+    if (!tbody) return;
+    const list = (this.state && this.state.premades) || [];
     tbody.innerHTML = list.length ? list.map((p) => `
       <tr>
         <td><strong>${BT_UI.escapeHtml(p.Title)}</strong><br><small>${BT_UI.escapeHtml(p.CreatorName)} &bull; ${BT_UI.escapeHtml(p.Category)}</small></td>
@@ -972,7 +981,8 @@ const BT_ADMIN = {
 
   renderServices() {
     const tbody = document.getElementById("admin-services-tbody");
-    const list = this.state.services || [];
+    if (!tbody) return;
+    const list = (this.state && this.state.services) || [];
     tbody.innerHTML = list.length ? list.map((s) => `
       <tr>
         <td><strong>${BT_UI.escapeHtml(s.Title)}</strong><br><small>${BT_UI.escapeHtml(s.CreatorName)} &bull; ${BT_UI.escapeHtml(s.Category)}</small></td>
@@ -1000,11 +1010,12 @@ const BT_ADMIN = {
 
   renderFeaturedRequests() {
     const tbody = document.getElementById("admin-featured-tbody");
-    const list = this.state.featuredRequests || [];
+    if (!tbody) return;
+    const list = (this.state && this.state.featuredRequests) || [];
     tbody.innerHTML = list.length ? list.map((r) => `
       <tr>
         <td><strong>${BT_UI.escapeHtml(r.RequestID)}</strong><br><small>${BT_UI.escapeHtml(r.CreatorID)} &bull; ${BT_UI.escapeHtml(r.ItemType)} (${BT_UI.escapeHtml(r.ItemID)})</small></td>
-        <td>$${r.Amount} ${r.Currency}<br><small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small></td>
+        <td>$${BT_UI.escapeHtml(String(r.Amount ?? ""))} ${BT_UI.escapeHtml(String(r.Currency || "")) }<br><small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small></td>
         <td>${BT_UI.escapeHtml(r.RequestStatus)} / ${BT_UI.escapeHtml(r.PaymentStatus)}</td>
         <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Featured','${BT_UI.escapeHtml(r.RequestID)}', this)">Record Invoice Sent</button>
@@ -1016,11 +1027,12 @@ const BT_ADMIN = {
 
   renderSlotRequests() {
     const tbody = document.getElementById("admin-slots-tbody");
-    const list = this.state.slotPurchaseRequests || [];
+    if (!tbody) return;
+    const list = (this.state && this.state.slotPurchaseRequests) || [];
     tbody.innerHTML = list.length ? list.map((r) => `
       <tr>
-        <td><strong>${BT_UI.escapeHtml(r.PackageName)}</strong> (+${r.AdditionalSlots} slots)<br><small>Creator: ${BT_UI.escapeHtml(r.CreatorID)}</small></td>
-        <td>$${r.Amount} ${r.Currency}<br><small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small></td>
+        <td><strong>${BT_UI.escapeHtml(r.PackageName)}</strong> (+${BT_UI.escapeHtml(String(r.AdditionalSlots ?? 0))} slots)<br><small>Creator: ${BT_UI.escapeHtml(r.CreatorID)}</small></td>
+        <td>$${BT_UI.escapeHtml(String(r.Amount ?? ""))} ${BT_UI.escapeHtml(String(r.Currency || ""))}<br><small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small></td>
         <td>${BT_UI.escapeHtml(r.RequestStatus)} / ${BT_UI.escapeHtml(r.PaymentStatus)}</td>
         <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Slots','${BT_UI.escapeHtml(r.RequestID)}', this)">Record Invoice Sent</button>
@@ -1066,7 +1078,8 @@ const BT_ADMIN = {
 
   renderAuthors() {
     const tbody = document.getElementById("admin-authors-tbody");
-    const list = this.state.authors || [];
+    if (!tbody) return;
+    const list = (this.state && this.state.authors) || [];
     tbody.innerHTML = list.length ? list.map((a) => {
       const tier = a.MembershipTier || "Free";
       const memStatus = a.MembershipStatus || "Active";
@@ -1148,7 +1161,8 @@ const BT_ADMIN = {
 
   renderMessages() {
     const tbody = document.getElementById("admin-messages-tbody");
-    const msgs = this.state.messages || [];
+    if (!tbody) return;
+    const msgs = (this.state && this.state.messages) || [];
     tbody.innerHTML = msgs.length ? msgs.slice(0, 50).map((m) => `
       <tr>
         <td>${BT_UI.escapeHtml(m.ConversationID)}</td>
@@ -1161,6 +1175,7 @@ const BT_ADMIN = {
 
   renderCategories() {
     const tbody = document.getElementById("admin-categories-tbody");
+    if (!tbody) return;
     const cats = ((this.state && this.state.categories) || [])
       .slice()
       .sort((a, b) => Number(a.DisplayOrder || 0) - Number(b.DisplayOrder || 0));
@@ -1297,7 +1312,8 @@ const BT_ADMIN = {
 
   renderFeed() {
     const tbody = document.getElementById("admin-feed-tbody");
-    const entries = this.state.activityFeed || [];
+    if (!tbody) return;
+    const entries = (this.state && this.state.activityFeed) || [];
     tbody.innerHTML = entries.length ? entries.map((e) => `
       <tr>
         <td>${BT_UI.escapeHtml(e.ActivityType)}</td>
@@ -1326,7 +1342,8 @@ const BT_ADMIN = {
 
   renderLog() {
     const tbody = document.getElementById("admin-log-tbody");
-    const logs = this.state.activityLog || [];
+    if (!tbody) return;
+    const logs = (this.state && this.state.activityLog) || [];
     tbody.innerHTML = logs.length ? logs.slice(0, 50).map((l) => `
       <tr>
         <td>${BT_UI.formatDate(l.Timestamp)}</td>
