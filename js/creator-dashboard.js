@@ -63,6 +63,46 @@ const BT_CREATOR_DASH = {
     document.querySelectorAll(".dash-section").forEach((s) => s.classList.toggle("active", s.id === `sec-${secId}`));
   },
 
+  getCreatorPlansConfig() {
+    const cfg = window.BT_CONFIG || {};
+    const basePlans = cfg.CREATOR_PLANS || {};
+    const dynTiers = (this.data && this.data.settings && this.data.settings.tiers && this.data.settings.tiers.creator) || {};
+    const dynSlots = (this.data && this.data.settings && this.data.settings.slots && this.data.settings.slots.creator) || {};
+
+    const merged = {};
+    ["Free", "Super", "Master"].forEach((tierKey) => {
+      const base = basePlans[tierKey] || {
+        tier: tierKey,
+        label: `${tierKey} Creator`,
+        monthlyPrice: 0,
+        yearlyPrice: 0,
+        maxActiveServices: 5,
+        unlimitedPremades: true,
+        canRequestVerification: tierKey !== "Free",
+        monthlyBidAllowance: 10
+      };
+      const tOverride = dynTiers[tierKey] || {};
+      const sOverride = dynSlots[tierKey] || {};
+      merged[tierKey] = Object.assign({}, base, {
+        monthlyPrice: tOverride.monthlyPrice !== undefined ? Number(tOverride.monthlyPrice) : base.monthlyPrice,
+        yearlyPrice: tOverride.yearlyPrice !== undefined ? Number(tOverride.yearlyPrice) : base.yearlyPrice,
+        maxActiveServices: sOverride.service !== undefined && sOverride.service !== "unlimited"
+          ? Number(sOverride.service)
+          : base.maxActiveServices,
+        monthlyBidAllowance: sOverride.bidding !== undefined && sOverride.bidding !== "unlimited"
+          ? Number(sOverride.bidding)
+          : base.monthlyBidAllowance
+      });
+    });
+    return merged;
+  },
+
+  getFeaturedPrice() {
+    const cfg = window.BT_CONFIG || {};
+    const dynPrice = this.data && this.data.settings && this.data.settings.featuredPrice;
+    return Number(dynPrice ?? cfg.FEATURED_PRICE ?? 10);
+  },
+
   getMembershipSummary() {
     const creator = (this.data && this.data.creator) || {};
     const mem = (this.data && this.data.membership) || {};
@@ -70,14 +110,8 @@ const BT_CREATOR_DASH = {
     const status = mem.status || creator.MembershipStatus || "Active";
     const billingCycle = mem.billingCycle || creator.BillingCycle || "Free";
     const expiresAt = mem.expiresAt || creator.MembershipExpiresAt || "";
-    const plans = (window.BT_CONFIG && window.BT_CONFIG.CREATOR_PLANS) || {};
-    const planConfig = plans[tier] || plans.Free || {
-      tier: "Free",
-      label: "Free Creator",
-      maxActiveServices: 5,
-      unlimitedPremades: true,
-      canRequestVerification: false
-    };
+    const plans = this.getCreatorPlansConfig();
+    const planConfig = plans[tier] || plans.Free;
     return Object.assign({}, planConfig, mem, {
       tier,
       status,
@@ -162,7 +196,7 @@ const BT_CREATOR_DASH = {
     if (!listEl) return;
 
     const mem = this.getMembershipSummary();
-    const fallbackLimit = mem.tier === "Master" ? 50 : (mem.tier === "Super" ? 30 : 10);
+    const fallbackLimit = Number(mem.monthlyBidAllowance || 10);
     const allowance = this.bidAllowance || {
       tier: mem.tier,
       periodKey: "",
@@ -181,7 +215,7 @@ const BT_CREATOR_DASH = {
         <div>
           <span class="tier-badge tier-${BT_UI.escapeHtml(String(allowance.tier || "Free").toLowerCase())}">${BT_UI.escapeHtml(allowance.tier || "Free")} Creator</span>
           <strong style="margin-left:0.5rem;">Monthly Bid Allowance${allowance.periodKey ? ` (${BT_UI.escapeHtml(allowance.periodKey)})` : ""}:</strong>
-          <span>${Number(allowance.used || 0)} of ${Number(allowance.limit || fallbackLimit)} used (${Number(allowance.remaining || 0)} remaining; resets monthly without rollover).</span>
+          <span>${Number(allowance.used || 0)} of ${Number(allowance.limit ?? fallbackLimit)} used (${Number(allowance.remaining || 0)} remaining; resets monthly without rollover).</span>
         </div>
         <a href="projects.html" class="btn btn-sm btn-pink">Browse Projects &amp; Bid</a>
       `;
@@ -241,7 +275,6 @@ const BT_CREATOR_DASH = {
       services.filter((s) => String(s.IsFeatured).toLowerCase() === "true").length;
     document.getElementById("c-stat-verification").textContent = d.creator.VerificationStatus || "Not Requested";
 
-    // Active service listing limit meter (premades are unlimited across all tiers)
     const pct = usage.maxActiveServices > 0
       ? Math.min(100, Math.round((usage.activeServices / usage.maxActiveServices) * 100))
       : 100;
@@ -274,6 +307,7 @@ const BT_CREATOR_DASH = {
   renderPremades() {
     const tbody = document.getElementById("creator-premades-tbody");
     const list = this.data.premades || [];
+    const featPrice = this.getFeaturedPrice();
     if (!list.length) {
       tbody.innerHTML = `<tr><td colspan="6">No premades created yet. Premades are unlimited on all creator tiers.</td></tr>`;
       return;
@@ -294,7 +328,7 @@ const BT_CREATOR_DASH = {
           </select>
         </td>
         <td><span class="sticker-tag sticker-lavender">${BT_UI.escapeHtml(p.ApprovalStatus)}</span></td>
-        <td>${String(p.IsFeatured).toLowerCase() === 'true' ? `Featured until ${BT_UI.formatDate(p.FeaturedUntil)}` : `<button type="button" class="btn btn-sm btn-lime" onclick="BT_CREATOR_DASH.openFeaturedModal('Premade','${BT_UI.escapeHtml(p.ID)}','${BT_UI.escapeHtml(p.Title)}')">Feature ($10)</button>`}</td>
+        <td>${String(p.IsFeatured).toLowerCase() === 'true' ? `Featured until ${BT_UI.formatDate(p.FeaturedUntil)}` : `<button type="button" class="btn btn-sm btn-lime" onclick="BT_CREATOR_DASH.openFeaturedModal('Premade','${BT_UI.escapeHtml(p.ID)}','${BT_UI.escapeHtml(p.Title)}')">Feature ($${featPrice})</button>`}</td>
         <td>
           <button type="button" class="btn btn-sm btn-white" onclick="BT_CREATOR_DASH.deletePremade('${BT_UI.escapeHtml(p.ID)}')">Archive</button>
         </td>
@@ -305,6 +339,7 @@ const BT_CREATOR_DASH = {
   renderServices() {
     const tbody = document.getElementById("creator-services-tbody");
     const list = this.data.services || [];
+    const featPrice = this.getFeaturedPrice();
     if (!list.length) {
       tbody.innerHTML = `<tr><td colspan="6">No services created yet.</td></tr>`;
       return;
@@ -314,7 +349,7 @@ const BT_CREATOR_DASH = {
         <td><strong>${BT_UI.escapeHtml(s.Title)}</strong><br><small>${BT_UI.escapeHtml(s.Category)}</small></td>
         <td>${BT_UI.formatServicePrice(s)}</td>
         <td><span class="sticker-tag sticker-aqua">${BT_UI.escapeHtml(s.ApprovalStatus)}</span></td>
-        <td>${String(s.IsFeatured).toLowerCase() === 'true' ? `Featured until ${BT_UI.formatDate(s.FeaturedUntil)}` : `<button type="button" class="btn btn-sm btn-lime" onclick="BT_CREATOR_DASH.openFeaturedModal('Service','${BT_UI.escapeHtml(s.ServiceID)}','${BT_UI.escapeHtml(s.Title)}')">Feature ($10)</button>`}</td>
+        <td>${String(s.IsFeatured).toLowerCase() === 'true' ? `Featured until ${BT_UI.formatDate(s.FeaturedUntil)}` : `<button type="button" class="btn btn-sm btn-lime" onclick="BT_CREATOR_DASH.openFeaturedModal('Service','${BT_UI.escapeHtml(s.ServiceID)}','${BT_UI.escapeHtml(s.Title)}')">Feature ($${featPrice})</button>`}</td>
         <td><button type="button" class="btn btn-sm btn-lavender" onclick="BT_CREATOR_DASH.openAddonModal('${BT_UI.escapeHtml(s.ServiceID)}','${BT_UI.escapeHtml(s.Title)}')">Add-Ons</button></td>
         <td><button type="button" class="btn btn-sm btn-white" onclick="BT_CREATOR_DASH.deleteService('${BT_UI.escapeHtml(s.ServiceID)}')">Archive</button></td>
       </tr>
@@ -379,7 +414,7 @@ const BT_CREATOR_DASH = {
     const pkgListEl = document.getElementById("slot-packages-cards");
 
     if (pkgListEl) {
-      const plans = (window.BT_CONFIG && window.BT_CONFIG.CREATOR_PLANS) || {};
+      const plans = this.getCreatorPlansConfig();
       const order = ["Free", "Super", "Master"];
       pkgListEl.innerHTML = order.map((tierKey) => {
         const plan = plans[tierKey] || { tier: tierKey, label: `${tierKey} Creator`, monthlyPrice: 0, yearlyPrice: 0, maxActiveServices: 5 };
@@ -469,7 +504,6 @@ const BT_CREATOR_DASH = {
   },
 
   bindForms() {
-    // Populate category dropdowns
     const pCats = this.categories.filter((c) => c.CategoryType === "Premade" || c.CategoryType === "Both");
     const sCats = this.categories.filter((c) => c.CategoryType === "Service" || c.CategoryType === "Both");
     const pSel = document.getElementById("premade-category-select");
@@ -477,7 +511,6 @@ const BT_CREATOR_DASH = {
     if (pSel) pSel.innerHTML = pCats.map((c) => `<option value="${BT_UI.escapeHtml(c.CategoryName)}">${BT_UI.escapeHtml(c.CategoryName)}</option>`).join("");
     if (sSel) sSel.innerHTML = sCats.map((c) => `<option value="${BT_UI.escapeHtml(c.CategoryName)}">${BT_UI.escapeHtml(c.CategoryName)}</option>`).join("");
 
-    // Pricing format dynamic fields
     const pricingSelect = document.getElementById("service-pricing-type");
     if (pricingSelect) {
       pricingSelect.addEventListener("change", () => {
@@ -488,7 +521,6 @@ const BT_CREATOR_DASH = {
       });
     }
 
-    // Add Premade (Unlimited across all tiers)
     document.getElementById("add-premade-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
@@ -519,7 +551,6 @@ const BT_CREATOR_DASH = {
       }
     });
 
-    // Add Service (Enforces 5 / 10 / 30 active service limit)
     document.getElementById("add-service-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
@@ -561,7 +592,6 @@ const BT_CREATOR_DASH = {
       }
     });
 
-    // Edit Profile
     document.getElementById("creator-edit-profile-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
@@ -587,7 +617,6 @@ const BT_CREATOR_DASH = {
       }
     });
 
-    // Verification Request
     document.getElementById("verification-request-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
@@ -605,13 +634,17 @@ const BT_CREATOR_DASH = {
       }
     });
 
-    // Creator Password Change
     document.getElementById("creator-password-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const newPassword = e.target.querySelector("[name='newPassword']").value;
+      if (newPassword.length < 8) {
+        BT_UI.toast("New password must be at least 8 characters.");
+        return;
+      }
       try {
         await BT_API.request("changePassword", {
           currentPassword: e.target.querySelector("[name='currentPassword']").value,
-          newPassword: e.target.querySelector("[name='newPassword']").value
+          newPassword
         });
         e.target.reset();
         BT_UI.toast("Password updated.");
