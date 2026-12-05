@@ -155,44 +155,40 @@ const BT_UI = {
     return topLoader;
   },
 
-  syncTopLoader(isApiLoading) {
+  syncTopLoader() {
     const topLoader = this.ensureLoaderOverlay();
     if (!topLoader) return;
-    if (typeof isApiLoading === "boolean") {
-      this._apiRequestCount = this._apiRequestCount || 0;
-      if (isApiLoading) {
-        this._apiRequestCount += 1;
-      } else {
-        this._apiRequestCount = Math.max(0, this._apiRequestCount - 1);
-      }
-    }
+    this._activeRequestIds = this._activeRequestIds || new Set();
     const anyButtonLoading = Boolean(document.querySelector(".btn.is-loading, button.is-loading"));
-    const anyApiLoading = (this._apiRequestCount || 0) > 0;
+    const anyApiLoading = this._activeRequestIds.size > 0;
     topLoader.classList.toggle("active", anyButtonLoading || anyApiLoading);
+  },
+
+  setRequestLoading(reqId, isLoading) {
+    this._activeRequestIds = this._activeRequestIds || new Set();
+    if (isLoading) {
+      this._activeRequestIds.add(reqId);
+    } else {
+      this._activeRequestIds.delete(reqId);
+    }
+    this.syncTopLoader();
   },
 
   bindApiLoadingBridge() {
     if (typeof BT_API === "undefined" || !BT_API) return;
-    if (!BT_API._btOrigSetLoading) {
-      BT_API._btOrigSetLoading = typeof BT_API.setLoading === "function" ? BT_API.setLoading.bind(BT_API) : null;
-      BT_API.setLoading = (isLoading) => {
-        if (BT_API._btOrigSetLoading) {
-          try {
-            BT_API._btOrigSetLoading(isLoading);
-          } catch (e) {}
-        }
-        BT_UI.syncTopLoader(Boolean(isLoading));
-      };
-    }
-    if (typeof BT_API.request === "function" && !BT_API._btWrappedRequest) {
+    if (!BT_API._btWrappedRequest) {
       const origRequest = BT_API.request.bind(BT_API);
       BT_API._btWrappedRequest = true;
       BT_API.request = async (action, payload = {}) => {
-        BT_UI.syncTopLoader(true);
+        const reqId = `${action}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        BT_UI.setRequestLoading(reqId, true);
         try {
           return await origRequest(action, payload);
         } finally {
-          BT_UI.syncTopLoader(false);
+          BT_UI.setRequestLoading(reqId, false);
+          document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
+            BT_UI.setButtonLoading(btn, false);
+          });
         }
       };
     }
@@ -230,7 +226,9 @@ const BT_UI = {
     document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
       this.setButtonLoading(btn, false);
     });
-    this._apiRequestCount = 0;
+    if (this._activeRequestIds) {
+      this._activeRequestIds.clear();
+    }
     this.syncTopLoader();
   },
 
