@@ -28,6 +28,7 @@
         <button type="button" class="sidebar-nav-btn" data-sec="categories">Categories</button>
         <button type="button" class="sidebar-nav-btn" data-sec="feed">Community Feed</button>
         <button type="button" class="sidebar-nav-btn" data-sec="log">Activity Log</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="settings">Settings</button>
         <button type="button" class="sidebar-nav-btn" id="admin-logout-btn">Logout</button>
       </aside>
 
@@ -168,6 +169,197 @@
         <section id="sec-log" class="dash-section">
           <h1>Admin Activity Log</h1>
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Details</th></tr></thead><tbody id="admin-log-tbody"></tbody></table></div>
+        </section>
+
+        <!-- Admin Settings -->
+        <section id="sec-settings" class="dash-section">
+          <h1>Admin Settings</h1>
+          <p style="margin-bottom:1.25rem; color:var(--color-charcoal-soft);">
+            Manage platform registration gates, tier slot allowances, plan pricing/features, and your admin password.
+          </p>
+
+          <form id="admin-platform-settings-form">
+            <!-- 1. Open / Close Applications & Registrations -->
+            <div class="collage-card" style="margin-bottom:1.5rem;">
+              <h3 style="margin-top:0;">Applications &amp; Onboarding Gates</h3>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem;">
+                <div class="form-group" style="margin:0;">
+                  <label for="setting-creator-apps-status">New Creator Applications</label>
+                  <select id="setting-creator-apps-status" name="creatorApplicationsOpen" class="form-control">
+                    <option value="true">Open (Accepting Applications)</option>
+                    <option value="false">Closed (Paused)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label for="setting-author-apps-status">New Author Applications / Registrations</label>
+                  <select id="setting-author-apps-status" name="authorApplicationsOpen" class="form-control">
+                    <option value="true">Open (Accepting Registrations)</option>
+                    <option value="false">Closed (Paused)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Slots per Tier -->
+            <div class="collage-card" style="margin-bottom:1.5rem;">
+              <h3 style="margin-top:0;">Tier Slot Allowances</h3>
+              <p style="font-size:0.9rem; color:var(--color-charcoal-soft); margin-top:0;">
+                Premade slots default to <strong>unlimited</strong> for all creator tiers. Enter <code>unlimited</code> or a non-negative number.
+              </p>
+
+              <h4 style="margin-bottom:0.65rem;">Creator Tiers (Premade Slots, Service Slots &amp; Project Bidding Slots)</h4>
+              <div class="table-wrap" style="margin-bottom:1.25rem;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Creator Tier</th>
+                      <th>Premade Slots (Default: Unlimited)</th>
+                      <th>Service Slots</th>
+                      <th>Project Bidding Slots (Monthly)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Free Creator</strong></td>
+                      <td>
+                        <input type="text" id="slot-premade-creator-free" class="form-control" value="unlimited" placeholder="unlimited or number" />
+                      </td>
+                      <td>
+                        <input type="text" id="slot-service-creator-free" class="form-control" value="5" placeholder="number or unlimited" />
+                      </td>
+                      <td>
+                        <input type="text" id="slot-bid-creator-free" class="form-control" value="10" placeholder="number or unlimited" />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Super Creator</strong></td>
+                      <td>
+                        <input type="text" id="slot-premade-creator-super" class="form-control" value="unlimited" placeholder="unlimited or number" />
+                      </td>
+                      <td>
+                        <input type="text" id="slot-service-creator-super" class="form-control" value="10" placeholder="number or unlimited" />
+                      </td>
+                      <td>
+                        <input type="text" id="slot-bid-creator-super" class="form-control" value="30" placeholder="number or unlimited" />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Master Creator</strong></td>
+                      <td>
+                        <input type="text" id="slot-premade-creator-master" class="form-control" value="unlimited" placeholder="unlimited or number" />
+                      </td>
+                      <td>
+                        <input type="text" id="slot-service-creator-master" class="form-control" value="30" placeholder="number or unlimited" />
+                      </td>
+                      <td>
+                        <input type="text" id="slot-bid-creator-master" class="form-control" value="50" placeholder="number or unlimited" />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4 style="margin-bottom:0.65rem;">Author Tiers (Project Slots)</h4>
+              <div class="table-wrap" style="margin-bottom:0;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Author Tier</th>
+                      <th>Project Slots (Monthly)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Free Author</strong></td>
+                      <td>
+                        <input type="text" id="slot-project-author-free" class="form-control" value="3" placeholder="number or unlimited" />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pro Author</strong></td>
+                      <td>
+                        <input type="text" id="slot-project-author-pro" class="form-control" value="10" placeholder="number or unlimited" />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3. Edit Tier Pricing & Features -->
+            <div class="collage-card" style="margin-bottom:1.5rem;">
+              <h3 style="margin-top:0;">Membership Tier Pricing &amp; Features</h3>
+              <p style="font-size:0.9rem; color:var(--color-charcoal-soft); margin-top:0;">
+                Update monthly/yearly prices (USD) and feature highlights (one feature per line) for each tier.
+              </p>
+
+              <div class="table-wrap" style="margin-bottom:1rem;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Plan / Tier</th>
+                      <th>Monthly Price ($)</th>
+                      <th>Yearly Price ($)</th>
+                      <th>Features (One Per Line)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Free Creator</strong></td>
+                      <td><input type="number" id="price-creator-free-m" class="form-control" min="0" step="0.01" value="0" /></td>
+                      <td><input type="number" id="price-creator-free-y" class="form-control" min="0" step="0.01" value="0" /></td>
+                      <td><textarea id="features-creator-free" class="form-control" rows="3" placeholder="Unlimited premades&#10;Up to 5 active services&#10;10 project bids/month"></textarea></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Super Creator</strong></td>
+                      <td><input type="number" id="price-creator-super-m" class="form-control" min="0" step="0.01" value="6" /></td>
+                      <td><input type="number" id="price-creator-super-y" class="form-control" min="0" step="0.01" value="60" /></td>
+                      <td><textarea id="features-creator-super" class="form-control" rows="3" placeholder="Unlimited premades&#10;Up to 10 active services&#10;Eligible for profile verification&#10;30 project bids/month"></textarea></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Master Creator</strong></td>
+                      <td><input type="number" id="price-creator-master-m" class="form-control" min="0" step="0.01" value="12" /></td>
+                      <td><input type="number" id="price-creator-master-y" class="form-control" min="0" step="0.01" value="120" /></td>
+                      <td><textarea id="features-creator-master" class="form-control" rows="3" placeholder="Priority directory placement&#10;Up to 30 active services&#10;External links visible to Free Authors&#10;50 project bids/month"></textarea></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Free Author</strong></td>
+                      <td><input type="number" id="price-author-free-m" class="form-control" min="0" step="0.01" value="0" /></td>
+                      <td><input type="number" id="price-author-free-y" class="form-control" min="0" step="0.01" value="0" /></td>
+                      <td><textarea id="features-author-free" class="form-control" rows="3" placeholder="Browse premades &amp; services&#10;Direct messaging with creators&#10;Up to 3 projects/month"></textarea></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pro Author</strong></td>
+                      <td><input type="number" id="price-author-pro-m" class="form-control" min="0" step="0.01" value="10" /></td>
+                      <td><input type="number" id="price-author-pro-y" class="form-control" min="0" step="0.01" value="99" /></td>
+                      <td><textarea id="features-author-pro" class="form-control" rows="3" placeholder="Full creator directory &amp; external links&#10;Up to 10 projects/month&#10;Priority discovery tools"></textarea></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                <button type="submit" id="save-admin-settings-btn" class="btn btn-pink">Save Admin Settings</button>
+                <button type="button" id="reset-admin-settings-defaults-btn" class="btn btn-white">Reset to Default Values</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- 4. Admin Password Change -->
+          <div class="collage-card" style="max-width:540px;">
+            <h3 style="margin-top:0;">Change Admin Password</h3>
+            <form id="admin-password-form">
+              <div class="form-group">
+                <label for="admin-current-password">Current Password</label>
+                <input type="password" id="admin-current-password" name="currentPassword" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label for="admin-new-password">New Password (min 8 characters)</label>
+                <input type="password" id="admin-new-password" name="newPassword" class="form-control" minlength="8" required />
+              </div>
+              <button type="submit" id="admin-password-submit-btn" class="btn btn-lime">Update Admin Password</button>
+            </form>
+          </div>
         </section>
       </div>
     </div>
