@@ -6,6 +6,9 @@ const BT_CREATOR_DASH = {
   categories: [],
   myBids: [],
   bidAllowance: null,
+  WELCOME_FLAG_KEY: "BT_WELCOME_CREATOR_POPUP",
+  WELCOME_MESSAGE:
+    "Yay! Welcome to the Bookish Talents Community! We are so happy and thrilled to have you here. Get started by updating you profile details and start exploring.",
 
   async init() {
     const session = BT_API.getSession();
@@ -18,10 +21,20 @@ const BT_CREATOR_DASH = {
       btn.addEventListener("click", () => this.activateSection(btn.dataset.sec));
     });
 
-    if (window.location.hash) {
-      const h = window.location.hash.replace("#", "");
-      if (document.getElementById(`sec-${h}`)) this.activateSection(h);
+    const hasWelcomeFlag = sessionStorage.getItem(this.WELCOME_FLAG_KEY) === "1";
+    const hashSec = this.getSectionFromHash();
+    if (hashSec && document.getElementById(`sec-${hashSec}`)) {
+      this.activateSection(hashSec);
+    } else if (hasWelcomeFlag && document.getElementById("sec-profile")) {
+      this.activateSection("profile");
     }
+
+    window.addEventListener("hashchange", () => {
+      const nextSec = this.getSectionFromHash();
+      if (nextSec && document.getElementById(`sec-${nextSec}`)) {
+        this.activateSection(nextSec);
+      }
+    });
 
     document.getElementById("creator-logout-btn").addEventListener("click", async () => {
       try { await BT_API.request("logout", {}); } catch (e) {}
@@ -33,6 +46,55 @@ const BT_CREATOR_DASH = {
     await this.refresh();
     await BT_MESSAGING.initDashboardPane("creator-messages-pane");
     this.bindForms();
+    this.showWelcomePopupIfNeeded();
+  },
+
+  getSectionFromHash() {
+    if (!window.location.hash) return "";
+    return window.location.hash.replace(/^#/, "").replace(/^sec-/, "").trim();
+  },
+
+  showWelcomePopupIfNeeded() {
+    if (sessionStorage.getItem(this.WELCOME_FLAG_KEY) !== "1") return;
+    sessionStorage.removeItem(this.WELCOME_FLAG_KEY);
+
+    if (document.getElementById("sec-profile")) {
+      this.activateSection("profile");
+    }
+
+    const existing = document.getElementById("creator-welcome-modal");
+    if (existing) existing.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "creator-welcome-modal";
+    modal.className = "modal-backdrop open";
+    modal.style.zIndex = "9999";
+
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width:520px; background:var(--color-warm-white); border:2.5px solid var(--color-charcoal); box-shadow:var(--shadow-sticker); text-align:center; padding:2.1rem 1.85rem;">
+        <span class="sticker-tag sticker-lime">Welcome to Bookish Talents</span>
+        <h2 style="margin-top:0.9rem; margin-bottom:0.75rem;">You're In!</h2>
+        <p style="font-size:1rem; line-height:1.6; margin-bottom:1.5rem;">${BT_UI.escapeHtml(this.WELCOME_MESSAGE)}</p>
+        <button type="button" id="creator-welcome-dismiss-btn" class="btn btn-pink" style="min-width:200px;">
+          Update Profile &amp; Explore
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeModal = () => {
+      modal.classList.remove("open");
+      modal.remove();
+      const nameInput = document.querySelector("#creator-edit-profile-form [name='creatorName']");
+      if (nameInput) nameInput.focus();
+    };
+
+    const dismissBtn = document.getElementById("creator-welcome-dismiss-btn");
+    if (dismissBtn) dismissBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
   },
 
   ensureArtOriginField() {
