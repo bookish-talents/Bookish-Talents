@@ -76,6 +76,26 @@ const BT_UI = {
       style.textContent = `
         #bt-top-loader {
           position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 4px;
+          background: linear-gradient(90deg, #FFB9D5, #DDF404, #C8F0EF, #E4D3FF);
+          z-index: 4100;
+          display: none;
+          pointer-events: none;
+        }
+        #bt-top-loader.active {
+          display: block;
+          animation: btTopBarPulse 1.2s ease-in-out infinite;
+        }
+        @keyframes btTopBarPulse {
+          0%, 100% { opacity: 0.55; }
+          50% { opacity: 1; }
+        }
+
+        #bt-hearts-loader {
+          position: fixed;
           inset: 0;
           width: 100vw;
           height: 100vh;
@@ -88,7 +108,7 @@ const BT_UI = {
           z-index: 4000;
           pointer-events: none;
         }
-        #bt-top-loader.active {
+        #bt-hearts-loader.active {
           display: flex;
         }
         .bt-hearts-orbit {
@@ -126,7 +146,7 @@ const BT_UI = {
       headTarget.appendChild(style);
     }
 
-    if (!document.body) return null;
+    if (!document.body) return { topLoader: null, heartsLoader: null };
 
     const heartSvg = (fill) => `
       <svg class="bt-heart-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -145,7 +165,15 @@ const BT_UI = {
       topLoader = document.createElement("div");
       topLoader.id = "bt-top-loader";
       topLoader.setAttribute("aria-hidden", "true");
-      topLoader.innerHTML = `
+      document.body.appendChild(topLoader);
+    }
+
+    let heartsLoader = document.getElementById("bt-hearts-loader");
+    if (!heartsLoader) {
+      heartsLoader = document.createElement("div");
+      heartsLoader.id = "bt-hearts-loader";
+      heartsLoader.setAttribute("aria-hidden", "true");
+      heartsLoader.innerHTML = `
         <div class="bt-hearts-orbit">
           <div class="bt-heart-node bt-heart-node--1">${heartSvg("#FFB9D5")}</div>
           <div class="bt-heart-node bt-heart-node--2">${heartSvg("#E4D3FF")}</div>
@@ -153,17 +181,18 @@ const BT_UI = {
           <div class="bt-heart-node bt-heart-node--4">${heartSvg("#DDF404")}</div>
         </div>
       `;
-      document.body.appendChild(topLoader);
+      document.body.appendChild(heartsLoader);
     }
-    return topLoader;
+
+    return { topLoader, heartsLoader };
   },
 
   syncTopLoader() {
     this._activeRequestIds = this._activeRequestIds || new Set();
     const shouldShow = this._activeRequestIds.size > 0;
-    const topLoader = this.ensureLoaderOverlay();
+    const { topLoader, heartsLoader } = this.ensureLoaderOverlay();
 
-    if (!topLoader) {
+    if (!topLoader || !heartsLoader) {
       if (shouldShow && !this._pendingBodySync) {
         this._pendingBodySync = true;
         document.addEventListener(
@@ -179,12 +208,14 @@ const BT_UI = {
     }
 
     topLoader.classList.toggle("active", shouldShow);
+    heartsLoader.classList.toggle("active", shouldShow);
 
     if (shouldShow) {
       clearTimeout(this._maxOverlayTimer);
       this._maxOverlayTimer = setTimeout(() => {
         this._activeRequestIds.clear();
         topLoader.classList.remove("active");
+        heartsLoader.classList.remove("active");
       }, 6000);
     } else {
       clearTimeout(this._maxOverlayTimer);
