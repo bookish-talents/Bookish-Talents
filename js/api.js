@@ -27,14 +27,9 @@ const BT_API = {
   },
 
   setLoading(isLoading) {
-    let bar = document.getElementById("bt-top-loader");
-    if (!bar && document.body) {
-      bar = document.createElement("div");
-      bar.id = "bt-top-loader";
-      document.body.appendChild(bar);
-    }
-    if (bar) {
-      bar.classList.toggle("active", Boolean(isLoading));
+    const active = Boolean(isLoading);
+    if (window.BT_UI && typeof window.BT_UI.setLoadingOverlay === "function") {
+      window.BT_UI.setLoadingOverlay(active);
     }
   },
 
