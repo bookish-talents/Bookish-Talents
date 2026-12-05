@@ -72,7 +72,7 @@
   }
 
   .nav-links {
-    display: none !important;
+    display: none;
     position: fixed;
     inset: 0;
     width: 100%;
@@ -92,7 +92,7 @@
   }
 
   .nav-links.open {
-    display: flex !important;
+    display: flex;
   }
 
   .nav-links li.mobile-drawer-header {
@@ -111,10 +111,10 @@
   }
 
   .mobile-drawer-logo {
-    width: auto !important;
-    padding: 0 !important;
-    font-size: 1.32rem !important;
-    white-space: nowrap !important;
+    width: auto;
+    padding: 0;
+    font-size: 1.32rem;
+    white-space: nowrap;
   }
 
   .mobile-drawer-logo .brand-logo-img {
@@ -123,20 +123,20 @@
   }
 
   .mobile-drawer-close {
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: var(--color-pink) !important;
-    border: 2px solid var(--color-charcoal) !important;
-    border-radius: var(--radius-sm) !important;
-    box-shadow: 2px 2px 0 var(--color-charcoal) !important;
-    font-size: 1.5rem !important;
-    line-height: 1 !important;
-    flex-shrink: 0 !important;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-pink);
+    border: 2px solid var(--color-charcoal);
+    border-radius: var(--radius-sm);
+    box-shadow: 2px 2px 0 var(--color-charcoal);
+    font-size: 1.5rem;
+    line-height: 1;
+    flex-shrink: 0;
   }
 
   .nav-links li,
@@ -252,5 +252,17 @@
 
   .dashboard-main {
     padding: 1.35rem 1rem 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-menu-toggle {
+    min-width: 56px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .modal-box {
+    padding: 1.35rem;
   }
 }
