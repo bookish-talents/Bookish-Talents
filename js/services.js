@@ -3,6 +3,8 @@
  */
 document.addEventListener("DOMContentLoaded", async () => {
   const grid = document.getElementById("services-grid");
+  if (!grid) return;
+
   const catSelect = document.getElementById("filter-service-category");
   const creatorSelect = document.getElementById("filter-service-creator");
   const priceSelect = document.getElementById("filter-service-price");
@@ -20,15 +22,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     allServices = data.services || [];
     const cats = catData.categories || [];
 
-    catSelect.innerHTML = `<option value="">All Categories</option>` +
-      cats.map((c) => `<option value="${BT_UI.escapeHtml(c.CategoryName)}">${BT_UI.escapeHtml(c.CategoryName)}</option>`).join("");
+    if (catSelect) {
+      catSelect.innerHTML = `<option value="">All Categories</option>` +
+        cats.map((c) => `<option value="${BT_UI.escapeHtml(c.CategoryName)}">${BT_UI.escapeHtml(c.CategoryName)}</option>`).join("");
 
-    const initialCat = BT_UI.getQueryParam("category");
-    if (initialCat) catSelect.value = initialCat;
+      const initialCat = BT_UI.getQueryParam("category");
+      if (initialCat) catSelect.value = initialCat;
+    }
 
-    const creators = [...new Map(allServices.map((s) => [s.CreatorID, s.CreatorName])).entries()];
-    creatorSelect.innerHTML = `<option value="">All Creators</option>` +
-      creators.map(([id, name]) => `<option value="${BT_UI.escapeHtml(id)}">${BT_UI.escapeHtml(name)}</option>`).join("");
+    if (creatorSelect) {
+      const creators = [...new Map(allServices.map((s) => [s.CreatorID, s.CreatorName])).entries()];
+      creatorSelect.innerHTML = `<option value="">All Creators</option>` +
+        creators.map(([id, name]) => `<option value="${BT_UI.escapeHtml(id)}">${BT_UI.escapeHtml(name)}</option>`).join("");
+    }
 
     if (BT_API.getSession()?.role === "Author") {
       const wish = await BT_API.request("getWishlist", {});
@@ -47,11 +53,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function applyFilters() {
-    const q = searchInput.value.trim().toLowerCase();
-    const cat = catSelect.value;
-    const creator = creatorSelect.value;
-    const price = priceSelect.value;
-    const sort = sortSelect.value;
+    const q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    const cat = catSelect ? catSelect.value : "";
+    const creator = creatorSelect ? creatorSelect.value : "";
+    const price = priceSelect ? priceSelect.value : "";
+    const sort = sortSelect ? sortSelect.value : "";
 
     let list = allServices.filter((s) => {
       if (cat && s.Category !== cat) return false;
@@ -74,7 +80,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       list.sort((a, b) => {
         const fa = String(a.IsFeatured).toLowerCase() === "true" ? 1 : 0;
         const fb = String(b.IsFeatured).toLowerCase() === "true" ? 1 : 0;
-        return fb - fa;
+        if (fa !== fb) return fb - fa;
+        return Math.random() - 0.5;
       });
     }
 
@@ -84,7 +91,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     BT_UI.bindWishlistButtons(grid);
   }
 
-  [catSelect, creatorSelect, priceSelect, sortSelect].forEach((el) => el.addEventListener("change", applyFilters));
-  searchInput.addEventListener("input", applyFilters);
+  [catSelect, creatorSelect, priceSelect, sortSelect].forEach((el) => {
+    if (el) el.addEventListener("change", applyFilters);
+  });
+  if (searchInput) searchInput.addEventListener("input", applyFilters);
   applyFilters();
 });
