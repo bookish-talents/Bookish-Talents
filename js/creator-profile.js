@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function normalizeExternalUrl(raw) {
     const val = String(raw || "").trim();
-    if (!val) return "";
+    if (!val || /^(javascript|data|vbscript):/i.test(val)) return "";
     if (/^https?:\/\//i.test(val)) return val;
     return `https://${val.replace(/^@/, "")}`;
   }
@@ -54,10 +54,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const canMessageAsAuthor = !session || session.role === "Author";
+    const profileImg = BT_UI.safeUrl(c.ProfileImage, "https://placehold.co/360x360/FFB9D5/292929?text=Creator");
 
     container.innerHTML = `
       <div style="background:var(--color-lavender); border:2.5px solid var(--color-charcoal); border-radius:var(--radius-lg); padding:2.25rem; box-shadow:var(--shadow-sticker); display:grid; grid-template-columns:180px 1fr; gap:2rem; align-items:center; margin-bottom:2.5rem;">
-        <img src="${BT_UI.escapeHtml(c.ProfileImage || 'https://placehold.co/360x360/FFB9D5/292929?text=Creator')}" alt="${BT_UI.escapeHtml(c.CreatorName)}"
+        <img src="${BT_UI.escapeHtml(profileImg)}" alt="${BT_UI.escapeHtml(c.CreatorName)}"
           style="width:180px; height:180px; border-radius:50%; border:2.5px solid var(--color-charcoal); object-fit:cover; background:var(--color-warm-white);" />
         <div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.5rem;">
