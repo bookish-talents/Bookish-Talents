@@ -1,5 +1,5 @@
 /**
- * Bookish Talents — Private Messaging (Author <-> Creator)
+ * Bookish Talents — Private Messaging (Author <-> Creator & Creator <-> Creator)
  */
 const BT_MESSAGING = {
   conversations: [],
@@ -12,8 +12,12 @@ const BT_MESSAGING = {
       window.location.href = `login.html?redirect=${ret}`;
       return;
     }
-    if (session.role !== "Author") {
-      BT_UI.toast("Only registered Authors can initiate new creator conversations.");
+    if (!["Author", "Creator"].includes(session.role)) {
+      BT_UI.toast("Only Author or Creator accounts can initiate conversations.");
+      return;
+    }
+    if (session.role === "Creator" && session.creatorId && session.creatorId === creatorId) {
+      BT_UI.toast("You cannot message your own profile.");
       return;
     }
 
