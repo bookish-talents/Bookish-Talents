@@ -68,127 +68,221 @@ const BT_UI = {
     `;
   },
 
-  ensureFlipbookStyles() {
+  ensureAnimationStyles() {
     const headTarget = document.head || document.documentElement;
-    if (!headTarget || document.getElementById("bt-flipbook-loader-style")) return;
+    if (!headTarget || document.getElementById("bt-combined-hearts-style")) return;
 
     const style = document.createElement("style");
-    style.id = "bt-flipbook-loader-style";
+    style.id = "bt-combined-hearts-style";
     style.textContent = `
-      .bt-flipbook-placeholder {
+      /* Inline Waving Hearts for Empty Grids & Tables */
+      .bt-waving-hearts-placeholder {
         grid-column: 1 / -1;
+        width: 100%;
+        min-height: 175px;
+        padding: 2.4rem 1.25rem;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 2.5rem 1rem;
-        gap: 0.9rem;
+        gap: 0.85rem;
       }
-      .bt-book-stage {
-        position: relative;
-        width: 84px;
-        height: 58px;
-        perspective: 420px;
+      .bt-waving-hearts-row {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
       }
-      .bt-book-cover {
-        position: absolute;
-        inset: 0;
-        border: 2px solid #292929;
-        border-radius: 6px;
-        background: #E4D3FF;
-        box-shadow: 3px 3px 0 #292929;
+      .bt-waving-heart-svg {
+        width: 30px;
+        height: 30px;
+        transform-origin: center 65%;
+        filter: drop-shadow(2px 2px 0 #292929);
+        animation: btHeartWave 1.15s ease-in-out infinite;
       }
-      .bt-book-spine {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        width: 2px;
-        background: #292929;
-        transform: translateX(-50%);
-        z-index: 4;
+      .bt-waving-heart-svg:nth-child(2) { animation-delay: 0.14s; }
+      .bt-waving-heart-svg:nth-child(3) { animation-delay: 0.28s; }
+      .bt-waving-heart-svg:nth-child(4) { animation-delay: 0.42s; }
+      .bt-waving-heart-svg:nth-child(5) { animation-delay: 0.56s; }
+      @keyframes btHeartWave {
+        0%, 100% {
+          transform: translateY(5px) rotate(-14deg) scale(0.94);
+        }
+        25% {
+          transform: translateY(-7px) rotate(12deg) scale(1.08);
+        }
+        50% {
+          transform: translateY(2px) rotate(-10deg) scale(1.02);
+        }
+        75% {
+          transform: translateY(-8px) rotate(14deg) scale(1.1);
+        }
       }
-      .bt-book-page {
-        position: absolute;
-        top: 3px;
-        bottom: 3px;
-        left: 50%;
-        width: calc(50% - 4px);
-        background: #FFFDF7;
-        border: 1.5px solid #292929;
-        border-radius: 0 4px 4px 0;
-        transform-origin: left center;
-        z-index: 3;
-        animation: btPageFlip 1.1s ease-in-out infinite;
-      }
-      .bt-book-page--2 {
-        background: #C8F0EF;
-        animation-delay: 0.28s;
-      }
-      .bt-book-page--3 {
-        background: #FFB9D5;
-        animation-delay: 0.56s;
-      }
-      @keyframes btPageFlip {
-        0% { transform: rotateY(0deg); }
-        45% { transform: rotateY(-155deg); }
-        100% { transform: rotateY(-155deg); opacity: 0.25; }
-      }
-      .bt-flipbook-caption {
+      .bt-waving-hearts-caption {
         font-family: var(--font-sans);
         font-size: 0.92rem;
         font-weight: 600;
         color: #292929;
-        background: #DDF404;
+        background: #E4D3FF;
         border: 2px solid #292929;
         border-radius: 999px;
-        padding: 0.25rem 0.85rem;
+        padding: 0.25rem 0.9rem;
         box-shadow: 2px 2px 0 #292929;
+      }
+
+      /* Full-Screen Rotating Hearts Overlay for Page Load, Navigation & Sign-In */
+      #bt-rotating-hearts-overlay {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        z-index: 4200;
+        pointer-events: none;
+      }
+      #bt-rotating-hearts-overlay.active {
+        display: flex;
+      }
+      .bt-rotating-orbit {
+        position: relative;
+        width: 108px;
+        height: 108px;
+        animation: btOrbitSpin 1.9s linear infinite;
+      }
+      .bt-orbit-heart {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .bt-orbit-heart--1 { transform: rotate(0deg); }
+      .bt-orbit-heart--2 { transform: rotate(90deg); }
+      .bt-orbit-heart--3 { transform: rotate(180deg); }
+      .bt-orbit-heart--4 { transform: rotate(270deg); }
+      .bt-orbit-heart-svg {
+        width: 26px;
+        height: 26px;
+        filter: drop-shadow(2px 2px 0 #292929);
+        animation: btOrbitPulse 0.9s ease-in-out infinite alternate;
+      }
+      @keyframes btOrbitSpin {
+        to { transform: rotate(360deg); }
+      }
+      @keyframes btOrbitPulse {
+        0% { transform: scale(0.92); }
+        100% { transform: scale(1.12); }
       }
     `;
     headTarget.appendChild(style);
   },
 
-  buildFlipbookHtml() {
-    this.ensureFlipbookStyles();
+  buildHeartSvg(fill, className) {
     return `
-      <div class="bt-flipbook-placeholder" data-bt-flipbook="1" role="status" aria-live="polite">
-        <div class="bt-book-stage">
-          <div class="bt-book-cover"></div>
-          <div class="bt-book-spine"></div>
-          <div class="bt-book-page"></div>
-          <div class="bt-book-page bt-book-page--2"></div>
-          <div class="bt-book-page bt-book-page--3"></div>
+      <svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M12 20.5 C12 20.5 3 14.3 3 8.2 C3 5.3 5.3 3 8.1 3 C9.9 3 11.4 3.9 12 5.3 C12.6 3.9 14.1 3 15.9 3 C18.7 3 21 5.3 21 8.2 C21 14.3 12 20.5 12 20.5 Z"
+          fill="${fill}"
+          stroke="#292929"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+      </svg>
+    `;
+  },
+
+  ensureRotatingHeartsOverlay() {
+    this.ensureAnimationStyles();
+    if (!document.body) return null;
+
+    let overlay = document.getElementById("bt-rotating-hearts-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "bt-rotating-hearts-overlay";
+      overlay.setAttribute("aria-hidden", "true");
+      overlay.innerHTML = `
+        <div class="bt-rotating-orbit">
+          <div class="bt-orbit-heart bt-orbit-heart--1">${this.buildHeartSvg("#FFB9D5", "bt-orbit-heart-svg")}</div>
+          <div class="bt-orbit-heart bt-orbit-heart--2">${this.buildHeartSvg("#E4D3FF", "bt-orbit-heart-svg")}</div>
+          <div class="bt-orbit-heart bt-orbit-heart--3">${this.buildHeartSvg("#C8F0EF", "bt-orbit-heart-svg")}</div>
+          <div class="bt-orbit-heart bt-orbit-heart--4">${this.buildHeartSvg("#DDF404", "bt-orbit-heart-svg")}</div>
         </div>
-        <div class="bt-flipbook-caption">Flipping through listings...</div>
+      `;
+      document.body.appendChild(overlay);
+    }
+    return overlay;
+  },
+
+  setRotatingHearts(isActive, autoClearMs = 4500) {
+    clearTimeout(this._overlayAutoClearTimer);
+    const overlay = this.ensureRotatingHeartsOverlay();
+    if (!overlay) {
+      if (isActive && !this._pendingOverlaySync) {
+        this._pendingOverlaySync = true;
+        document.addEventListener(
+          "DOMContentLoaded",
+          () => {
+            this._pendingOverlaySync = false;
+            this.setRotatingHearts(isActive, autoClearMs);
+          },
+          { once: true }
+        );
+      }
+      return;
+    }
+
+    overlay.classList.toggle("active", Boolean(isActive));
+    if (isActive && autoClearMs > 0) {
+      this._overlayAutoClearTimer = setTimeout(() => {
+        overlay.classList.remove("active");
+      }, autoClearMs);
+    }
+  },
+
+  buildWavingHeartsHtml() {
+    this.ensureAnimationStyles();
+    const palette = ["#FFB9D5", "#E4D3FF", "#C8F0EF", "#DDF404", "#FFB9D5"];
+    const hearts = palette
+      .map((fill) => this.buildHeartSvg(fill, "bt-waving-heart-svg"))
+      .join("");
+
+    return `
+      <div class="bt-waving-hearts-placeholder" data-bt-waving-hearts="1" role="status" aria-live="polite">
+        <div class="bt-waving-hearts-row">${hearts}</div>
+        <div class="bt-waving-hearts-caption">Gathering bookish treasures...</div>
       </div>
     `;
   },
 
   fillIfEmpty(container) {
     if (!container || !container.isConnected) return;
-    const onlyFlipbook =
+    const onlyHearts =
       container.children.length === 1 &&
       container.firstElementChild &&
-      container.firstElementChild.hasAttribute("data-bt-flipbook");
+      container.firstElementChild.hasAttribute("data-bt-waving-hearts");
 
-    if (container.children.length === 0 || onlyFlipbook) {
+    if (container.children.length === 0 || onlyHearts) {
       if (container.tagName === "TBODY") {
         const table = container.closest("table");
         const cols = (table && table.querySelectorAll("thead th").length) || 4;
-        if (!onlyFlipbook) {
-          container.innerHTML = `<tr><td colspan="${cols}">${this.buildFlipbookHtml()}</td></tr>`;
+        if (!onlyHearts) {
+          container.innerHTML = `<tr><td colspan="${cols}">${this.buildWavingHeartsHtml()}</td></tr>`;
         }
-      } else if (!onlyFlipbook) {
-        container.innerHTML = this.buildFlipbookHtml();
+      } else if (!onlyHearts) {
+        container.innerHTML = this.buildWavingHeartsHtml();
       }
     }
   },
 
-  initFlipbookWatchers() {
-    if (this._flipbookObserverBound || !document.body) return;
-    this._flipbookObserverBound = true;
-    this.ensureFlipbookStyles();
+  initWavingHeartsWatchers() {
+    if (this._wavingHeartsObserverBound || !document.body) return;
+    this._wavingHeartsObserverBound = true;
+    this.ensureAnimationStyles();
 
     const targetGridIds = [
       "premades-grid",
@@ -227,7 +321,6 @@ const BT_UI = {
       observer.observe(el, { childList: true });
     });
 
-    // Also watch for newly added tbodies/grids (e.g. dynamic dashboard sections)
     const bodyObserver = new MutationObserver(() => {
       document.querySelectorAll("tbody").forEach((tbody) => {
         if (!tbody.dataset.btObserved) {
@@ -271,14 +364,17 @@ const BT_UI = {
     document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
       this.setButtonLoading(btn, false);
     });
+    this.setRotatingHearts(false, 0);
   },
 
   async runWithLoading(btn, fn, loadingText = "") {
     this.setButtonLoading(btn, true, loadingText);
+    this.setRotatingHearts(true, 4500);
     try {
       return await fn();
     } finally {
       this.setButtonLoading(btn, false);
+      this.setRotatingHearts(false, 0);
     }
   },
 
@@ -289,6 +385,22 @@ const BT_UI = {
     document.addEventListener(
       "click",
       (e) => {
+        const link = e.target.closest("a[href]");
+        if (link && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+          const href = link.getAttribute("href") || "";
+          const target = link.getAttribute("target") || "";
+          if (
+            href &&
+            !href.startsWith("#") &&
+            !href.startsWith("mailto:") &&
+            !href.startsWith("tel:") &&
+            !href.startsWith("javascript:") &&
+            target !== "_blank"
+          ) {
+            this.setRotatingHearts(true, 4500);
+          }
+        }
+
         const btn = e.target.closest("button, .btn");
         if (!btn || btn.disabled) return;
         const type = (btn.getAttribute("type") || "").toLowerCase();
@@ -313,17 +425,22 @@ const BT_UI = {
         const submitBtn =
           (e.submitter && e.submitter.closest("button, .btn")) ||
           form.querySelector("button[type='submit'], input[type='submit'], .btn");
-        if (!submitBtn) return;
-
-        this.setButtonLoading(submitBtn, true);
-        setTimeout(() => {
-          if (submitBtn.classList.contains("is-loading")) {
-            this.setButtonLoading(submitBtn, false);
-          }
-        }, 4000);
+        if (submitBtn) {
+          this.setButtonLoading(submitBtn, true);
+          setTimeout(() => {
+            if (submitBtn.classList.contains("is-loading")) {
+              this.setButtonLoading(submitBtn, false);
+            }
+          }, 4000);
+        }
+        this.setRotatingHearts(true, 5000);
       },
       true
     );
+
+    window.addEventListener("beforeunload", () => {
+      this.setRotatingHearts(true, 5000);
+    });
 
     window.addEventListener("pageshow", () => {
       this.clearAllButtonLoading();
@@ -897,10 +1014,17 @@ const BT_UI = {
   }
 };
 
+BT_UI.ensureAnimationStyles();
+BT_UI.setRotatingHearts(true, 4500);
+
 document.addEventListener("DOMContentLoaded", () => {
-  BT_UI.initFlipbookWatchers();
+  BT_UI.ensureRotatingHeartsOverlay();
+  BT_UI.initWavingHeartsWatchers();
   BT_UI.applyFavicon();
   BT_UI.initGlobalButtonFeedback();
   BT_UI.renderNavbar();
   BT_UI.renderFooter();
+  setTimeout(() => {
+    BT_UI.setRotatingHearts(false, 0);
+  }, 400);
 });
