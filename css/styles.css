@@ -1007,7 +1007,7 @@ button:disabled {
 }
 
 /* ==========================================================================
-   TINTED SIDE-PROFILE BIRD LOADING OVERLAY
+   BIRD LOGO LOADING OVERLAY
    ========================================================================== */
 #bt-butterfly-loader {
   position: fixed;
@@ -1032,28 +1032,26 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: btBirdGlide 2.4s ease-in-out infinite;
+  animation: btBirdLogoGlide 2.2s ease-in-out infinite;
 }
 
-.bt-bird-svg {
-  width: 88px;
-  height: 88px;
-  overflow: visible;
+.bt-bird-logo-img {
+  width: 96px;
+  height: auto;
+  max-height: 96px;
+  object-fit: contain;
   filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.14));
+  animation: btBirdLogoFlutter 0.65s ease-in-out infinite alternate;
 }
 
-.bt-bird-wing {
-  transform-box: fill-box;
-  transform-origin: 50% 80%;
-  animation: btBirdWingFlap 0.45s ease-in-out infinite alternate;
+@keyframes btBirdLogoFlutter {
+  0% { transform: translateY(0px) rotate(-3deg) scale(1); }
+  100% { transform: translateY(-5px) rotate(3.5deg) scale(1.03); }
 }
 
-@keyframes btBirdWingFlap {
-  0% { transform: rotate(-10deg); }
-  100% { transform: rotate(22deg); }
-}
-
-@keyframes btBirdGlide {
-  0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
-  50% { transform: translate(8px, -10px) rotate(2deg); }
+@keyframes btBirdLogoGlide {
+  0%, 100% { transform: translate(0px, 0px); }
+  25% { transform: translate(10px, -8px); }
+  50% { transform: translate(0px, -13px); }
+  75% { transform: translate(-10px, -6px); }
 }
