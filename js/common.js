@@ -161,14 +161,31 @@ const BT_UI = {
     this._activeRequestIds = this._activeRequestIds || new Set();
     const shouldShow = this._activeRequestIds.size > 0;
     topLoader.classList.toggle("active", shouldShow);
+
+    if (shouldShow) {
+      clearTimeout(this._maxOverlayTimer);
+      this._maxOverlayTimer = setTimeout(() => {
+        this._activeRequestIds.clear();
+        topLoader.classList.remove("active");
+      }, 6000);
+    } else {
+      clearTimeout(this._maxOverlayTimer);
+    }
   },
 
   setRequestLoading(reqId, isLoading) {
     this._activeRequestIds = this._activeRequestIds || new Set();
     if (isLoading) {
       this._activeRequestIds.add(reqId);
+      clearTimeout(this._settleTimer);
     } else {
       this._activeRequestIds.delete(reqId);
+      clearTimeout(this._settleTimer);
+      this._settleTimer = setTimeout(() => {
+        if (this._activeRequestIds.size === 0) {
+          this.syncTopLoader();
+        }
+      }, 120);
     }
     this.syncTopLoader();
   },
@@ -227,6 +244,8 @@ const BT_UI = {
     if (this._activeRequestIds) {
       this._activeRequestIds.clear();
     }
+    clearTimeout(this._settleTimer);
+    clearTimeout(this._maxOverlayTimer);
     this.syncTopLoader();
   },
 
