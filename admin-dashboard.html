@@ -15,19 +15,30 @@
       <aside class="dashboard-sidebar">
         <div class="sidebar-role-badge">Marketplace Admin</div>
         <button type="button" class="sidebar-nav-btn active" data-sec="overview">Overview</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="applications">Creator Applications</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="categories">Categories</button>
+        <hr class="sidebar-divider" />
+
         <button type="button" class="sidebar-nav-btn" data-sec="creators">Creators &amp; Tiers</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="memberships">Membership Upgrades</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="verification">Verification</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="premades">Premade Listings</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="services">Service Listings</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="featured">Featured Requests</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="slots">Slot Purchases</button>
         <button type="button" class="sidebar-nav-btn" data-sec="authors">Authors &amp; Tiers</button>
         <button type="button" class="sidebar-nav-btn" data-sec="messages">Messages</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="categories">Categories</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="feed">Community Feed</button>
+        <hr class="sidebar-divider" />
+
+        <button type="button" class="sidebar-nav-btn" data-sec="premades">Premade Listings</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="services">Services Listings</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="projects">Project Listings</button>
+        <hr class="sidebar-divider" />
+
+        <button type="button" class="sidebar-nav-btn" data-sec="applications">Creator Applications</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="memberships">Membership Upgrades</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="verification">Verification Requests</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="featured">Featured Requests</button>
+        <button type="button" class="sidebar-nav-btn" data-sec="slots">Slot Purchases</button>
+        <hr class="sidebar-divider" />
+
+        <button type="button" class="sidebar-nav-btn" data-sec="feed">Community Feeds</button>
         <button type="button" class="sidebar-nav-btn" data-sec="log">Activity Log</button>
+        <hr class="sidebar-divider" />
+
         <button type="button" class="sidebar-nav-btn" data-sec="settings">Settings</button>
         <button type="button" class="sidebar-nav-btn" id="admin-logout-btn">Logout</button>
       </aside>
@@ -118,6 +129,11 @@
         <section id="sec-services" class="dash-section">
           <h1>Bookish Services</h1>
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Service</th><th>Pricing</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-services-tbody"></tbody></table></div>
+        </section>
+
+        <section id="sec-projects" class="dash-section">
+          <h1>Bookish Project Listings</h1>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Project</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-projects-tbody"></tbody></table></div>
         </section>
 
         <section id="sec-featured" class="dash-section">
