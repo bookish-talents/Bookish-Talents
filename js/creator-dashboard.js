@@ -10,6 +10,14 @@ const BT_CREATOR_DASH = {
   WELCOME_MESSAGE:
     "Yay! Welcome to the Bookish Talents Community! We are so happy and thrilled to have you here. Get started by updating you profile details and start exploring.",
 
+  normalizeProfileLink(raw) {
+    const val = String(raw || "").trim();
+    if (!val) return "";
+    if (/^(javascript|data|vbscript):/i.test(val)) return "";
+    if (/^https?:\/\//i.test(val)) return val;
+    return `https://${val.replace(/^@/, "")}`;
+  },
+
   async init() {
     const session = BT_API.getSession();
     if (!session || session.role !== "Creator") {
@@ -683,8 +691,8 @@ const BT_CREATOR_DASH = {
           creatorName: f.querySelector("[name='creatorName']").value.trim(),
           tagline: f.querySelector("[name='tagline']").value.trim(),
           bio: f.querySelector("[name='bio']").value.trim(),
-          instagram: f.querySelector("[name='instagram']").value.trim(),
-          website: f.querySelector("[name='website']").value.trim(),
+          instagram: this.normalizeProfileLink(f.querySelector("[name='instagram']").value),
+          website: this.normalizeProfileLink(f.querySelector("[name='website']").value),
           publicEmail: f.querySelector("[name='publicEmail']").value.trim(),
           commissionStatus: f.querySelector("[name='commissionStatus']").value
         });
@@ -705,8 +713,8 @@ const BT_CREATOR_DASH = {
       try {
         await BT_API.request("submitVerificationRequest", {
           applicantDetails: f.querySelector("[name='applicantDetails']").value.trim(),
-          portfolioUrl: f.querySelector("[name='portfolioUrl']").value.trim(),
-          supportingLinks: f.querySelector("[name='supportingLinks']").value.trim(),
+          portfolioUrl: this.normalizeProfileLink(f.querySelector("[name='portfolioUrl']").value),
+          supportingLinks: this.normalizeProfileLink(f.querySelector("[name='supportingLinks']").value),
           explanation: f.querySelector("[name='explanation']").value.trim()
         });
         BT_UI.toast("Verification request submitted for Admin review.");
