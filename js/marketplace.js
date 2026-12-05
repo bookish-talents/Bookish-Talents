@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll(".js-global-search").forEach((form) => {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const q = form.querySelector("input[name='q']").value.trim();
+      const input = form.querySelector("input[name='q']");
+      const q = input ? input.value.trim() : "";
       window.location.href = `search.html?q=${encodeURIComponent(q)}`;
     });
   });
@@ -108,21 +109,26 @@ async function loadMarketingHomepage() {
     if (creatorsEl) {
       const creators = data.featuredCreators || [];
       creatorsEl.innerHTML = creators.length
-        ? creators.map((c) => `
-          <article class="listing-card">
-            <div class="listing-card-media" style="aspect-ratio:1/1;">
-              <img src="${BT_UI.escapeHtml(c.ProfileImage || 'https://placehold.co/400x400/FFB9D5/292929?text=Creator')}" alt="${BT_UI.escapeHtml(c.CreatorName)}" />
-            </div>
-            <div class="listing-card-body">
-              <h3 class="listing-card-title">${BT_UI.escapeHtml(c.CreatorName)} ${BT_UI.verifiedBadge(c.IsVerified)}</h3>
-              <p style="font-size:0.9rem; color:var(--color-charcoal-soft);">${BT_UI.escapeHtml(c.Tagline || "")}</p>
-              <div class="listing-card-footer">
-                <span class="sticker-tag sticker-aqua">${BT_UI.escapeHtml(c.CommissionStatus || "Open")}</span>
-                <a href="creator-profile.html?id=${encodeURIComponent(c.CreatorID)}" class="btn btn-sm btn-pink">View Profile</a>
+        ? creators.map((c) => {
+          const safeAvatar = BT_UI.escapeHtml(
+            BT_UI.safeUrl(c.ProfileImage, "https://placehold.co/400x400/FFB9D5/292929?text=Creator")
+          );
+          return `
+            <article class="listing-card">
+              <div class="listing-card-media" style="aspect-ratio:1/1;">
+                <img src="${safeAvatar}" alt="${BT_UI.escapeHtml(c.CreatorName)}" loading="lazy" />
               </div>
-            </div>
-          </article>
-        `).join("")
+              <div class="listing-card-body">
+                <h3 class="listing-card-title">${BT_UI.escapeHtml(c.CreatorName)} ${BT_UI.verifiedBadge(c.IsVerified)}</h3>
+                <p style="font-size:0.9rem; color:var(--color-charcoal-soft);">${BT_UI.escapeHtml(c.Tagline || "")}</p>
+                <div class="listing-card-footer">
+                  <span class="sticker-tag sticker-aqua">${BT_UI.escapeHtml(c.CommissionStatus || "Open")}</span>
+                  <a href="creator-profile.html?id=${encodeURIComponent(c.CreatorID)}" class="btn btn-sm btn-pink">View Profile</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("")
         : `<div class="empty-state"><p>Creators will be showcased here.</p></div>`;
     }
   } catch (err) {
@@ -134,7 +140,8 @@ async function loadMarketingHomepage() {
   if (nlForm) {
     nlForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = nlForm.querySelector("input[name='email']").value.trim();
+      const emailInput = nlForm.querySelector("input[name='email']");
+      const email = emailInput ? emailInput.value.trim() : "";
       try {
         await BT_API.request("subscribeNewsletter", { email });
         nlForm.reset();
@@ -172,6 +179,8 @@ async function handleContactSubmit(e) {
 
 async function initBrowsePremades() {
   const grid = document.getElementById("premades-grid");
+  if (!grid) return;
+
   const catSelect = document.getElementById("filter-category");
   const genreInput = document.getElementById("filter-genre");
   const priceSelect = document.getElementById("filter-price");
@@ -191,15 +200,19 @@ async function initBrowsePremades() {
     allPremades = data.premades || [];
     const cats = catData.categories || [];
 
-    catSelect.innerHTML = `<option value="">All Categories</option>` +
-      cats.map((c) => `<option value="${BT_UI.escapeHtml(c.CategoryName)}">${BT_UI.escapeHtml(c.CategoryName)}</option>`).join("");
+    if (catSelect) {
+      catSelect.innerHTML = `<option value="">All Categories</option>` +
+        cats.map((c) => `<option value="${BT_UI.escapeHtml(c.CategoryName)}">${BT_UI.escapeHtml(c.CategoryName)}</option>`).join("");
 
-    const initialCat = BT_UI.getQueryParam("category");
-    if (initialCat) catSelect.value = initialCat;
+      const initialCat = BT_UI.getQueryParam("category");
+      if (initialCat) catSelect.value = initialCat;
+    }
 
-    const creators = [...new Map(allPremades.map((p) => [p.CreatorID, p.CreatorName])).entries()];
-    creatorSelect.innerHTML = `<option value="">All Creators</option>` +
-      creators.map(([id, name]) => `<option value="${BT_UI.escapeHtml(id)}">${BT_UI.escapeHtml(name)}</option>`).join("");
+    if (creatorSelect) {
+      const creators = [...new Map(allPremades.map((p) => [p.CreatorID, p.CreatorName])).entries()];
+      creatorSelect.innerHTML = `<option value="">All Creators</option>` +
+        creators.map(([id, name]) => `<option value="${BT_UI.escapeHtml(id)}">${BT_UI.escapeHtml(name)}</option>`).join("");
+    }
 
     if (BT_API.getSession()?.role === "Author") {
       const wish = await BT_API.request("getWishlist", {});
@@ -211,13 +224,13 @@ async function initBrowsePremades() {
   }
 
   function applyFilters() {
-    const q = searchInput.value.trim().toLowerCase();
-    const cat = catSelect.value;
-    const genre = genreInput.value.trim().toLowerCase();
-    const price = priceSelect.value;
-    const avail = availSelect.value;
-    const creator = creatorSelect.value;
-    const sort = sortSelect.value;
+    const q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    const cat = catSelect ? catSelect.value : "";
+    const genre = genreInput ? genreInput.value.trim().toLowerCase() : "";
+    const price = priceSelect ? priceSelect.value : "";
+    const avail = availSelect ? availSelect.value : "";
+    const creator = creatorSelect ? creatorSelect.value : "";
+    const sort = sortSelect ? sortSelect.value : "";
 
     let list = allPremades.filter((p) => {
       if (cat && p.Category !== cat) return false;
@@ -259,7 +272,11 @@ async function initBrowsePremades() {
     BT_UI.bindWishlistButtons(grid);
   }
 
-  [catSelect, priceSelect, availSelect, creatorSelect, sortSelect].forEach((el) => el.addEventListener("change", applyFilters));
-  [genreInput, searchInput].forEach((el) => el.addEventListener("input", applyFilters));
+  [catSelect, priceSelect, availSelect, creatorSelect, sortSelect].forEach((el) => {
+    if (el) el.addEventListener("change", applyFilters);
+  });
+  [genreInput, searchInput].forEach((el) => {
+    if (el) el.addEventListener("input", applyFilters);
+  });
   applyFilters();
 }
