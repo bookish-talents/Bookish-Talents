@@ -90,20 +90,24 @@ const BT_MESSAGING = {
       document.getElementById("bt-conv-list").innerHTML = `<div style="padding:1rem;">${BT_UI.escapeHtml(err.message)}</div>`;
     }
 
-    document.getElementById("bt-chat-compose").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!this.activeConversationId) return;
-      const input = e.target.querySelector("[name='messageText']");
-      const text = input.value.trim();
-      if (!text) return;
-      try {
-        await BT_API.request("sendMessage", { conversationId: this.activeConversationId, messageText: text });
-        input.value = "";
-        await this.openConversation(this.activeConversationId);
-      } catch (err) {
-        BT_UI.toast(err.message);
-      }
-    });
+    const composeForm = document.getElementById("bt-chat-compose");
+    if (composeForm && !composeForm.dataset.bound) {
+      composeForm.dataset.bound = "1";
+      composeForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!this.activeConversationId) return;
+        const input = e.target.querySelector("[name='messageText']");
+        const text = input.value.trim();
+        if (!text) return;
+        try {
+          await BT_API.request("sendMessage", { conversationId: this.activeConversationId, messageText: text });
+          input.value = "";
+          await this.openConversation(this.activeConversationId);
+        } catch (err) {
+          BT_UI.toast(err.message);
+        }
+      });
+    }
   },
 
   renderConversationList() {
@@ -174,7 +178,7 @@ const BT_MESSAGING = {
 
       const messages = data.messages || [];
       msgsEl.innerHTML = messages.map((m) => {
-        const isMine = m.SenderID === session.userId;
+        const isMine = Boolean(session && session.userId && m.SenderID === session.userId);
         return `
           <div class="msg-bubble ${isMine ? 'mine' : 'theirs'}">
             <div>${BT_UI.escapeHtml(m.MessageText)}</div>
