@@ -192,7 +192,7 @@ const BT_UI = {
 
   bindApiLoadingBridge() {
     if (typeof BT_API === "undefined" || !BT_API) return;
-    if (!BT_API._btWrappedRequest) {
+    if (typeof BT_API.request === "function" && !BT_API._btWrappedRequest) {
       const origRequest = BT_API.request.bind(BT_API);
       BT_API._btWrappedRequest = true;
       BT_API.request = async (action, payload = {}) => {
@@ -873,10 +873,17 @@ const BT_UI = {
   }
 };
 
-BT_UI.bindApiLoadingBridge();
+const _btEnsureBridge = () => {
+  if (typeof BT_API !== "undefined" && BT_API) {
+    BT_UI.bindApiLoadingBridge();
+  }
+};
+
+_btEnsureBridge();
+setTimeout(_btEnsureBridge, 0);
 
 document.addEventListener("DOMContentLoaded", () => {
-  BT_UI.bindApiLoadingBridge();
+  _btEnsureBridge();
   BT_UI.ensureLoaderOverlay();
   BT_UI.applyFavicon();
   BT_UI.initGlobalButtonFeedback();
