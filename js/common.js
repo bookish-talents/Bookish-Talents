@@ -171,11 +171,28 @@ const BT_UI = {
   },
 
   bindApiLoadingBridge() {
-    if (this._apiBridgeBound) return;
-    if (typeof BT_API !== "undefined" && BT_API) {
-      this._apiBridgeBound = true;
+    if (typeof BT_API === "undefined" || !BT_API) return;
+    if (!BT_API._btOrigSetLoading) {
+      BT_API._btOrigSetLoading = typeof BT_API.setLoading === "function" ? BT_API.setLoading.bind(BT_API) : null;
       BT_API.setLoading = (isLoading) => {
-        this.syncTopLoader(Boolean(isLoading));
+        if (BT_API._btOrigSetLoading) {
+          try {
+            BT_API._btOrigSetLoading(isLoading);
+          } catch (e) {}
+        }
+        BT_UI.syncTopLoader(Boolean(isLoading));
+      };
+    }
+    if (typeof BT_API.request === "function" && !BT_API._btWrappedRequest) {
+      const origRequest = BT_API.request.bind(BT_API);
+      BT_API._btWrappedRequest = true;
+      BT_API.request = async (action, payload = {}) => {
+        BT_UI.syncTopLoader(true);
+        try {
+          return await origRequest(action, payload);
+        } finally {
+          BT_UI.syncTopLoader(false);
+        }
       };
     }
   },
