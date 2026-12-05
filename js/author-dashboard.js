@@ -10,6 +10,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let currentMembership = null;
 
+  function getProAuthorPricing() {
+    const cfg = window.BT_CONFIG || {};
+    const proCfg = (cfg.AUTHOR_PLANS && cfg.AUTHOR_PLANS.Pro) || {};
+    return {
+      monthly: Number(proCfg.monthlyPrice ?? 10),
+      yearly: Number(proCfg.yearlyPrice ?? 99)
+    };
+  }
+
   // Sidebar tab switching
   function activateSection(secId) {
     document.querySelectorAll(".sidebar-nav-btn[data-sec]").forEach((b) => {
@@ -42,6 +51,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const status = (mem && mem.status) || "Active";
     const cycle = (mem && mem.billingCycle) || "Free";
     const expiresAt = mem && mem.expiresAt ? BT_UI.formatDate(mem.expiresAt) : "";
+    const proPricing = getProAuthorPricing();
 
     if (tierBadgeEl) {
       tierBadgeEl.textContent = `${tier} Author • ${status}`;
@@ -65,8 +75,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
           ${!isProActive ? `
-            <button type="button" class="btn btn-sm btn-lime" id="btn-upgrade-pro-monthly">Request Pro Monthly ($10/mo)</button>
-            <button type="button" class="btn btn-sm btn-pink" id="btn-upgrade-pro-yearly">Request Pro Yearly ($99/yr)</button>
+            <button type="button" class="btn btn-sm btn-lime" id="btn-upgrade-pro-monthly">Request Pro Monthly ($${BT_UI.escapeHtml(String(proPricing.monthly))}/mo)</button>
+            <button type="button" class="btn btn-sm btn-pink" id="btn-upgrade-pro-yearly">Request Pro Yearly ($${BT_UI.escapeHtml(String(proPricing.yearly))}/yr)</button>
           ` : `
             <button type="button" class="btn btn-sm btn-white" id="btn-cancel-pro-membership">Cancel Pro Plan</button>
           `}
@@ -135,6 +145,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       if (allowanceEl && allowance) {
         const tierLabel = allowance.tier === "Pro" ? "Pro Author" : "Free Author";
+        const defaultLimit = allowance.tier === "Pro" ? 10 : 3;
         allowanceEl.style.display = "flex";
         allowanceEl.style.justifyContent = "space-between";
         allowanceEl.style.alignItems = "center";
@@ -144,7 +155,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div>
             <span class="tier-badge tier-${BT_UI.escapeHtml(String(allowance.tier || "Free").toLowerCase())}">${BT_UI.escapeHtml(tierLabel)}</span>
             <strong style="margin-left:0.5rem;">Monthly Projects (${BT_UI.escapeHtml(allowance.periodKey || "")}):</strong>
-            <span>${Number(allowance.used || 0)} of ${Number(allowance.limit || 3)} posted (${Number(allowance.remaining || 0)} remaining).</span>
+            <span>${Number(allowance.used || 0)} of ${Number(allowance.limit ?? defaultLimit)} posted (${Number(allowance.remaining || 0)} remaining).</span>
           </div>
           <a href="projects.html" class="btn btn-sm btn-lime">Post / Manage on Board</a>
         `;
@@ -262,6 +273,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     e.preventDefault();
     const currentPassword = e.target.querySelector("[name='currentPassword']").value;
     const newPassword = e.target.querySelector("[name='newPassword']").value;
+    if (newPassword.length < 8) {
+      BT_UI.toast("New password must be at least 8 characters.");
+      return;
+    }
     try {
       await BT_API.request("changePassword", { currentPassword, newPassword });
       e.target.reset();
