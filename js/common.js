@@ -90,37 +90,52 @@ const BT_UI = {
         #bt-top-loader.active {
           display: flex;
         }
-        .bt-bird-flight {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          animation: btBirdFlyPath 2.6s ease-in-out infinite;
-        }
-        .bt-bird-svg {
+        .bt-hearts-orbit {
+          position: relative;
           width: 104px;
           height: 104px;
-          overflow: visible;
-          filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.14));
+          animation: btHeartsSpin 1.9s linear infinite;
         }
-        .bt-bird-wing-flap {
-          transform-box: fill-box;
-          transform-origin: 18% 85%;
-          animation: btWingFlapMotion 0.36s ease-in-out infinite alternate;
+        .bt-heart-node {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
         }
-        @keyframes btWingFlapMotion {
-          0% { transform: rotate(16deg) translateY(2px); }
-          50% { transform: rotate(-6deg) translateY(-2px); }
-          100% { transform: rotate(-32deg) translateY(-6px); }
+        .bt-heart-node--1 { transform: rotate(0deg); }
+        .bt-heart-node--2 { transform: rotate(90deg); }
+        .bt-heart-node--3 { transform: rotate(180deg); }
+        .bt-heart-node--4 { transform: rotate(270deg); }
+
+        .bt-heart-svg {
+          width: 24px;
+          height: 24px;
+          filter: drop-shadow(2px 2px 0 #292929);
+          animation: btHeartPulse 0.95s ease-in-out infinite alternate;
         }
-        @keyframes btBirdFlyPath {
-          0%, 100% { transform: translate(-14px, 4px) rotate(-2deg); }
-          25% { transform: translate(-2px, -10px) rotate(2deg); }
-          50% { transform: translate(12px, -4px) rotate(1deg); }
-          75% { transform: translate(0px, 8px) rotate(-2deg); }
+        @keyframes btHeartsSpin {
+          to { transform: rotate(360deg); }
+        }
+        @keyframes btHeartPulse {
+          0% { transform: scale(0.92); }
+          100% { transform: scale(1.1); }
         }
       `;
       document.head.appendChild(style);
     }
+
+    const heartSvg = (fill) => `
+      <svg class="bt-heart-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M12 20.5 C12 20.5 3 14.3 3 8.2 C3 5.3 5.3 3 8.1 3 C9.9 3 11.4 3.9 12 5.3 C12.6 3.9 14.1 3 15.9 3 C18.7 3 21 5.3 21 8.2 C21 14.3 12 20.5 12 20.5 Z"
+          fill="${fill}"
+          stroke="#292929"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+      </svg>
+    `;
 
     let topLoader = document.getElementById("bt-top-loader");
     if (!topLoader && document.body) {
@@ -128,25 +143,11 @@ const BT_UI = {
       topLoader.id = "bt-top-loader";
       topLoader.setAttribute("aria-hidden", "true");
       topLoader.innerHTML = `
-        <div class="bt-bird-flight">
-          <svg class="bt-bird-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M14 54 L23 50 C22 40, 31 33, 42 35 C53 37, 59 48, 60 61 L55 61 C53 50, 47 43, 39 42 C32 41, 28 46, 29 53 L14 54 Z"
-              fill="#C7B6F5"
-            />
-            <path
-              d="M60 61 L64 89 L56 83 L42 93 L47 78 L39 73 L55 61 Z"
-              fill="#FF98C2"
-            />
-            <line x1="60" y1="61" x2="48" y2="83" stroke="#FFFDF7" stroke-width="2.4" stroke-linecap="round" />
-            <circle cx="53" cy="74" r="2.6" fill="#FFFDF7" />
-            <g class="bt-bird-wing-flap">
-              <path
-                d="M60 61 C61 36, 77 18, 104 12 C98 25, 95 36, 96 45 L77 52 L98 49 C98 58, 96 66, 93 73 C80 70, 69 66, 60 61 Z"
-                fill="#97E5E2"
-              />
-            </g>
-          </svg>
+        <div class="bt-hearts-orbit">
+          <div class="bt-heart-node bt-heart-node--1">${heartSvg("#FFB9D5")}</div>
+          <div class="bt-heart-node bt-heart-node--2">${heartSvg("#E4D3FF")}</div>
+          <div class="bt-heart-node bt-heart-node--3">${heartSvg("#C8F0EF")}</div>
+          <div class="bt-heart-node bt-heart-node--4">${heartSvg("#DDF404")}</div>
         </div>
       `;
       document.body.appendChild(topLoader);
