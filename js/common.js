@@ -161,19 +161,15 @@ const BT_UI = {
 
     gridIds.forEach((id) => {
       const el = document.getElementById(id);
-      if (el && !el.children.length && !el.querySelector("[data-bt-heart-wave]")) {
+      if (el) {
         el.innerHTML = this.renderHeartWaveHtml("Loading...");
       }
     });
 
     document.querySelectorAll("tbody").forEach((tbody) => {
-      const section = tbody.closest(".dash-section");
-      const isVisibleSection = !section || section.classList.contains("active");
-      if (isVisibleSection && !tbody.children.length && !tbody.querySelector("[data-bt-heart-wave]")) {
-        const table = tbody.closest("table");
-        const colCount = (table && table.querySelectorAll("thead th").length) || 4;
-        tbody.innerHTML = `<tr><td colspan="${colCount}">${this.renderHeartWaveHtml("Loading...")}</td></tr>`;
-      }
+      const table = tbody.closest("table");
+      const colCount = (table && table.querySelectorAll("thead th").length) || 4;
+      tbody.innerHTML = `<tr><td colspan="${colCount}">${this.renderHeartWaveHtml("Loading...")}</td></tr>`;
     });
   },
 
@@ -201,7 +197,7 @@ const BT_UI = {
         if (this._activeRequestIds.size === 0) {
           this.clearInlineDataLoaders();
         }
-      }, 120);
+      }, 150);
     }
   },
 
