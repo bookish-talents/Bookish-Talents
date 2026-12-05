@@ -21,17 +21,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     const data = await BT_API.request("getCategories", { type: "Service" });
     const cats = data.categories || [];
     if (catContainer) {
-      catContainer.innerHTML = cats.map((c) => `
-        <label style="display:inline-flex; align-items:center; gap:0.4rem; margin-right:1rem; margin-bottom:0.4rem; font-weight:500;">
-          <input type="checkbox" name="serviceCategories" value="${BT_UI.escapeHtml(c.CategoryName)}" />
-          ${BT_UI.escapeHtml(c.CategoryName)}
-        </label>
-      `).join("");
+      if (cats.length) {
+        catContainer.innerHTML = cats.map((c) => `
+          <label style="display:inline-flex; align-items:center; gap:0.4rem; margin-right:1rem; margin-bottom:0.4rem; font-weight:500;">
+            <input type="checkbox" name="serviceCategories" value="${BT_UI.escapeHtml(c.CategoryName)}" />
+            ${BT_UI.escapeHtml(c.CategoryName)}
+          </label>
+        `).join("");
+      } else {
+        catContainer.innerHTML = `<p style="font-size:0.9rem; opacity:0.75; margin:0;">Categories will be reviewed from your services description.</p>`;
+      }
     }
   } catch (e) {}
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const submitBtn = form.querySelector("button[type='submit']");
     const selectedCats = [...form.querySelectorAll("input[name='serviceCategories']:checked")].map((cb) => cb.value);
     const email = form.querySelector("[name='email']").value.trim();
     const portfolioUrl = form.querySelector("[name='portfolioUrl']").value.trim();
@@ -58,6 +63,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       additionalInformation: form.querySelector("[name='additionalInformation']").value.trim()
     };
 
+    if (submitBtn) {
+      submitBtn.disabled = true;
+    }
+
     try {
       await BT_API.request("submitCreatorApplication", payload);
       form.innerHTML = `
@@ -68,6 +77,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
       `;
     } catch (err) {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+      }
       BT_UI.toast(err.message);
     }
   });
