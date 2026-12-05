@@ -1007,7 +1007,7 @@ button:disabled {
 }
 
 /* ==========================================================================
-   PASTEL RAINBOW BUTTERFLY LOADING OVERLAY
+   TINTED SIDE-PROFILE BIRD LOADING OVERLAY
    ========================================================================== */
 #bt-butterfly-loader {
   position: fixed;
@@ -1028,44 +1028,32 @@ button:disabled {
   display: flex;
 }
 
-.bt-butterfly-flight {
+.bt-bird-flight {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  animation: btButterflyFloat 2.8s ease-in-out infinite;
+  justify-content: center;
+  animation: btBirdGlide 2.4s ease-in-out infinite;
 }
 
-.bt-butterfly-svg {
-  width: 84px;
-  height: 84px;
+.bt-bird-svg {
+  width: 88px;
+  height: 88px;
   overflow: visible;
   filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.14));
 }
 
-.bt-wing-left {
-  transform-origin: 50px 44px;
-  animation: btFlapLeft 0.42s ease-in-out infinite alternate;
+.bt-bird-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: btBirdWingFlap 0.45s ease-in-out infinite alternate;
 }
 
-.bt-wing-right {
-  transform-origin: 50px 44px;
-  animation: btFlapRight 0.42s ease-in-out infinite alternate;
+@keyframes btBirdWingFlap {
+  0% { transform: rotate(-10deg); }
+  100% { transform: rotate(22deg); }
 }
 
-@keyframes btFlapLeft {
-  0% { transform: rotateY(0deg) rotate(-4deg); }
-  100% { transform: rotateY(58deg) rotate(6deg); }
-}
-
-@keyframes btFlapRight {
-  0% { transform: rotateY(0deg) rotate(4deg); }
-  100% { transform: rotateY(-58deg) rotate(-6deg); }
-}
-
-@keyframes btButterflyFloat {
+@keyframes btBirdGlide {
   0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
-  25% { transform: translate(10px, -9px) rotate(3deg); }
-  50% { transform: translate(0px, -14px) rotate(0deg); }
-  75% { transform: translate(-10px, -7px) rotate(-3deg); }
+  50% { transform: translate(8px, -10px) rotate(2deg); }
 }
