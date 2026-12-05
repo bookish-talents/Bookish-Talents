@@ -693,9 +693,11 @@ const BT_ADMIN = {
       this.renderOverview();
       this.renderApplications();
       this.renderCreators();
+      this.renderMembershipRequests();
       this.renderVerifications();
       this.renderPremades();
       this.renderServices();
+      this.renderProjects();
       this.renderFeaturedRequests();
       this.renderSlotRequests();
       this.renderAuthors();
@@ -706,6 +708,8 @@ const BT_ADMIN = {
     } catch (err) {
       BT_UI.toast(err.message);
       this.populateSettingsForm(this.getDefaultPlatformSettings());
+      this.renderMembershipRequests();
+      this.renderProjects();
     }
   },
 
@@ -719,6 +723,7 @@ const BT_ADMIN = {
       "a-total-authors": s.totalAuthors,
       "a-total-premades": s.totalPremades,
       "a-total-services": s.totalServices,
+      "a-total-projects": s.totalProjects,
       "a-pending-listings": s.pendingApprovals,
       "a-avail-premades": s.availablePremades,
       "a-sold-premades": s.soldPremades,
@@ -859,6 +864,52 @@ const BT_ADMIN = {
     }).join("") : `<tr><td colspan="4">No creators found.</td></tr>`;
   },
 
+  renderMembershipRequests() {
+    const tbody = document.getElementById("admin-memberships-tbody");
+    if (!tbody) return;
+    const list = (this.state && (this.state.membershipRequests || this.state.membershipUpgrades)) || [];
+    tbody.innerHTML = list.length ? list.map((r) => {
+      const reqId = BT_UI.escapeHtml(r.RequestID);
+      const isConfirmed = String(r.PaymentStatus || "") === "Paid" || String(r.RequestStatus || "") === "Active";
+      return `
+        <tr>
+          <td>
+            <strong>${BT_UI.escapeHtml(r.MemberName || r.MemberID)}</strong>
+            <span class="tier-badge">${BT_UI.escapeHtml(r.Role || "")}</span><br>
+            <small>${BT_UI.escapeHtml(r.Email || "")} &bull; ID: ${BT_UI.escapeHtml(r.MemberID)}</small>
+          </td>
+          <td>
+            <strong>${BT_UI.escapeHtml(r.TargetTier)}</strong> (${BT_UI.escapeHtml(r.BillingCycle || "monthly")})<br>
+            <small>$${BT_UI.escapeHtml(String(r.Amount ?? ""))} ${BT_UI.escapeHtml(String(r.Currency || "USD"))}</small>
+          </td>
+          <td>
+            ${BT_UI.escapeHtml(r.RequestStatus || "Pending")} / ${BT_UI.escapeHtml(r.PaymentStatus || "Unpaid")}<br>
+            <small>Invoice: ${BT_UI.escapeHtml(r.InvoiceID || "Not recorded")}</small>
+          </td>
+          <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.recordInvoice('Membership','${reqId}', this)">Record Invoice Sent</button>
+            ${!isConfirmed
+              ? `<button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.confirmMembershipUpgrade('${reqId}', this)">Confirm Payment &amp; Activate</button>`
+              : `<span class="status-pill status-active">Activated</span>`}
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="4">No membership upgrade or renewal requests yet.</td></tr>`;
+  },
+
+  async confirmMembershipUpgrade(requestId, btn = null) {
+    if (!confirm("Confirm PayPal payment received and activate this membership tier now?")) return;
+    await withButtonLoading(btn, "Activating...", async () => {
+      try {
+        await BT_API.request("confirmMembershipPayment", { requestId });
+        BT_UI.toast("Membership payment confirmed and tier activated!");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
+  },
+
   async changeCreatorMembership(creatorId, currentTier, currentStatus, btn = null) {
     const tierInput = prompt("Enter Creator Membership Tier (Free, Super, or Master):", currentTier || "Free");
     if (tierInput === null) return;
@@ -994,6 +1045,60 @@ const BT_ADMIN = {
         </td>
       </tr>
     `).join("") : `<tr><td colspan="4">No services across creators.</td></tr>`;
+  },
+
+  renderProjects() {
+    const tbody = document.getElementById("admin-projects-tbody");
+    if (!tbody) return;
+    const list = (this.state && (this.state.projects || this.state.bookishProjects)) || [];
+    tbody.innerHTML = list.length ? list.map((p) => {
+      const pid = BT_UI.escapeHtml(p.ProjectID);
+      const status = String(p.Status || "Open");
+      return `
+        <tr>
+          <td>
+            <strong>${BT_UI.escapeHtml(p.Title)}</strong><br>
+            <small>${BT_UI.escapeHtml(p.Category || "")} &bull; Budget: ${BT_UI.escapeHtml(p.BudgetRange || "Flexible")} &bull; ${Number(p.BidCount || 0)} bids</small>
+          </td>
+          <td>
+            <strong>${BT_UI.escapeHtml(p.AuthorName || p.AuthorID)}</strong><br>
+            <small>${BT_UI.escapeHtml(p.AuthorTier || "Free")} Author &bull; ${BT_UI.formatDate(p.CreatedAt)}</small>
+          </td>
+          <td><span class="status-pill">${BT_UI.escapeHtml(status)}</span></td>
+          <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            ${status !== "Closed"
+              ? `<button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.updateProjectStatusAdmin('${pid}','Closed', this)">Close</button>`
+              : `<button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.updateProjectStatusAdmin('${pid}','Open', this)">Reopen</button>`}
+            <button type="button" class="btn btn-sm btn-pink" onclick="BT_ADMIN.deleteProjectAdmin('${pid}', this)">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="4">No project listings posted yet.</td></tr>`;
+  },
+
+  async updateProjectStatusAdmin(projectId, status, btn = null) {
+    await withButtonLoading(btn, "Updating...", async () => {
+      try {
+        await BT_API.request("adminUpdateProjectStatus", { projectId, status });
+        BT_UI.toast(`Project marked as ${status}.`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
+  },
+
+  async deleteProjectAdmin(projectId, btn = null) {
+    if (!confirm("Delete this project and its bids permanently?")) return;
+    await withButtonLoading(btn, "Deleting...", async () => {
+      try {
+        await BT_API.request("deleteProjectAsAdmin", { projectId });
+        BT_UI.toast("Project deleted.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   async listingAction(actionName, creatorId, itemId, btn = null) {
