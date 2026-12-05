@@ -9,6 +9,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   let allCreators = [];
   let isFullAccess = true;
+  let proPricing = getDefaultProPricing();
+
+  function getDefaultProPricing(settings = null) {
+    const cfg = window.BT_CONFIG || {};
+    const proCfg = (cfg.AUTHOR_PLANS && cfg.AUTHOR_PLANS.Pro) || {};
+    const dynPro = (settings && settings.tiers && settings.tiers.author && settings.tiers.author.Pro) || {};
+    return {
+      monthly: Number(dynPro.monthlyPrice ?? proCfg.monthlyPrice ?? 10),
+      yearly: Number(dynPro.yearlyPrice ?? proCfg.yearlyPrice ?? 99)
+    };
+  }
 
   function getUnlockUrl() {
     const session = BT_API.getSession();
@@ -20,13 +31,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderCreatorCard(c, { blurred = false } = {}) {
     const tier = c.MembershipTier || "Free";
+    const safeImg = BT_UI.escapeHtml(
+      BT_UI.safeUrl(c.ProfileImage, "https://placehold.co/500x500/FFB9D5/292929?text=Creator")
+    );
     return `
       <article class="listing-card ${blurred ? "blurred-creator-card" : ""}" ${blurred ? 'aria-hidden="true"' : ""}>
         <div class="listing-card-media" style="aspect-ratio:1/1;">
           ${blurred
-            ? `<img src="${BT_UI.escapeHtml(c.ProfileImage || 'https://placehold.co/500x500/FFB9D5/292929?text=Creator')}" alt="" loading="lazy" />`
+            ? `<img src="${safeImg}" alt="" loading="lazy" />`
             : `<a href="creator-profile.html?id=${encodeURIComponent(c.CreatorID)}">
-                <img src="${BT_UI.escapeHtml(c.ProfileImage || 'https://placehold.co/500x500/FFB9D5/292929?text=Creator')}" alt="${BT_UI.escapeHtml(c.CreatorName)}" loading="lazy" />
+                <img src="${safeImg}" alt="${BT_UI.escapeHtml(c.CreatorName)}" loading="lazy" />
               </a>`}
           <div class="card-badges-top">
             <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
@@ -62,14 +76,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderUnlockCta(totalCount, visibleCount) {
     const hiddenCount = Math.max(0, totalCount - visibleCount);
-    const unlockHref = getUnlockUrl();
+    const unlockHref = BT_UI.escapeHtml(BT_UI.safeUrl(getUnlockUrl(), "pricing.html"));
 
     return `
       <div class="creator-unlock-banner collage-card" style="grid-column:1 / -1; background:var(--color-lavender); text-align:center; padding:2rem 1.5rem;">
         <span class="sticker-tag sticker-pink">Pro Author Membership</span>
         <h2 style="margin-top:0.75rem;">Unlock the Full Creator Directory</h2>
         <p style="max-width:640px; margin:0.5rem auto 1.25rem;">
-          Previewing the top ${visibleCount} creator${visibleCount === 1 ? "" : "s"}${hiddenCount ? ` — ${hiddenCount} more creator${hiddenCount === 1 ? "" : "s"} in the directory are blurred for Free/guest view` : ""}. Upgrade to <strong>Pro Author</strong> ($10/month or $99/year) to browse the full searchable directory, view complete creator profiles, and access external links across all creator tiers.
+          Previewing the top ${visibleCount} creator${visibleCount === 1 ? "" : "s"}${hiddenCount ? ` — ${hiddenCount} more creator${hiddenCount === 1 ? "" : "s"} in the directory are blurred for Free/guest view` : ""}. Upgrade to <strong>Pro Author</strong> ($${BT_UI.escapeHtml(String(proPricing.monthly))}/month or $${BT_UI.escapeHtml(String(proPricing.yearly))}/year) to browse the full searchable directory, view complete creator profiles, and access external links across all creator tiers.
         </p>
         <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
           <a href="${unlockHref}" class="btn btn-lime">Unlock the Full List with Pro Subscription</a>
@@ -81,6 +95,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   try {
     const data = await BT_API.request("getCreators", {});
+    proPricing = getDefaultProPricing(data && (data.settings || data.platformSettings));
     if (data && data.directoryLocked) {
       isFullAccess = false;
       allCreators = Array.isArray(data.previewCreators) ? data.previewCreators : (data.creators || []);
