@@ -1007,62 +1007,65 @@ button:disabled {
 }
 
 /* ==========================================================================
-   LOADING ANIMATIONS (BUTTON SPINNER, SPINNER & TOP PROGRESS BAR)
+   PASTEL RAINBOW BUTTERFLY LOADING OVERLAY
    ========================================================================== */
-@keyframes btSpin {
-  to { transform: rotate(360deg); }
-}
-
-.bt-spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2.5px solid var(--color-charcoal);
-  border-top-color: var(--color-lime);
-  border-radius: 50%;
-  animation: btSpin 0.7s linear infinite;
-  vertical-align: middle;
-}
-
-.btn.is-loading,
-button.is-loading {
-  opacity: 0.78;
-  cursor: wait;
-  pointer-events: none;
-  position: relative;
-}
-
-.btn.is-loading::after,
-button.is-loading::after {
-  content: "";
-  display: inline-block;
-  width: 0.85em;
-  height: 0.85em;
-  margin-left: 0.45rem;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  vertical-align: -0.12em;
-  animation: btSpin 0.65s linear infinite;
-}
-
-#bt-top-loader {
+#bt-butterfly-loader {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: linear-gradient(90deg, var(--color-pink), var(--color-lime), var(--color-aqua), var(--color-lavender));
-  z-index: 4000;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 9999;
+  pointer-events: none;
 }
 
-#bt-top-loader.active {
-  display: block;
-  animation: btLoaderPulse 1.2s ease-in-out infinite;
+#bt-butterfly-loader.active {
+  display: flex;
 }
 
-@keyframes btLoaderPulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
+.bt-butterfly-flight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  animation: btButterflyFloat 2.8s ease-in-out infinite;
+}
+
+.bt-butterfly-svg {
+  width: 84px;
+  height: 84px;
+  overflow: visible;
+  filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.14));
+}
+
+.bt-wing-left {
+  transform-origin: 50px 44px;
+  animation: btFlapLeft 0.42s ease-in-out infinite alternate;
+}
+
+.bt-wing-right {
+  transform-origin: 50px 44px;
+  animation: btFlapRight 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes btFlapLeft {
+  0% { transform: rotateY(0deg) rotate(-4deg); }
+  100% { transform: rotateY(58deg) rotate(6deg); }
+}
+
+@keyframes btFlapRight {
+  0% { transform: rotateY(0deg) rotate(4deg); }
+  100% { transform: rotateY(-58deg) rotate(-6deg); }
+}
+
+@keyframes btButterflyFloat {
+  0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+  25% { transform: translate(10px, -9px) rotate(3deg); }
+  50% { transform: translate(0px, -14px) rotate(0deg); }
+  75% { transform: translate(-10px, -7px) rotate(-3deg); }
 }
