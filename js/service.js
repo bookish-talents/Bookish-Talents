@@ -4,6 +4,8 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const id = BT_UI.getQueryParam("id");
   const container = document.getElementById("service-detail-container");
+  if (!container) return;
+
   if (!id) {
     container.innerHTML = `<div class="empty-state"><h2>Service not found</h2><a href="services.html" class="btn btn-pink">Back to Services</a></div>`;
     return;
@@ -14,7 +16,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const data = await BT_API.request("getServiceDetails", { serviceId: id });
     const item = data.service;
     const addons = (data.addons || []).filter((a) => String(a.Active).toLowerCase() !== "false");
-    const images = [item.Image1, item.Image2, item.Image3, item.Image4, item.Image5].filter(Boolean);
+    const rawImages = [item.Image1, item.Image2, item.Image3, item.Image4, item.Image5].filter(Boolean);
+    const images = rawImages.map((u) => BT_UI.safeUrl(u, "https://placehold.co/800x600/C8F0EF/292929?text=Bookish+Service"));
     const mainImg = images[0] || "https://placehold.co/800x600/C8F0EF/292929?text=Bookish+Service";
     const isFeatured = String(item.IsFeatured).toLowerCase() === "true";
     const creatorTier = item.CreatorMembershipTier || item.MembershipTier || "";
@@ -26,7 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <img id="main-service-img" src="${BT_UI.escapeHtml(mainImg)}" alt="${BT_UI.escapeHtml(item.Title)}" />
           </div>
           <div class="gallery-thumbs">
-            ${images.map((src, idx) => `<img src="${BT_UI.escapeHtml(src)}" alt="Sample ${idx + 1}" onclick="document.getElementById('main-service-img').src=this.src" />`).join("")}
+            ${images.map((src, idx) => `<img src="${BT_UI.escapeHtml(src)}" alt="Sample ${idx + 1}" style="cursor:pointer;" />`).join("")}
           </div>
         </div>
         <div>
@@ -83,6 +86,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
       </div>
     `;
+
+    const mainServiceImg = document.getElementById("main-service-img");
+    if (mainServiceImg) {
+      container.querySelectorAll(".gallery-thumbs img").forEach((thumb) => {
+        thumb.addEventListener("click", () => {
+          mainServiceImg.src = thumb.src;
+        });
+      });
+    }
 
     BT_UI.bindWishlistButtons(container);
 
