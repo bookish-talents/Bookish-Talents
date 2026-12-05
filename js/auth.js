@@ -19,6 +19,15 @@ async function withButtonLoading(button, loadingText, asyncFn) {
   }
 }
 
+function getSafeRedirectUrl(rawRedirect) {
+  const value = String(rawRedirect || "").trim();
+  if (!value) return "index.html";
+  if (/^(https?:)?\/\//i.test(value) || value.includes(":")) {
+    return "index.html";
+  }
+  return value;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const loginForm = document.getElementById("member-login-form");
   if (loginForm) {
@@ -32,11 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const session = await BT_API.request("login", { email, password, portal: "member" });
           BT_API.setSession(session);
           const redirect = BT_UI.getQueryParam("redirect");
-          if (redirect) {
-            window.location.href = redirect;
-          } else {
-            window.location.href = "index.html";
-          }
+          window.location.href = redirect ? getSafeRedirectUrl(redirect) : "index.html";
         } catch (err) {
           BT_UI.toast(err.message);
         }
@@ -93,6 +98,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const submitBtn = resetCompleteForm.querySelector("button[type='submit']");
       const newPassword = resetCompleteForm.querySelector("[name='newPassword']").value;
       const confirmPassword = resetCompleteForm.querySelector("[name='confirmPassword']").value;
+      if (newPassword.length < 8) {
+        BT_UI.toast("Password must be at least 8 characters.");
+        return;
+      }
       if (newPassword !== confirmPassword) {
         BT_UI.toast("Passwords do not match.");
         return;
@@ -121,6 +130,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const token = tokenInput.value.trim();
       const password = activateForm.querySelector("[name='password']").value;
       const confirm = activateForm.querySelector("[name='confirmPassword']").value;
+      if (password.length < 8) {
+        BT_UI.toast("Password must be at least 8 characters.");
+        return;
+      }
       if (password !== confirm) {
         BT_UI.toast("Passwords do not match.");
         return;
