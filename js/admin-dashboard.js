@@ -576,6 +576,32 @@ const BT_ADMIN = {
     });
   },
 
+  async requestApplicantDetails(applicationId, btn = null) {
+    const notes = prompt(
+      "Enter the message, additional details, or proof you are requesting from this applicant:"
+    );
+    if (notes === null) return;
+    const trimmedNotes = notes.trim();
+    if (!trimmedNotes) {
+      BT_UI.toast("Please enter a message before sending.");
+      return;
+    }
+
+    await withButtonLoading(btn, "Sending...", async () => {
+      try {
+        await BT_API.request("requestApplicationChanges", {
+          applicationId,
+          notes: trimmedNotes,
+          adminNotes: trimmedNotes
+        });
+        BT_UI.toast("Reply email sent to applicant.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
+  },
+
   openApplicationModal(applicationId) {
     const modal = document.getElementById("app-detail-modal");
     if (!modal) return;
@@ -639,7 +665,7 @@ const BT_ADMIN = {
     if (status !== "Rejected") {
       actionButtons.push(`<button type="button" class="btn btn-sm btn-pink" id="modal-app-reject">Reject</button>`);
     }
-    actionButtons.push(`<button type="button" class="btn btn-sm btn-white" id="modal-app-resend">Resend Invite</button>`);
+    actionButtons.push(`<button type="button" class="btn btn-sm btn-white" id="modal-app-reply">Reply / Request Info</button>`);
     actionsEl.innerHTML = actionButtons.join("");
 
     const closeModal = () => modal.classList.remove("open");
@@ -661,11 +687,11 @@ const BT_ADMIN = {
         });
       };
     }
-    const resendBtn = document.getElementById("modal-app-resend");
-    if (resendBtn) {
-      resendBtn.onclick = async () => {
-        await withButtonLoading(resendBtn, "Sending...", async () => {
-          await this.appAction("resendCreatorInvitation", app.ApplicationID);
+    const replyBtn = document.getElementById("modal-app-reply");
+    if (replyBtn) {
+      replyBtn.onclick = async () => {
+        await withButtonLoading(replyBtn, "Sending...", async () => {
+          await this.requestApplicantDetails(app.ApplicationID);
           closeModal();
         });
       };
@@ -747,7 +773,7 @@ const BT_ADMIN = {
     this.syncFilterPanelState();
 
     const allApps = (this.state && this.state.applications) || [];
-    const pendingApps = allApps.filter((a) => String(a.ApplicationStatus || "Pending") === "Pending");
+    const pendingApps = allApps.filter((a) => ["Pending", "More Info Requested"].includes(String(a.ApplicationStatus || "Pending")));
     const approvedApps = allApps.filter((a) => ["Approved", "Verified"].includes(String(a.ApplicationStatus)));
     const rejectedApps = allApps.filter((a) => String(a.ApplicationStatus) === "Rejected");
 
@@ -789,7 +815,7 @@ const BT_ADMIN = {
       if (status !== "Rejected") {
         btns.push(`<button type="button" class="btn btn-sm btn-pink" onclick="event.stopPropagation(); BT_ADMIN.appAction('rejectApplication','${safeId}', this)">Reject</button>`);
       }
-      btns.push(`<button type="button" class="btn btn-sm btn-white" onclick="event.stopPropagation(); BT_ADMIN.appAction('resendCreatorInvitation','${safeId}', this)">Resend Invite</button>`);
+      btns.push(`<button type="button" class="btn btn-sm btn-white" onclick="event.stopPropagation(); BT_ADMIN.requestApplicantDetails('${safeId}', this)">Reply / Request Info</button>`);
 
       return `
         <tr style="cursor:pointer;" onclick="BT_ADMIN.openApplicationModal('${safeId}')" title="Click to view full application details">
