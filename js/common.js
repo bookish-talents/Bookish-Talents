@@ -159,9 +159,8 @@ const BT_UI = {
     const topLoader = this.ensureLoaderOverlay();
     if (!topLoader) return;
     this._activeRequestIds = this._activeRequestIds || new Set();
-    const anyButtonLoading = Boolean(document.querySelector(".btn.is-loading, button.is-loading"));
-    const anyApiLoading = this._activeRequestIds.size > 0;
-    topLoader.classList.toggle("active", anyButtonLoading || anyApiLoading);
+    const shouldShow = this._activeRequestIds.size > 0;
+    topLoader.classList.toggle("active", shouldShow);
   },
 
   setRequestLoading(reqId, isLoading) {
@@ -219,7 +218,6 @@ const BT_UI = {
         btn.disabled = false;
       }
     }
-    this.syncTopLoader();
   },
 
   clearAllButtonLoading() {
@@ -255,6 +253,11 @@ const BT_UI = {
         if (btn.classList.contains("is-loading")) return;
 
         this.setButtonLoading(btn, true);
+        setTimeout(() => {
+          if (btn.classList.contains("is-loading")) {
+            this.setButtonLoading(btn, false);
+          }
+        }, 4000);
       },
       true
     );
@@ -270,6 +273,11 @@ const BT_UI = {
         if (!submitBtn) return;
 
         this.setButtonLoading(submitBtn, true);
+        setTimeout(() => {
+          if (submitBtn.classList.contains("is-loading")) {
+            this.setButtonLoading(submitBtn, false);
+          }
+        }, 4000);
       },
       true
     );
