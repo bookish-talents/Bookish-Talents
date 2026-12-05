@@ -68,86 +68,129 @@ const BT_UI = {
     `;
   },
 
-  ensureLoaderStyles() {
+  ensureFlipbookStyles() {
     const headTarget = document.head || document.documentElement;
-    if (!headTarget || document.getElementById("bt-loader-overlay-style")) return;
+    if (!headTarget || document.getElementById("bt-flipbook-loader-style")) return;
 
     const style = document.createElement("style");
-    style.id = "bt-loader-overlay-style";
+    style.id = "bt-flipbook-loader-style";
     style.textContent = `
-      .bt-heart-wave-wrap {
+      .bt-flipbook-placeholder {
         grid-column: 1 / -1;
-        width: 100%;
-        min-height: 190px;
-        padding: 2.75rem 1.25rem;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 0.8rem;
+        padding: 2.5rem 1rem;
+        gap: 0.9rem;
       }
-      .bt-heart-wave {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.75rem;
+      .bt-book-stage {
+        position: relative;
+        width: 84px;
+        height: 58px;
+        perspective: 420px;
       }
-      .bt-wave-heart-svg {
-        width: 30px;
-        height: 30px;
-        filter: drop-shadow(2px 2px 0 #292929);
-        animation: btHeartWaveBounce 0.85s ease-in-out infinite;
+      .bt-book-cover {
+        position: absolute;
+        inset: 0;
+        border: 2px solid #292929;
+        border-radius: 6px;
+        background: #E4D3FF;
+        box-shadow: 3px 3px 0 #292929;
       }
-      .bt-wave-heart-svg:nth-child(2) { animation-delay: 0.14s; }
-      .bt-wave-heart-svg:nth-child(3) { animation-delay: 0.28s; }
-      .bt-wave-heart-svg:nth-child(4) { animation-delay: 0.42s; }
-      .bt-wave-heart-svg:nth-child(5) { animation-delay: 0.56s; }
-      @keyframes btHeartWaveBounce {
-        0%, 100% { transform: translateY(7px) scale(0.92); }
-        50% { transform: translateY(-12px) scale(1.15); }
+      .bt-book-spine {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 2px;
+        background: #292929;
+        transform: translateX(-50%);
+        z-index: 4;
       }
-      .bt-heart-wave-label {
+      .bt-book-page {
+        position: absolute;
+        top: 3px;
+        bottom: 3px;
+        left: 50%;
+        width: calc(50% - 4px);
+        background: #FFFDF7;
+        border: 1.5px solid #292929;
+        border-radius: 0 4px 4px 0;
+        transform-origin: left center;
+        z-index: 3;
+        animation: btPageFlip 1.1s ease-in-out infinite;
+      }
+      .bt-book-page--2 {
+        background: #C8F0EF;
+        animation-delay: 0.28s;
+      }
+      .bt-book-page--3 {
+        background: #FFB9D5;
+        animation-delay: 0.56s;
+      }
+      @keyframes btPageFlip {
+        0% { transform: rotateY(0deg); }
+        45% { transform: rotateY(-155deg); }
+        100% { transform: rotateY(-155deg); opacity: 0.25; }
+      }
+      .bt-flipbook-caption {
         font-family: var(--font-sans);
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         font-weight: 600;
-        color: var(--color-charcoal-soft);
+        color: #292929;
+        background: #DDF404;
+        border: 2px solid #292929;
+        border-radius: 999px;
+        padding: 0.25rem 0.85rem;
+        box-shadow: 2px 2px 0 #292929;
       }
     `;
     headTarget.appendChild(style);
   },
 
-  renderHeartWaveHtml(label = "Loading...") {
-    this.ensureLoaderStyles();
-    const colors = ["#FFB9D5", "#E4D3FF", "#C8F0EF", "#DDF404", "#FFB9D5"];
-    const hearts = colors
-      .map(
-        (fill) => `
-          <svg class="bt-wave-heart-svg" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M12 20.5 C12 20.5 3 14.3 3 8.2 C3 5.3 5.3 3 8.1 3 C9.9 3 11.4 3.9 12 5.3 C12.6 3.9 14.1 3 15.9 3 C18.7 3 21 5.3 21 8.2 C21 14.3 12 20.5 12 20.5 Z"
-              fill="${fill}"
-              stroke="#292929"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-          </svg>
-        `
-      )
-      .join("");
-
+  buildFlipbookHtml() {
+    this.ensureFlipbookStyles();
     return `
-      <div class="bt-heart-wave-wrap" data-bt-heart-wave="1" role="status" aria-live="polite">
-        <div class="bt-heart-wave">${hearts}</div>
-        <div class="bt-heart-wave-label">${this.escapeHtml(label)}</div>
+      <div class="bt-flipbook-placeholder" data-bt-flipbook="1" role="status" aria-live="polite">
+        <div class="bt-book-stage">
+          <div class="bt-book-cover"></div>
+          <div class="bt-book-spine"></div>
+          <div class="bt-book-page"></div>
+          <div class="bt-book-page bt-book-page--2"></div>
+          <div class="bt-book-page bt-book-page--3"></div>
+        </div>
+        <div class="bt-flipbook-caption">Flipping through listings...</div>
       </div>
     `;
   },
 
-  showInlineDataLoaders() {
-    if (!document.body) return;
-    this.ensureLoaderStyles();
+  fillIfEmpty(container) {
+    if (!container || !container.isConnected) return;
+    const onlyFlipbook =
+      container.children.length === 1 &&
+      container.firstElementChild &&
+      container.firstElementChild.hasAttribute("data-bt-flipbook");
 
-    const gridIds = [
+    if (container.children.length === 0 || onlyFlipbook) {
+      if (container.tagName === "TBODY") {
+        const table = container.closest("table");
+        const cols = (table && table.querySelectorAll("thead th").length) || 4;
+        if (!onlyFlipbook) {
+          container.innerHTML = `<tr><td colspan="${cols}">${this.buildFlipbookHtml()}</td></tr>`;
+        }
+      } else if (!onlyFlipbook) {
+        container.innerHTML = this.buildFlipbookHtml();
+      }
+    }
+  },
+
+  initFlipbookWatchers() {
+    if (this._flipbookObserverBound || !document.body) return;
+    this._flipbookObserverBound = true;
+    this.ensureFlipbookStyles();
+
+    const targetGridIds = [
       "premades-grid",
       "services-grid",
       "projects-grid",
@@ -159,102 +202,42 @@ const BT_UI = {
       "author-wishlist-grid"
     ];
 
-    gridIds.forEach((id) => {
+    const targets = new Set();
+    targetGridIds.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        const hasRealContent = el.children.length > 0 && !el.querySelector("[data-bt-heart-wave]");
-        if (!hasRealContent) {
-          el.innerHTML = this.renderHeartWaveHtml("Loading...");
+      if (el) targets.add(el);
+    });
+    document.querySelectorAll("tbody").forEach((tbody) => targets.add(tbody));
+
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((m) => {
+        const host = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        if (!host) return;
+        const container = host.matches("#premades-grid, #services-grid, #projects-grid, #creators-grid, #home-featured-premades, #home-latest-premades, #home-services, #home-featured-creators, #author-wishlist-grid, tbody")
+          ? host
+          : host.closest("#premades-grid, #services-grid, #projects-grid, #creators-grid, #home-featured-premades, #home-latest-premades, #home-services, #home-featured-creators, #author-wishlist-grid, tbody");
+        if (container && container.children.length === 0) {
+          this.fillIfEmpty(container);
         }
-      }
+      });
     });
 
-    document.querySelectorAll("tbody").forEach((tbody) => {
-      const hasRealRows = tbody.children.length > 0 && !tbody.querySelector("[data-bt-heart-wave]");
-      if (!hasRealRows) {
-        const table = tbody.closest("table");
-        const colCount = (table && table.querySelectorAll("thead th").length) || 4;
-        tbody.innerHTML = `<tr><td colspan="${colCount}">${this.renderHeartWaveHtml("Loading...")}</td></tr>`;
-      }
+    targets.forEach((el) => {
+      this.fillIfEmpty(el);
+      observer.observe(el, { childList: true });
     });
 
-    document.querySelectorAll(".bt-wave-heart-svg").forEach((svg) => {
-      svg.style.animation = "none";
-      void svg.offsetWidth;
-      svg.style.animation = "";
-    });
-  },
-
-  clearInlineDataLoaders() {
-    document.querySelectorAll("[data-bt-heart-wave]").forEach((loader) => {
-      const tr = loader.closest("tr");
-      if (tr) {
-        tr.remove();
-      } else {
-        loader.remove();
-      }
-    });
-  },
-
-  setRequestLoading(reqId, isLoading) {
-    this._activeRequestIds = this._activeRequestIds || new Set();
-    if (isLoading) {
-      this._activeRequestIds.add(reqId);
-      clearTimeout(this._settleTimer);
-      this.showInlineDataLoaders();
-    } else {
-      this._activeRequestIds.delete(reqId);
-      if (this._activeRequestIds.size === 0) {
-        clearTimeout(this._settleTimer);
-        this._settleTimer = setTimeout(() => {
-          if (this._activeRequestIds.size === 0) {
-            this.clearInlineDataLoaders();
-          }
-        }, 250);
-      }
-    }
-  },
-
-  bindApiLoadingBridge() {
-    if (!this._fetchWrapped && typeof window.fetch === "function") {
-      const origFetch = window.fetch.bind(window);
-      this._fetchWrapped = true;
-      window.fetch = async (input, init) => {
-        const apiUrl = (window.BT_CONFIG && window.BT_CONFIG.API_BASE_URL) || "";
-        const reqUrl = typeof input === "string" ? input : (input && input.url) || "";
-        const isApiCall = Boolean(apiUrl && reqUrl.indexOf(apiUrl) === 0);
-        const reqId = isApiCall ? `fetch_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` : null;
-        if (reqId) {
-          BT_UI.setRequestLoading(reqId, true);
+    // Also watch for newly added tbodies/grids (e.g. dynamic dashboard sections)
+    const bodyObserver = new MutationObserver(() => {
+      document.querySelectorAll("tbody").forEach((tbody) => {
+        if (!tbody.dataset.btObserved) {
+          tbody.dataset.btObserved = "1";
+          this.fillIfEmpty(tbody);
+          observer.observe(tbody, { childList: true });
         }
-        try {
-          return await origFetch(input, init);
-        } finally {
-          if (reqId) {
-            BT_UI.setRequestLoading(reqId, false);
-          }
-        }
-      };
-    }
-
-    if (typeof BT_API !== "undefined" && BT_API) {
-      if (typeof BT_API.request === "function" && !BT_API._btWrappedRequest) {
-        const origRequest = BT_API.request.bind(BT_API);
-        BT_API._btWrappedRequest = true;
-        BT_API.request = async (action, payload = {}) => {
-          const reqId = `api_${action}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-          BT_UI.setRequestLoading(reqId, true);
-          try {
-            return await origRequest(action, payload);
-          } finally {
-            BT_UI.setRequestLoading(reqId, false);
-            document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
-              BT_UI.setButtonLoading(btn, false);
-            });
-          }
-        };
-      }
-    }
+      });
+    });
+    bodyObserver.observe(document.body, { childList: true, subtree: true });
   },
 
   setButtonLoading(btn, isLoading, loadingText = "") {
@@ -288,11 +271,6 @@ const BT_UI = {
     document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
       this.setButtonLoading(btn, false);
     });
-    if (this._activeRequestIds) {
-      this._activeRequestIds.clear();
-    }
-    clearTimeout(this._settleTimer);
-    this.clearInlineDataLoaders();
   },
 
   async runWithLoading(btn, fn, loadingText = "") {
@@ -919,17 +897,8 @@ const BT_UI = {
   }
 };
 
-const _btEnsureBridge = () => {
-  BT_UI.bindApiLoadingBridge();
-};
-
-_btEnsureBridge();
-setTimeout(_btEnsureBridge, 0);
-
 document.addEventListener("DOMContentLoaded", () => {
-  _btEnsureBridge();
-  BT_UI.ensureLoaderStyles();
-  BT_UI.showInlineDataLoaders();
+  BT_UI.initFlipbookWatchers();
   BT_UI.applyFavicon();
   BT_UI.initGlobalButtonFeedback();
   BT_UI.renderNavbar();
