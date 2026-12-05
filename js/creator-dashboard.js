@@ -44,6 +44,7 @@ const BT_CREATOR_DASH = {
 
     this.ensureArtOriginField();
     await this.refresh();
+    this.bindWishlistTabs();
     await BT_MESSAGING.initDashboardPane("creator-messages-pane");
     this.bindForms();
     this.showWelcomePopupIfNeeded();
@@ -52,6 +53,22 @@ const BT_CREATOR_DASH = {
   getSectionFromHash() {
     if (!window.location.hash) return "";
     return window.location.hash.replace(/^#/, "").replace(/^sec-/, "").trim();
+  },
+
+  bindWishlistTabs() {
+    const tabBtns = document.querySelectorAll("[data-creator-wish-tab]");
+    if (!tabBtns.length || !window.BT_WISHLIST) return;
+    tabBtns.forEach((btn) => {
+      if (btn.dataset.btWishTabBound) return;
+      btn.dataset.btWishTabBound = "1";
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b) => {
+          b.className = "btn btn-sm btn-white";
+        });
+        btn.className = "btn btn-sm btn-lime";
+        BT_WISHLIST.setTab(btn.dataset.creatorWishTab, "creator-wishlist-grid");
+      });
+    });
   },
 
   showWelcomePopupIfNeeded() {
@@ -240,6 +257,9 @@ const BT_CREATOR_DASH = {
       this.data = dash;
       this.categories = cats.categories || [];
       await this.loadBidsData(session);
+      if (window.BT_WISHLIST && document.getElementById("creator-wishlist-grid")) {
+        await BT_WISHLIST.load("creator-wishlist-grid");
+      }
       this.renderOverview();
       this.renderBids();
       this.renderPremades();
