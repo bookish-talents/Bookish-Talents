@@ -223,7 +223,6 @@ const BT_ADMIN = {
       if (el) el.value = v ?? "";
     };
 
-    // Creator slots (Premades default to unlimited across all tiers)
     setVal("slot-premade-creator-free", this.normalizeSlotValue(cSlots.Free && cSlots.Free.premade, "unlimited"));
     setVal("slot-premade-creator-super", this.normalizeSlotValue(cSlots.Super && cSlots.Super.premade, "unlimited"));
     setVal("slot-premade-creator-master", this.normalizeSlotValue(cSlots.Master && cSlots.Master.premade, "unlimited"));
@@ -236,11 +235,9 @@ const BT_ADMIN = {
     setVal("slot-bid-creator-super", (cSlots.Super && cSlots.Super.bidding) ?? 30);
     setVal("slot-bid-creator-master", (cSlots.Master && cSlots.Master.bidding) ?? 50);
 
-    // Author project slots
     setVal("slot-project-author-free", (aSlots.Free && aSlots.Free.project) ?? 3);
     setVal("slot-project-author-pro", (aSlots.Pro && aSlots.Pro.project) ?? 10);
 
-    // Pricing & features
     const setTier = (prefix, tierObj, defTier) => {
       const t = Object.assign({}, defTier, tierObj || {});
       setVal(`price-${prefix}-m`, t.monthlyPrice ?? 0);
@@ -360,6 +357,9 @@ const BT_ADMIN = {
             await BT_API.request("updateAdminSettings", { settings: payload });
             if (this.state) {
               this.state.settings = payload;
+            }
+            if (window.BT_UI && typeof window.BT_UI.applyPlatformSettings === "function") {
+              window.BT_UI.applyPlatformSettings(payload);
             }
             BT_UI.toast("Admin settings saved.");
             await this.refresh();
@@ -680,7 +680,11 @@ const BT_ADMIN = {
     try {
       const data = await BT_API.request("getAdminDashboard", {});
       this.state = data;
-      this.populateSettingsForm((data && (data.settings || data.platformSettings)) || this.getDefaultPlatformSettings());
+      const resolvedSettings = (data && (data.settings || data.platformSettings)) || this.getDefaultPlatformSettings();
+      this.populateSettingsForm(resolvedSettings);
+      if (window.BT_UI && typeof window.BT_UI.applyPlatformSettings === "function") {
+        window.BT_UI.applyPlatformSettings(resolvedSettings);
+      }
       this.syncApplicationDateBounds();
       this.syncFilterPanelState();
       this.renderOverview();
@@ -1190,11 +1194,15 @@ const BT_ADMIN = {
               data-edit-desc="${catDesc}"
               onclick="BT_ADMIN.editCategoryFromBtn(this)">Edit</button>
             <button type="button" class="btn btn-sm btn-white"
-              onclick="BT_ADMIN.toggleCategory('${catId}','${isActive ? "false" : "true"}', this)">
+              data-cat-id="${catId}"
+              data-cat-active="${isActive ? "false" : "true"}"
+              onclick="BT_ADMIN.toggleCategoryFromBtn(this)">
               ${isActive ? "Deactivate" : "Activate"}
             </button>
             <button type="button" class="btn btn-sm btn-pink"
-              onclick="BT_ADMIN.deleteCategory('${catId}','${catName}', this)">Delete</button>
+              data-cat-id="${catId}"
+              data-cat-name="${catName}"
+              onclick="BT_ADMIN.deleteCategoryFromBtn(this)">Delete</button>
           </td>
         </tr>
       `;
@@ -1202,7 +1210,7 @@ const BT_ADMIN = {
   },
 
   async moveCategory(categoryId, direction, btn = null) {
-    await withButtonLoading(btn, direction === "up" ? "Moving..." : "Moving...", async () => {
+    await withButtonLoading(btn, "Moving...", async () => {
       try {
         await BT_API.request("manageCategories", { subAction: "move", categoryId, direction });
         await this.refresh();
@@ -1252,6 +1260,14 @@ const BT_ADMIN = {
         BT_UI.toast(err.message);
       }
     });
+  },
+
+  toggleCategoryFromBtn(btn) {
+    return this.toggleCategory(btn.dataset.catId, btn.dataset.catActive, btn);
+  },
+
+  deleteCategoryFromBtn(btn) {
+    return this.deleteCategory(btn.dataset.catId, btn.dataset.catName, btn);
   },
 
   async deleteCategory(categoryId, categoryName, btn = null) {
