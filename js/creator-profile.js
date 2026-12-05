@@ -123,18 +123,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     const pTab = document.getElementById("profile-premades-tab");
     const sTab = document.getElementById("profile-services-tab");
 
-    pBtn.addEventListener("click", () => {
-      pTab.style.display = "grid";
-      sTab.style.display = "none";
-      pBtn.className = "btn btn-lime";
-      sBtn.className = "btn btn-white";
-    });
-    sBtn.addEventListener("click", () => {
-      pTab.style.display = "none";
-      sTab.style.display = "grid";
-      sBtn.className = "btn btn-lime";
-      pBtn.className = "btn btn-white";
-    });
+    function switchTab(activeTab) {
+      const showPremades = activeTab === "premades";
+      pTab.style.display = showPremades ? "grid" : "none";
+      sTab.style.display = showPremades ? "none" : "grid";
+
+      pBtn.className = showPremades ? "btn btn-lime" : "btn btn-white";
+      sBtn.className = showPremades ? "btn btn-white" : "btn btn-lime";
+
+      [pBtn, sBtn].forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove("is-loading");
+        btn.removeAttribute("aria-busy");
+        delete btn.dataset.btOrigHtml;
+        delete btn.dataset.btOrigDisabled;
+      });
+    }
+
+    pBtn.addEventListener("click", () => switchTab("premades"));
+    sBtn.addEventListener("click", () => switchTab("services"));
 
     const msgBtn = document.getElementById("profile-msg-btn");
     if (msgBtn) {
