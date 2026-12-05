@@ -16,6 +16,13 @@ const BT_UI = {
       .replace(/'/g, "&#39;");
   },
 
+  safeUrl(url, fallback = "#") {
+    const raw = String(url || "").trim();
+    if (!raw) return fallback;
+    if (/^(javascript|data|vbscript):/i.test(raw)) return fallback;
+    return raw;
+  },
+
   toast(message) {
     let el = document.getElementById("bt-toast");
     if (!el) {
@@ -33,7 +40,7 @@ const BT_UI = {
   },
 
   applyFavicon() {
-    const href = this.FAVICON_URL;
+    const href = this.safeUrl(this.FAVICON_URL, "");
     if (!href) return;
     let link = document.querySelector("link[rel~='icon']");
     if (!link) {
@@ -53,15 +60,15 @@ const BT_UI = {
   },
 
   renderBrandLogo(logoUrl = "", extraStyle = "", badgeText = "", badgeStyle = "") {
-    const safeSrc = this.escapeHtml(logoUrl || "");
+    const safeSrc = this.escapeHtml(this.safeUrl(logoUrl, ""));
     const imgHtml = safeSrc
       ? `<img src="${safeSrc}" alt="Bookish Talents" class="brand-logo-img" />`
       : `<span>Bookish Talents</span>`;
     const badgeHtml = badgeText
-      ? `<span class="brand-badge" style="${badgeStyle}">${this.escapeHtml(badgeText)}</span>`
+      ? `<span class="brand-badge" style="${this.escapeHtml(badgeStyle)}">${this.escapeHtml(badgeText)}</span>`
       : "";
     return `
-      <span class="brand-logo" style="${extraStyle}">
+      <span class="brand-logo" style="${this.escapeHtml(extraStyle)}">
         ${imgHtml}
         ${badgeHtml}
       </span>
@@ -481,12 +488,13 @@ const BT_UI = {
         if (item.type === "logout") {
           return `<li><button type="button" id="bt-logout-btn" class="nav-logout-btn">${this.escapeHtml(item.label)}</button></li>`;
         }
-        return `<li><a href="${item.href}" class="${item.active ? "active" : ""}">${this.escapeHtml(item.label)}</a></li>`;
+        const safeHref = this.escapeHtml(this.safeUrl(item.href, "#"));
+        return `<li><a href="${safeHref}" class="${item.active ? "active" : ""}">${this.escapeHtml(item.label)}</a></li>`;
       })
       .join("");
 
     return `
-      <li class="nav-dropdown ${extraClass}">
+      <li class="nav-dropdown ${this.escapeHtml(extraClass)}">
         <button type="button" class="nav-dropdown-trigger ${isActiveParent ? "active" : ""}" aria-expanded="false">
           ${label} &#9662;
         </button>
@@ -709,8 +717,19 @@ const BT_UI = {
         });
       });
 
-      window.addEventListener("hashchange", () => setMenuState(false));
-      window.addEventListener("pagehide", () => setMenuState(false));
+      if (!this._navWindowListenersBound) {
+        this._navWindowListenersBound = true;
+        window.addEventListener("hashchange", () => {
+          const activeNavList = document.getElementById("nav-links-list");
+          if (activeNavList && activeNavList.classList.contains("open")) {
+            unlockPageScroll();
+            activeNavList.classList.remove("open");
+          }
+        });
+        window.addEventListener("pagehide", () => {
+          unlockPageScroll();
+        });
+      }
     }
 
     const logoutBtn = document.getElementById("bt-logout-btn");
@@ -843,7 +862,7 @@ const BT_UI = {
   },
 
   renderPremadeCard(item, savedIds = new Set()) {
-    const img = this.escapeHtml(item.Image1 || "https://placehold.co/600x450/E4D3FF/292929?text=Premade+Design");
+    const img = this.escapeHtml(this.safeUrl(item.Image1, "https://placehold.co/600x450/E4D3FF/292929?text=Premade+Design"));
     const isSaved = savedIds.has(item.ID);
     const isFeatured = String(item.IsFeatured).toLowerCase() === "true";
     const avail = this.escapeHtml(item.Availability || "Available");
@@ -887,7 +906,7 @@ const BT_UI = {
   },
 
   renderServiceCard(item, savedIds = new Set()) {
-    const img = this.escapeHtml(item.Image1 || "https://placehold.co/600x450/C8F0EF/292929?text=Bookish+Service");
+    const img = this.escapeHtml(this.safeUrl(item.Image1, "https://placehold.co/600x450/C8F0EF/292929?text=Bookish+Service"));
     const isSaved = savedIds.has(item.ServiceID);
     const isFeatured = String(item.IsFeatured).toLowerCase() === "true";
 
@@ -967,17 +986,24 @@ const BT_UI = {
   },
 
   async fileToBase64(file) {
-    if (!window.BT_CONFIG.ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    const cfg = window.BT_CONFIG || {};
+    const allowedTypes = Array.isArray(cfg.ALLOWED_IMAGE_TYPES)
+      ? cfg.ALLOWED_IMAGE_TYPES
+      : ["image/jpeg", "image/png", "image/webp"];
+    const maxBytes = Number(cfg.MAX_IMAGE_BYTES || 4 * 1024 * 1024);
+
+    if (!allowedTypes.includes(file.type)) {
       throw new Error("Only JPG, PNG, and WEBP images are supported.");
     }
-    if (file.size > window.BT_CONFIG.MAX_IMAGE_BYTES) {
+    if (file.size > maxBytes) {
       throw new Error("Each image must be under 4 MB.");
     }
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
-        const result = reader.result;
-        const base64 = result.split(",")[1];
+        const result = String(reader.result || "");
+        const commaIndex = result.indexOf(",");
+        const base64 = commaIndex >= 0 ? result.slice(commaIndex + 1) : result;
         resolve({
           fileName: file.name,
           mimeType: file.type,
