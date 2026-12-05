@@ -63,6 +63,30 @@
   <script src="js/common.js"></script>
   <script>
     (function () {
+      function parseFeatureLines(rawFeatures) {
+        if (Array.isArray(rawFeatures)) {
+          return rawFeatures.map((line) => String(line || "").trim()).filter(Boolean);
+        }
+        if (typeof rawFeatures === "string") {
+          return rawFeatures.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        }
+        return [];
+      }
+
+      function resolveTierFeatures(overrideObj, baseObj, fallbackLines) {
+        const fromOverride = parseFeatureLines(
+          overrideObj && (overrideObj.features || overrideObj.featureLines || overrideObj.bullets)
+        );
+        if (fromOverride.length) return fromOverride;
+
+        const fromBase = parseFeatureLines(
+          baseObj && (baseObj.features || baseObj.featureLines || baseObj.bullets)
+        );
+        if (fromBase.length) return fromBase;
+
+        return fallbackLines;
+      }
+
       function buildMergedPlans(rawSettings) {
         const cfg = window.BT_CONFIG || {};
         const baseCreator = cfg.CREATOR_PLANS || {};
@@ -72,6 +96,38 @@
         const authorTiers = (s.tiers && s.tiers.author) || s.authorPlans || {};
         const creatorSlots = (s.slots && s.slots.creator) || {};
         const authorSlots = (s.slots && s.slots.author) || {};
+
+        const defaultCreatorFeatures = {
+          Free: (plan) => [
+            "Unlimited premade listings",
+            `Up to ${plan.maxActiveServices} active services`,
+            "Author-initiated direct messages",
+            "External links visible to Pro Authors",
+            "Standard directory visibility",
+            "0% platform commission",
+            `${plan.monthlyBidAllowance} monthly project bids`
+          ],
+          Super: (plan) => [
+            "Unlimited premade listings",
+            `Up to ${plan.maxActiveServices} active services`,
+            "Author-initiated direct messages",
+            "External links visible to Pro Authors",
+            "Boosted directory visibility",
+            "Eligible for verification",
+            "0% platform commission",
+            `${plan.monthlyBidAllowance} monthly project bids`
+          ],
+          Master: (plan) => [
+            "Unlimited premade listings",
+            `Up to ${plan.maxActiveServices} active services`,
+            "Author-initiated direct messages",
+            "External links visible to all authors",
+            "Top priority directory visibility",
+            "Eligible for verification",
+            "0% platform commission",
+            `${plan.monthlyBidAllowance} monthly project bids`
+          ]
+        };
 
         const creator = {};
         ["Free", "Super", "Master"].forEach((tierKey) => {
@@ -88,7 +144,7 @@
           };
           const tOverride = creatorTiers[tierKey] || {};
           const sOverride = creatorSlots[tierKey] || {};
-          creator[tierKey] = Object.assign({}, base, {
+          const mergedPlan = Object.assign({}, base, {
             monthlyPrice: tOverride.monthlyPrice !== undefined ? Number(tOverride.monthlyPrice) : base.monthlyPrice,
             yearlyPrice: tOverride.yearlyPrice !== undefined ? Number(tOverride.yearlyPrice) : base.yearlyPrice,
             maxActiveServices: sOverride.service !== undefined && sOverride.service !== "unlimited"
@@ -98,7 +154,32 @@
               ? Number(sOverride.bidding)
               : (tOverride.monthlyBidAllowance !== undefined ? Number(tOverride.monthlyBidAllowance) : base.monthlyBidAllowance)
           });
+          mergedPlan.features = resolveTierFeatures(
+            tOverride,
+            base,
+            defaultCreatorFeatures[tierKey](mergedPlan)
+          );
+          creator[tierKey] = mergedPlan;
         });
+
+        const defaultAuthorFeatures = {
+          Free: (plan) => [
+            "Browse all premades & services",
+            "View creator previews on listings",
+            "Message creators directly",
+            "View Master Creator external links",
+            "Full directory requires Pro",
+            `${plan.monthlyProjectAllowance} monthly projects`
+          ],
+          Pro: (plan) => [
+            "Everything in Free Author",
+            "Full searchable creator directory",
+            "Complete creator profiles & portfolios",
+            "External links for all creator tiers",
+            "Direct messaging with any creator",
+            `${plan.monthlyProjectAllowance} monthly projects`
+          ]
+        };
 
         const author = {};
         ["Free", "Pro"].forEach((tierKey) => {
@@ -112,13 +193,19 @@
           };
           const tOverride = authorTiers[tierKey] || {};
           const sOverride = authorSlots[tierKey] || {};
-          author[tierKey] = Object.assign({}, base, {
+          const mergedPlan = Object.assign({}, base, {
             monthlyPrice: tOverride.monthlyPrice !== undefined ? Number(tOverride.monthlyPrice) : base.monthlyPrice,
             yearlyPrice: tOverride.yearlyPrice !== undefined ? Number(tOverride.yearlyPrice) : base.yearlyPrice,
             monthlyProjectAllowance: sOverride.projects !== undefined && sOverride.projects !== "unlimited"
               ? Number(sOverride.projects)
               : (tOverride.monthlyProjectAllowance !== undefined ? Number(tOverride.monthlyProjectAllowance) : base.monthlyProjectAllowance)
           });
+          mergedPlan.features = resolveTierFeatures(
+            tOverride,
+            base,
+            defaultAuthorFeatures[tierKey](mergedPlan)
+          );
+          author[tierKey] = mergedPlan;
         });
 
         const featuredPrice = Number(s.featuredPrice ?? cfg.FEATURED_PRICE ?? 10);
@@ -126,6 +213,12 @@
         const featuredDays = Number(s.featuredDurationDays ?? cfg.FEATURED_DURATION_DAYS ?? 30);
 
         return { creator, author, featuredPrice, featuredCurrency, featuredDays };
+      }
+
+      function renderFeatureList(lines) {
+        return (lines || [])
+          .map((line) => `<li>${BT_UI.escapeHtml(line)}</li>`)
+          .join("");
       }
 
       function formatPriceHeading(plan, isFreeTier) {
@@ -152,13 +245,7 @@
               <span class="sticker-tag sticker-aqua">Free Creator</span>
               <h3 style="margin-top:0.85rem;">${formatPriceHeading(freeC, true)}</h3>
               <ul style="padding-left:1.15rem; margin:1rem 0 1.5rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem;">
-                <li><strong>Unlimited</strong> premade listings</li>
-                <li>Up to <strong>${BT_UI.escapeHtml(String(freeC.maxActiveServices))}</strong> active services</li>
-                <li>Author-initiated direct messages</li>
-                <li>External links visible to <strong>Pro Authors</strong></li>
-                <li>Standard directory visibility</li>
-                <li><strong>0%</strong> platform commission</li>
-                <li><strong>${BT_UI.escapeHtml(String(freeC.monthlyBidAllowance))}</strong> monthly project bids</li>
+                ${renderFeatureList(freeC.features)}
               </ul>
               <a href="creator-application.html" class="btn btn-white" style="width:100%;">Apply as a Creator</a>
             </div>
@@ -167,14 +254,7 @@
               <span class="sticker-tag sticker-pink">Super Creator</span>
               <h3 style="margin-top:0.85rem;">${formatPriceHeading(superC, false)}</h3>
               <ul style="padding-left:1.15rem; margin:1rem 0 1.5rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem;">
-                <li><strong>Unlimited</strong> premade listings</li>
-                <li>Up to <strong>${BT_UI.escapeHtml(String(superC.maxActiveServices))}</strong> active services</li>
-                <li>Author-initiated direct messages</li>
-                <li>External links visible to <strong>Pro Authors</strong></li>
-                <li><strong>Boosted</strong> directory visibility</li>
-                <li>Eligible for <strong>verification</strong></li>
-                <li><strong>0%</strong> platform commission</li>
-                <li><strong>${BT_UI.escapeHtml(String(superC.monthlyBidAllowance))}</strong> monthly project bids</li>
+                ${renderFeatureList(superC.features)}
               </ul>
               <a href="login.html" class="btn btn-pink" style="width:100%;">Upgrade in Creator Studio</a>
             </div>
@@ -183,14 +263,7 @@
               <span class="sticker-tag sticker-charcoal">Master Creator</span>
               <h3 style="margin-top:0.85rem;">${formatPriceHeading(masterC, false)}</h3>
               <ul style="padding-left:1.15rem; margin:1rem 0 1.5rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem;">
-                <li><strong>Unlimited</strong> premade listings</li>
-                <li>Up to <strong>${BT_UI.escapeHtml(String(masterC.maxActiveServices))}</strong> active services</li>
-                <li>Author-initiated direct messages</li>
-                <li>External links visible to <strong>all authors</strong></li>
-                <li><strong>Top priority</strong> directory visibility</li>
-                <li>Eligible for <strong>verification</strong></li>
-                <li><strong>0%</strong> platform commission</li>
-                <li><strong>${BT_UI.escapeHtml(String(masterC.monthlyBidAllowance))}</strong> monthly project bids</li>
+                ${renderFeatureList(masterC.features)}
               </ul>
               <a href="login.html" class="btn btn-charcoal" style="width:100%;">Upgrade in Creator Studio</a>
             </div>
@@ -206,12 +279,7 @@
               <span class="sticker-tag sticker-aqua">Free Author</span>
               <h3 style="margin-top:0.85rem;">${formatPriceHeading(freeA, true)}</h3>
               <ul style="padding-left:1.15rem; margin:1rem 0 1.5rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem;">
-                <li>Browse all premades &amp; services</li>
-                <li>View creator previews on listings</li>
-                <li>Message creators directly</li>
-                <li>View <strong>Master Creator</strong> external links</li>
-                <li>Full directory requires <strong>Pro</strong></li>
-                <li><strong>${BT_UI.escapeHtml(String(freeA.monthlyProjectAllowance))}</strong> monthly projects</li>
+                ${renderFeatureList(freeA.features)}
               </ul>
               <a href="register.html" class="btn btn-white" style="width:100%;">Create Free Author Account</a>
             </div>
@@ -220,12 +288,7 @@
               <span class="sticker-tag sticker-lime">Pro Author</span>
               <h3 style="margin-top:0.85rem;">${formatPriceHeading(proA, false)}</h3>
               <ul style="padding-left:1.15rem; margin:1rem 0 1.5rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem;">
-                <li>Everything in Free Author</li>
-                <li>Full searchable <strong>creator directory</strong></li>
-                <li>Complete creator profiles &amp; portfolios</li>
-                <li>External links for <strong>all creator tiers</strong></li>
-                <li>Direct messaging with any creator</li>
-                <li><strong>${BT_UI.escapeHtml(String(proA.monthlyProjectAllowance))}</strong> monthly projects</li>
+                ${renderFeatureList(proA.features)}
               </ul>
               <a href="login.html" class="btn btn-lime" style="width:100%;">Upgrade in Author Account</a>
             </div>
@@ -266,10 +329,8 @@
       }
 
       document.addEventListener("DOMContentLoaded", async () => {
-        // Render immediately from BT_CONFIG so there's zero flash of empty cards
         renderPricing(buildMergedPlans(null));
 
-        // If the backend exposes public platform settings, apply them live
         if (window.BT_API && typeof window.BT_API.request === "function") {
           try {
             const res = await window.BT_API.request("getPublicSettings", {});
@@ -277,9 +338,7 @@
             if (liveSettings && typeof liveSettings === "object") {
               renderPricing(buildMergedPlans(liveSettings));
             }
-          } catch (e) {
-            // Keep BT_CONFIG values if getPublicSettings isn't implemented yet
-          }
+          } catch (e) {}
         }
       });
     })();
