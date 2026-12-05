@@ -5,6 +5,7 @@ const BT_UI = {
   FAVICON_URL: "assets/Bookish talents-favicon.svg",
   HEADER_LOGO_URL: "assets/Bookish talents-logo-header.svg",
   FOOTER_LOGO_URL: "assets/Bookish talents-logo-footer.svg",
+  LOADER_BIRD_URL: "assets/Bookish talents.svg",
 
   escapeHtml(str) {
     if (str === null || str === undefined) return "";
@@ -94,26 +95,25 @@ const BT_UI = {
           display: flex;
           align-items: center;
           justify-content: center;
-          animation: btBirdGlide 2.4s ease-in-out infinite;
+          animation: btBirdLogoGlide 2.2s ease-in-out infinite;
         }
-        .bt-bird-svg {
-          width: 88px;
-          height: 88px;
-          overflow: visible;
+        .bt-bird-logo-img {
+          width: 96px;
+          height: auto;
+          max-height: 96px;
+          object-fit: contain;
           filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.14));
+          animation: btBirdLogoFlutter 0.65s ease-in-out infinite alternate;
         }
-        .bt-bird-wing {
-          transform-box: fill-box;
-          transform-origin: 50% 80%;
-          animation: btBirdWingFlap 0.45s ease-in-out infinite alternate;
+        @keyframes btBirdLogoFlutter {
+          0% { transform: translateY(0px) rotate(-3deg) scale(1); }
+          100% { transform: translateY(-5px) rotate(3.5deg) scale(1.03); }
         }
-        @keyframes btBirdWingFlap {
-          0% { transform: rotate(-10deg); }
-          100% { transform: rotate(22deg); }
-        }
-        @keyframes btBirdGlide {
-          0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
-          50% { transform: translate(8px, -10px) rotate(2deg); }
+        @keyframes btBirdLogoGlide {
+          0%, 100% { transform: translate(0px, 0px); }
+          25% { transform: translate(10px, -8px); }
+          50% { transform: translate(0px, -13px); }
+          75% { transform: translate(-10px, -6px); }
         }
       `;
       document.head.appendChild(style);
@@ -126,36 +126,11 @@ const BT_UI = {
       overlay.setAttribute("aria-hidden", "true");
       overlay.innerHTML = `
         <div class="bt-bird-flight">
-          <svg id="bt-bird-loader-svg" class="bt-bird-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="btBirdBodyTint" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFB9D5" />
-                <stop offset="50%" stop-color="#E4D3FF" />
-                <stop offset="100%" stop-color="#C8F0EF" />
-              </linearGradient>
-              <linearGradient id="btBirdWingTint" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#C8F0EF" />
-                <stop offset="50%" stop-color="#DDF404" />
-                <stop offset="100%" stop-color="#FFB9D5" />
-              </linearGradient>
-            </defs>
-
-            <path d="M28 52 L10 44 L14 53 L8 58 L28 57 Z" fill="url(#btBirdBodyTint)" stroke="#292929" stroke-width="2" stroke-linejoin="round" />
-
-            <path d="M28 52 C32 38, 48 34, 62 36 C70 37, 75 32, 78 36 C81 40, 77 45, 72 47 C70 58, 56 66, 40 64 C32 63, 27 58, 28 52 Z" fill="url(#btBirdBodyTint)" stroke="#292929" stroke-width="2" stroke-linejoin="round" />
-
-            <path d="M77 37 L91 41 L77 44 Z" fill="#DDF404" stroke="#292929" stroke-width="2" stroke-linejoin="round" />
-
-            <circle cx="71" cy="39" r="2.3" fill="#292929" />
-            <circle cx="71.7" cy="38.2" r="0.8" fill="#FFFDF7" />
-
-            <g class="bt-bird-wing">
-              <path d="M40 46 C34 30, 50 22, 62 34 C65 38, 58 48, 44 50 Z" fill="url(#btBirdWingTint)" stroke="#292929" stroke-width="2" stroke-linejoin="round" />
-            </g>
-
-            <path d="M46 64 L44 72 M44 72 L40 74 M44 72 L46 75" stroke="#292929" stroke-width="2" stroke-linecap="round" fill="none" />
-            <path d="M54 63 L55 71 M55 71 L51 73 M55 71 L58 74" stroke="#292929" stroke-width="2" stroke-linecap="round" fill="none" />
-          </svg>
+          <img
+            src="${this.escapeHtml(this.LOADER_BIRD_URL)}"
+            alt=""
+            class="bt-bird-logo-img"
+          />
         </div>
       `;
       document.body.appendChild(overlay);
