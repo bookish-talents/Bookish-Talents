@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const c = data.creator;
     const tier = c.MembershipTier || "Free";
     const isSelfProfile = Boolean(session && session.role === "Creator" && session.creatorId === c.CreatorID);
+    const canSendMessage = !session || session.role === "Author" || (session.role === "Creator" && !isSelfProfile);
 
     const premades = (data.premades || []).map((p) =>
       Object.assign({ CreatorMembershipTier: tier }, p)
@@ -66,7 +67,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       `
       : "";
 
-    const canMessageAsAuthor = !session || session.role === "Author";
+    const actionButtonsHtml = `
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.15rem;">
+        ${canSendMessage ? `<button type="button" id="profile-msg-btn" class="btn btn-sm btn-pink">Message Creator</button>` : ""}
+        <button type="button" class="btn btn-sm btn-white wishlist-heart-btn" style="width:auto; height:auto; border-radius:999px; padding:0.55rem 1rem;"
+          data-wish-type="Creator" data-wish-id="${BT_UI.escapeHtml(c.CreatorID)}" data-wish-creator="${BT_UI.escapeHtml(c.CreatorID)}">&#9829; Save Creator</button>
+      </div>
+    `;
+
     const profileImg = BT_UI.safeUrl(c.ProfileImage, "https://placehold.co/360x360/FFB9D5/292929?text=Creator");
 
     container.innerHTML = `
@@ -88,14 +96,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           ${c.Bio ? `<p style="font-size:0.92rem; line-height:1.55; margin-bottom:0.75rem; white-space:pre-line;">${BT_UI.escapeHtml(c.Bio)}</p>` : ""}
 
           ${externalLinksHtml}
-
-          <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.15rem;">
-            ${canMessageAsAuthor
-              ? `<button type="button" id="profile-msg-btn" class="btn btn-sm btn-pink">Message Creator</button>`
-              : (!isSelfProfile ? `<a href="creator-dashboard.html#messages" class="btn btn-sm btn-white">Open Creator Inbox</a>` : "")}
-            <button type="button" class="btn btn-sm btn-white wishlist-heart-btn" style="width:auto; height:auto; border-radius:999px; padding:0.55rem 1rem;"
-              data-wish-type="Creator" data-wish-id="${BT_UI.escapeHtml(c.CreatorID)}" data-wish-creator="${BT_UI.escapeHtml(c.CreatorID)}">&#9829; Save Creator</button>
-          </div>
+          ${actionButtonsHtml}
         </aside>
 
         <div class="creator-profile-main">
