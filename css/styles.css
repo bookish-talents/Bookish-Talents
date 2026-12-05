@@ -425,6 +425,24 @@ button:disabled {
   transform: none !important;
 }
 
+.btn.is-loading {
+  cursor: wait;
+}
+
+.bt-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2.2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: btSpin 0.65s linear infinite;
+}
+
+@keyframes btSpin {
+  to { transform: rotate(360deg); }
+}
+
 .sticker-tag {
   display: inline-flex;
   align-items: center;
@@ -875,6 +893,57 @@ button:disabled {
   grid-template-columns: 1.05fr 0.95fr;
   gap: 2.75rem;
   align-items: start;
+}
+
+.creator-profile-split {
+  display: grid;
+  grid-template-columns: minmax(270px, 30%) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.creator-profile-card {
+  position: relative;
+  background: var(--color-lavender);
+  border: 2.5px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 1.5rem;
+  box-shadow: var(--shadow-sticker);
+}
+
+.creator-profile-edit-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--color-charcoal);
+  background: var(--color-warm-white);
+  color: var(--color-charcoal);
+  box-shadow: 2px 2px 0 var(--color-charcoal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.creator-profile-edit-btn:hover {
+  background: var(--color-lime);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--color-charcoal);
+}
+
+.creator-profile-main {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .creator-profile-split {
+    grid-template-columns: 1fr;
+  }
 }
 
 .gallery-main {
