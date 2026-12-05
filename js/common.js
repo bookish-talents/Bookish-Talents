@@ -68,158 +68,124 @@ const BT_UI = {
     `;
   },
 
-  ensureLoaderOverlay() {
+  ensureLoaderStyles() {
     const headTarget = document.head || document.documentElement;
-    if (headTarget && !document.getElementById("bt-loader-overlay-style")) {
-      const style = document.createElement("style");
-      style.id = "bt-loader-overlay-style";
-      style.textContent = `
-        #bt-top-loader {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 4px;
-          background: linear-gradient(90deg, #FFB9D5, #DDF404, #C8F0EF, #E4D3FF);
-          z-index: 4100;
-          display: none;
-          pointer-events: none;
-        }
-        #bt-top-loader.active {
-          display: block;
-          animation: btTopBarPulse 1.2s ease-in-out infinite;
-        }
-        @keyframes btTopBarPulse {
-          0%, 100% { opacity: 0.55; }
-          50% { opacity: 1; }
-        }
+    if (!headTarget || document.getElementById("bt-loader-overlay-style")) return;
 
-        #bt-hearts-loader {
-          position: fixed;
-          inset: 0;
-          width: 100vw;
-          height: 100vh;
-          display: none;
-          align-items: center;
-          justify-content: center;
-          background: rgba(255, 255, 255, 0.2);
-          backdrop-filter: blur(3px);
-          -webkit-backdrop-filter: blur(3px);
-          z-index: 4000;
-          pointer-events: none;
-        }
-        #bt-hearts-loader.active {
-          display: flex;
-        }
-        .bt-hearts-orbit {
-          position: relative;
-          width: 104px;
-          height: 104px;
-          animation: btHeartsSpin 1.9s linear infinite;
-        }
-        .bt-heart-node {
-          position: absolute;
-          inset: 0;
-          display: flex;
-          align-items: flex-start;
-          justify-content: center;
-        }
-        .bt-heart-node--1 { transform: rotate(0deg); }
-        .bt-heart-node--2 { transform: rotate(90deg); }
-        .bt-heart-node--3 { transform: rotate(180deg); }
-        .bt-heart-node--4 { transform: rotate(270deg); }
-
-        .bt-heart-svg {
-          width: 24px;
-          height: 24px;
-          filter: drop-shadow(2px 2px 0 #292929);
-          animation: btHeartPulse 0.95s ease-in-out infinite alternate;
-        }
-        @keyframes btHeartsSpin {
-          to { transform: rotate(360deg); }
-        }
-        @keyframes btHeartPulse {
-          0% { transform: scale(0.92); }
-          100% { transform: scale(1.1); }
-        }
-      `;
-      headTarget.appendChild(style);
-    }
-
-    if (!document.body) return { topLoader: null, heartsLoader: null };
-
-    const heartSvg = (fill) => `
-      <svg class="bt-heart-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M12 20.5 C12 20.5 3 14.3 3 8.2 C3 5.3 5.3 3 8.1 3 C9.9 3 11.4 3.9 12 5.3 C12.6 3.9 14.1 3 15.9 3 C18.7 3 21 5.3 21 8.2 C21 14.3 12 20.5 12 20.5 Z"
-          fill="${fill}"
-          stroke="#292929"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-      </svg>
+    const style = document.createElement("style");
+    style.id = "bt-loader-overlay-style";
+    style.textContent = `
+      .bt-heart-wave-wrap {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 150px;
+        padding: 2.25rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+      }
+      .bt-heart-wave {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+      }
+      .bt-wave-heart-svg {
+        width: 26px;
+        height: 26px;
+        filter: drop-shadow(2px 2px 0 #292929);
+        animation: btHeartWaveBounce 0.9s ease-in-out infinite;
+      }
+      .bt-wave-heart-svg:nth-child(2) { animation-delay: 0.14s; }
+      .bt-wave-heart-svg:nth-child(3) { animation-delay: 0.28s; }
+      .bt-wave-heart-svg:nth-child(4) { animation-delay: 0.42s; }
+      .bt-wave-heart-svg:nth-child(5) { animation-delay: 0.56s; }
+      @keyframes btHeartWaveBounce {
+        0%, 100% { transform: translateY(6px) scale(0.92); }
+        50% { transform: translateY(-9px) scale(1.12); }
+      }
+      .bt-heart-wave-label {
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--color-charcoal-soft);
+      }
     `;
-
-    let topLoader = document.getElementById("bt-top-loader");
-    if (!topLoader) {
-      topLoader = document.createElement("div");
-      topLoader.id = "bt-top-loader";
-      topLoader.setAttribute("aria-hidden", "true");
-      document.body.appendChild(topLoader);
-    }
-
-    let heartsLoader = document.getElementById("bt-hearts-loader");
-    if (!heartsLoader) {
-      heartsLoader = document.createElement("div");
-      heartsLoader.id = "bt-hearts-loader";
-      heartsLoader.setAttribute("aria-hidden", "true");
-      heartsLoader.innerHTML = `
-        <div class="bt-hearts-orbit">
-          <div class="bt-heart-node bt-heart-node--1">${heartSvg("#FFB9D5")}</div>
-          <div class="bt-heart-node bt-heart-node--2">${heartSvg("#E4D3FF")}</div>
-          <div class="bt-heart-node bt-heart-node--3">${heartSvg("#C8F0EF")}</div>
-          <div class="bt-heart-node bt-heart-node--4">${heartSvg("#DDF404")}</div>
-        </div>
-      `;
-      document.body.appendChild(heartsLoader);
-    }
-
-    return { topLoader, heartsLoader };
+    headTarget.appendChild(style);
   },
 
-  syncTopLoader() {
-    this._activeRequestIds = this._activeRequestIds || new Set();
-    const shouldShow = this._activeRequestIds.size > 0;
-    const { topLoader, heartsLoader } = this.ensureLoaderOverlay();
+  renderHeartWaveHtml(label = "Loading...") {
+    this.ensureLoaderStyles();
+    const colors = ["#FFB9D5", "#E4D3FF", "#C8F0EF", "#DDF404", "#FFB9D5"];
+    const hearts = colors
+      .map(
+        (fill) => `
+          <svg class="bt-wave-heart-svg" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M12 20.5 C12 20.5 3 14.3 3 8.2 C3 5.3 5.3 3 8.1 3 C9.9 3 11.4 3.9 12 5.3 C12.6 3.9 14.1 3 15.9 3 C18.7 3 21 5.3 21 8.2 C21 14.3 12 20.5 12 20.5 Z"
+              fill="${fill}"
+              stroke="#292929"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+        `
+      )
+      .join("");
 
-    if (!topLoader || !heartsLoader) {
-      if (shouldShow && !this._pendingBodySync) {
-        this._pendingBodySync = true;
-        document.addEventListener(
-          "DOMContentLoaded",
-          () => {
-            this._pendingBodySync = false;
-            this.syncTopLoader();
-          },
-          { once: true }
-        );
+    return `
+      <div class="bt-heart-wave-wrap" data-bt-heart-wave="1" role="status" aria-live="polite">
+        <div class="bt-heart-wave">${hearts}</div>
+        <div class="bt-heart-wave-label">${this.escapeHtml(label)}</div>
+      </div>
+    `;
+  },
+
+  showInlineDataLoaders() {
+    if (!document.body) return;
+    this.ensureLoaderStyles();
+
+    const gridIds = [
+      "premades-grid",
+      "services-grid",
+      "projects-grid",
+      "creators-grid",
+      "home-featured-premades",
+      "home-latest-premades",
+      "home-services",
+      "home-featured-creators",
+      "author-wishlist-grid"
+    ];
+
+    gridIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && !el.children.length && !el.querySelector("[data-bt-heart-wave]")) {
+        el.innerHTML = this.renderHeartWaveHtml("Loading...");
       }
-      return;
-    }
+    });
 
-    topLoader.classList.toggle("active", shouldShow);
-    heartsLoader.classList.toggle("active", shouldShow);
+    document.querySelectorAll("tbody").forEach((tbody) => {
+      const section = tbody.closest(".dash-section");
+      const isVisibleSection = !section || section.classList.contains("active");
+      if (isVisibleSection && !tbody.children.length && !tbody.querySelector("[data-bt-heart-wave]")) {
+        const table = tbody.closest("table");
+        const colCount = (table && table.querySelectorAll("thead th").length) || 4;
+        tbody.innerHTML = `<tr><td colspan="${colCount}">${this.renderHeartWaveHtml("Loading...")}</td></tr>`;
+      }
+    });
+  },
 
-    if (shouldShow) {
-      clearTimeout(this._maxOverlayTimer);
-      this._maxOverlayTimer = setTimeout(() => {
-        this._activeRequestIds.clear();
-        topLoader.classList.remove("active");
-        heartsLoader.classList.remove("active");
-      }, 6000);
-    } else {
-      clearTimeout(this._maxOverlayTimer);
-    }
+  clearInlineDataLoaders() {
+    document.querySelectorAll("[data-bt-heart-wave]").forEach((loader) => {
+      const tr = loader.closest("tr");
+      if (tr) {
+        tr.remove();
+      } else {
+        loader.remove();
+      }
+    });
   },
 
   setRequestLoading(reqId, isLoading) {
@@ -227,16 +193,16 @@ const BT_UI = {
     if (isLoading) {
       this._activeRequestIds.add(reqId);
       clearTimeout(this._settleTimer);
+      this.showInlineDataLoaders();
     } else {
       this._activeRequestIds.delete(reqId);
       clearTimeout(this._settleTimer);
       this._settleTimer = setTimeout(() => {
         if (this._activeRequestIds.size === 0) {
-          this.syncTopLoader();
+          this.clearInlineDataLoaders();
         }
       }, 120);
     }
-    this.syncTopLoader();
   },
 
   bindApiLoadingBridge() {
@@ -316,8 +282,7 @@ const BT_UI = {
       this._activeRequestIds.clear();
     }
     clearTimeout(this._settleTimer);
-    clearTimeout(this._maxOverlayTimer);
-    this.syncTopLoader();
+    this.clearInlineDataLoaders();
   },
 
   async runWithLoading(btn, fn, loadingText = "") {
@@ -953,7 +918,8 @@ setTimeout(_btEnsureBridge, 0);
 
 document.addEventListener("DOMContentLoaded", () => {
   _btEnsureBridge();
-  BT_UI.ensureLoaderOverlay();
+  BT_UI.ensureLoaderStyles();
+  BT_UI.showInlineDataLoaders();
   BT_UI.applyFavicon();
   BT_UI.initGlobalButtonFeedback();
   BT_UI.renderNavbar();
