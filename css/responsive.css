@@ -46,6 +46,10 @@
     scrollbar-width: thin;
   }
 
+  .dashboard-sidebar .sidebar-divider {
+    display: none;
+  }
+
   .sidebar-role-badge {
     margin-bottom: 0;
     flex-shrink: 0;
