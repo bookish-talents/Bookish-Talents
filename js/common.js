@@ -69,7 +69,8 @@ const BT_UI = {
   },
 
   ensureLoaderOverlay() {
-    if (!document.getElementById("bt-loader-overlay-style") && document.head) {
+    const headTarget = document.head || document.documentElement;
+    if (headTarget && !document.getElementById("bt-loader-overlay-style")) {
       const style = document.createElement("style");
       style.id = "bt-loader-overlay-style";
       style.textContent = `
@@ -122,8 +123,10 @@ const BT_UI = {
           100% { transform: scale(1.1); }
         }
       `;
-      document.head.appendChild(style);
+      headTarget.appendChild(style);
     }
+
+    if (!document.body) return null;
 
     const heartSvg = (fill) => `
       <svg class="bt-heart-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -138,7 +141,7 @@ const BT_UI = {
     `;
 
     let topLoader = document.getElementById("bt-top-loader");
-    if (!topLoader && document.body) {
+    if (!topLoader) {
       topLoader = document.createElement("div");
       topLoader.id = "bt-top-loader";
       topLoader.setAttribute("aria-hidden", "true");
@@ -156,10 +159,25 @@ const BT_UI = {
   },
 
   syncTopLoader() {
-    const topLoader = this.ensureLoaderOverlay();
-    if (!topLoader) return;
     this._activeRequestIds = this._activeRequestIds || new Set();
     const shouldShow = this._activeRequestIds.size > 0;
+    const topLoader = this.ensureLoaderOverlay();
+
+    if (!topLoader) {
+      if (shouldShow && !this._pendingBodySync) {
+        this._pendingBodySync = true;
+        document.addEventListener(
+          "DOMContentLoaded",
+          () => {
+            this._pendingBodySync = false;
+            this.syncTopLoader();
+          },
+          { once: true }
+        );
+      }
+      return;
+    }
+
     topLoader.classList.toggle("active", shouldShow);
 
     if (shouldShow) {
@@ -191,22 +209,44 @@ const BT_UI = {
   },
 
   bindApiLoadingBridge() {
-    if (typeof BT_API === "undefined" || !BT_API) return;
-    if (typeof BT_API.request === "function" && !BT_API._btWrappedRequest) {
-      const origRequest = BT_API.request.bind(BT_API);
-      BT_API._btWrappedRequest = true;
-      BT_API.request = async (action, payload = {}) => {
-        const reqId = `${action}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        BT_UI.setRequestLoading(reqId, true);
+    if (!this._fetchWrapped && typeof window.fetch === "function") {
+      const origFetch = window.fetch.bind(window);
+      this._fetchWrapped = true;
+      window.fetch = async (input, init) => {
+        const apiUrl = (window.BT_CONFIG && window.BT_CONFIG.API_BASE_URL) || "";
+        const reqUrl = typeof input === "string" ? input : (input && input.url) || "";
+        const isApiCall = Boolean(apiUrl && reqUrl.indexOf(apiUrl) === 0);
+        const reqId = isApiCall ? `fetch_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` : null;
+        if (reqId) {
+          BT_UI.setRequestLoading(reqId, true);
+        }
         try {
-          return await origRequest(action, payload);
+          return await origFetch(input, init);
         } finally {
-          BT_UI.setRequestLoading(reqId, false);
-          document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
-            BT_UI.setButtonLoading(btn, false);
-          });
+          if (reqId) {
+            BT_UI.setRequestLoading(reqId, false);
+          }
         }
       };
+    }
+
+    if (typeof BT_API !== "undefined" && BT_API) {
+      if (typeof BT_API.request === "function" && !BT_API._btWrappedRequest) {
+        const origRequest = BT_API.request.bind(BT_API);
+        BT_API._btWrappedRequest = true;
+        BT_API.request = async (action, payload = {}) => {
+          const reqId = `api_${action}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          BT_UI.setRequestLoading(reqId, true);
+          try {
+            return await origRequest(action, payload);
+          } finally {
+            BT_UI.setRequestLoading(reqId, false);
+            document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
+              BT_UI.setButtonLoading(btn, false);
+            });
+          }
+        };
+      }
     }
   },
 
@@ -874,9 +914,7 @@ const BT_UI = {
 };
 
 const _btEnsureBridge = () => {
-  if (typeof BT_API !== "undefined" && BT_API) {
-    BT_UI.bindApiLoadingBridge();
-  }
+  BT_UI.bindApiLoadingBridge();
 };
 
 _btEnsureBridge();
