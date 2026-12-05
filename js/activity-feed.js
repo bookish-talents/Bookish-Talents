@@ -13,7 +13,11 @@ const BT_FEED = {
 
     document.querySelectorAll("[data-feed-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-feed-filter]").forEach((b) => b.classList.remove("btn-lime"));
+        document.querySelectorAll("[data-feed-filter]").forEach((b) => {
+          b.classList.remove("btn-lime");
+          b.classList.add("btn-white");
+        });
+        btn.classList.remove("btn-white");
         btn.classList.add("btn-lime");
         this.filter = btn.dataset.feedFilter;
         this.visibleCount = this.pageSize;
@@ -68,7 +72,7 @@ const BT_FEED = {
     container.innerHTML = slice.map((entry) => {
       const img = BT_UI.escapeHtml(entry.ImageURL || "https://placehold.co/260x260/E4D3FF/292929?text=Bookish+Talents");
       const link = this.getLink(entry);
-      const badgeLabel = entry.ActivityType.replace(/_/g, " ");
+      const badgeLabel = String(entry.ActivityType || "").replace(/_/g, " ");
       const canSave = entry.ItemType === "Premade" || entry.ItemType === "Service";
 
       return `
