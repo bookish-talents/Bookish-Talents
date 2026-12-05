@@ -30,6 +30,88 @@ const BT_ADMIN = {
     sortOrder: "newest"
   },
 
+  getDefaultPlatformSettings() {
+    const cfg = window.BT_CONFIG || {};
+    const cPlans = cfg.CREATOR_PLANS || {};
+    const aPlans = cfg.AUTHOR_PLANS || {};
+
+    return {
+      creatorApplicationsOpen: true,
+      authorApplicationsOpen: true,
+      slots: {
+        creator: {
+          Free: {
+            premade: "unlimited",
+            service: (cPlans.Free && cPlans.Free.maxActiveServices) ?? 5,
+            bidding: (cPlans.Free && cPlans.Free.monthlyBidAllowance) ?? 10
+          },
+          Super: {
+            premade: "unlimited",
+            service: (cPlans.Super && cPlans.Super.maxActiveServices) ?? 10,
+            bidding: (cPlans.Super && cPlans.Super.monthlyBidAllowance) ?? 30
+          },
+          Master: {
+            premade: "unlimited",
+            service: (cPlans.Master && cPlans.Master.maxActiveServices) ?? 30,
+            bidding: (cPlans.Master && cPlans.Master.monthlyBidAllowance) ?? 50
+          }
+        },
+        author: {
+          Free: {
+            project: (aPlans.Free && aPlans.Free.monthlyProjectAllowance) ?? 3
+          },
+          Pro: {
+            project: (aPlans.Pro && aPlans.Pro.monthlyProjectAllowance) ?? 10
+          }
+        }
+      },
+      tiers: {
+        creator: {
+          Free: {
+            monthlyPrice: (cPlans.Free && cPlans.Free.monthlyPrice) ?? 0,
+            yearlyPrice: (cPlans.Free && cPlans.Free.yearlyPrice) ?? 0,
+            features: ["Unlimited premades", "Up to 5 active services", "10 project bids/month"]
+          },
+          Super: {
+            monthlyPrice: (cPlans.Super && cPlans.Super.monthlyPrice) ?? 6,
+            yearlyPrice: (cPlans.Super && cPlans.Super.yearlyPrice) ?? 60,
+            features: ["Unlimited premades", "Up to 10 active services", "Eligible for profile verification", "30 project bids/month"]
+          },
+          Master: {
+            monthlyPrice: (cPlans.Master && cPlans.Master.monthlyPrice) ?? 12,
+            yearlyPrice: (cPlans.Master && cPlans.Master.yearlyPrice) ?? 120,
+            features: ["Priority directory placement", "Up to 30 active services", "External links visible to Free Authors", "50 project bids/month"]
+          }
+        },
+        author: {
+          Free: {
+            monthlyPrice: (aPlans.Free && aPlans.Free.monthlyPrice) ?? 0,
+            yearlyPrice: (aPlans.Free && aPlans.Free.yearlyPrice) ?? 0,
+            features: ["Browse premades & services", "Direct messaging with creators", "Up to 3 projects/month"]
+          },
+          Pro: {
+            monthlyPrice: (aPlans.Pro && aPlans.Pro.monthlyPrice) ?? 10,
+            yearlyPrice: (aPlans.Pro && aPlans.Pro.yearlyPrice) ?? 99,
+            features: ["Full creator directory & external links", "Up to 10 projects/month", "Priority discovery tools"]
+          }
+        }
+      }
+    };
+  },
+
+  activateSection(secId) {
+    if (!secId) return;
+    const targetSec = document.getElementById(`sec-${secId}`);
+    if (!targetSec) return;
+
+    document.querySelectorAll(".sidebar-nav-btn[data-sec]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.sec === secId);
+    });
+    document.querySelectorAll(".dash-section").forEach((s) => {
+      s.classList.toggle("active", s.id === `sec-${secId}`);
+    });
+  },
+
   async init() {
     const session = BT_API.getSession();
     if (!session || session.role !== "Admin") {
@@ -39,10 +121,22 @@ const BT_ADMIN = {
 
     document.querySelectorAll(".sidebar-nav-btn[data-sec]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".sidebar-nav-btn[data-sec]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelectorAll(".dash-section").forEach((s) => s.classList.toggle("active", s.id === `sec-${btn.dataset.sec}`));
+        this.activateSection(btn.dataset.sec);
       });
+    });
+
+    if (window.location.hash) {
+      const hashSec = window.location.hash.replace(/^#/, "").replace(/^sec-/, "");
+      if (document.getElementById(`sec-${hashSec}`)) {
+        this.activateSection(hashSec);
+      }
+    }
+
+    window.addEventListener("hashchange", () => {
+      const hashSec = window.location.hash.replace(/^#/, "").replace(/^sec-/, "");
+      if (document.getElementById(`sec-${hashSec}`)) {
+        this.activateSection(hashSec);
+      }
     });
 
     document.getElementById("admin-logout-btn").addEventListener("click", async (e) => {
@@ -83,9 +177,217 @@ const BT_ADMIN = {
       });
     }
 
+    this.bindSettingsControls();
     this.bindApplicationModal();
     this.bindApplicationFilterControls();
     await this.refresh();
+  },
+
+  normalizeSlotValue(val, fallback = "unlimited") {
+    if (val === undefined || val === null || String(val).trim() === "") {
+      return fallback;
+    }
+    const str = String(val).trim();
+    if (/^unlimited$/i.test(str) || str === "-1") {
+      return "unlimited";
+    }
+    const num = Number(str);
+    if (!Number.isNaN(num) && num >= 0) {
+      return num;
+    }
+    return fallback;
+  },
+
+  populateSettingsForm(settingsData) {
+    const defs = this.getDefaultPlatformSettings();
+    const s = settingsData || defs;
+    const slots = s.slots || defs.slots;
+    const cSlots = (slots && slots.creator) || defs.slots.creator;
+    const aSlots = (slots && slots.author) || defs.slots.author;
+
+    const tiers = s.tiers || defs.tiers;
+    const cTiers = (tiers && tiers.creator) || defs.tiers.creator;
+    const aTiers = (tiers && tiers.author) || defs.tiers.author;
+
+    const creatorAppsSelect = document.getElementById("setting-creator-apps-status");
+    const authorAppsSelect = document.getElementById("setting-author-apps-status");
+    if (creatorAppsSelect) {
+      creatorAppsSelect.value = s.creatorApplicationsOpen === false || String(s.creatorApplicationsOpen) === "false" ? "false" : "true";
+    }
+    if (authorAppsSelect) {
+      authorAppsSelect.value = s.authorApplicationsOpen === false || String(s.authorApplicationsOpen) === "false" ? "false" : "true";
+    }
+
+    const setVal = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.value = v ?? "";
+    };
+
+    // Creator slots (Premades default to unlimited across all tiers)
+    setVal("slot-premade-creator-free", this.normalizeSlotValue(cSlots.Free && cSlots.Free.premade, "unlimited"));
+    setVal("slot-premade-creator-super", this.normalizeSlotValue(cSlots.Super && cSlots.Super.premade, "unlimited"));
+    setVal("slot-premade-creator-master", this.normalizeSlotValue(cSlots.Master && cSlots.Master.premade, "unlimited"));
+
+    setVal("slot-service-creator-free", (cSlots.Free && cSlots.Free.service) ?? 5);
+    setVal("slot-service-creator-super", (cSlots.Super && cSlots.Super.service) ?? 10);
+    setVal("slot-service-creator-master", (cSlots.Master && cSlots.Master.service) ?? 30);
+
+    setVal("slot-bid-creator-free", (cSlots.Free && cSlots.Free.bidding) ?? 10);
+    setVal("slot-bid-creator-super", (cSlots.Super && cSlots.Super.bidding) ?? 30);
+    setVal("slot-bid-creator-master", (cSlots.Master && cSlots.Master.bidding) ?? 50);
+
+    // Author project slots
+    setVal("slot-project-author-free", (aSlots.Free && aSlots.Free.project) ?? 3);
+    setVal("slot-project-author-pro", (aSlots.Pro && aSlots.Pro.project) ?? 10);
+
+    // Pricing & features
+    const setTier = (prefix, tierObj, defTier) => {
+      const t = Object.assign({}, defTier, tierObj || {});
+      setVal(`price-${prefix}-m`, t.monthlyPrice ?? 0);
+      setVal(`price-${prefix}-y`, t.yearlyPrice ?? 0);
+      const featText = Array.isArray(t.features) ? t.features.join("\n") : String(t.features || "");
+      setVal(`features-${prefix}`, featText);
+    };
+
+    setTier("creator-free", cTiers.Free, defs.tiers.creator.Free);
+    setTier("creator-super", cTiers.Super, defs.tiers.creator.Super);
+    setTier("creator-master", cTiers.Master, defs.tiers.creator.Master);
+    setTier("author-free", aTiers.Free, defs.tiers.author.Free);
+    setTier("author-pro", aTiers.Pro, defs.tiers.author.Pro);
+  },
+
+  collectSettingsFromForm() {
+    const getVal = (id, fallback = "") => {
+      const el = document.getElementById(id);
+      return el ? el.value : fallback;
+    };
+    const getNum = (id, fallback = 0) => {
+      const n = Number(getVal(id, fallback));
+      return Number.isNaN(n) ? fallback : n;
+    };
+    const getFeatures = (id, fallbackArr) => {
+      const raw = String(getVal(id, ""));
+      const lines = raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      return lines.length ? lines : fallbackArr;
+    };
+
+    const defs = this.getDefaultPlatformSettings();
+
+    return {
+      creatorApplicationsOpen: getVal("setting-creator-apps-status", "true") === "true",
+      authorApplicationsOpen: getVal("setting-author-apps-status", "true") === "true",
+      slots: {
+        creator: {
+          Free: {
+            premade: this.normalizeSlotValue(getVal("slot-premade-creator-free", "unlimited"), "unlimited"),
+            service: this.normalizeSlotValue(getVal("slot-service-creator-free", "5"), 5),
+            bidding: this.normalizeSlotValue(getVal("slot-bid-creator-free", "10"), 10)
+          },
+          Super: {
+            premade: this.normalizeSlotValue(getVal("slot-premade-creator-super", "unlimited"), "unlimited"),
+            service: this.normalizeSlotValue(getVal("slot-service-creator-super", "10"), 10),
+            bidding: this.normalizeSlotValue(getVal("slot-bid-creator-super", "30"), 30)
+          },
+          Master: {
+            premade: this.normalizeSlotValue(getVal("slot-premade-creator-master", "unlimited"), "unlimited"),
+            service: this.normalizeSlotValue(getVal("slot-service-creator-master", "30"), 30),
+            bidding: this.normalizeSlotValue(getVal("slot-bid-creator-master", "50"), 50)
+          }
+        },
+        author: {
+          Free: {
+            project: this.normalizeSlotValue(getVal("slot-project-author-free", "3"), 3)
+          },
+          Pro: {
+            project: this.normalizeSlotValue(getVal("slot-project-author-pro", "10"), 10)
+          }
+        }
+      },
+      tiers: {
+        creator: {
+          Free: {
+            monthlyPrice: getNum("price-creator-free-m", 0),
+            yearlyPrice: getNum("price-creator-free-y", 0),
+            features: getFeatures("features-creator-free", defs.tiers.creator.Free.features)
+          },
+          Super: {
+            monthlyPrice: getNum("price-creator-super-m", 6),
+            yearlyPrice: getNum("price-creator-super-y", 60),
+            features: getFeatures("features-creator-super", defs.tiers.creator.Super.features)
+          },
+          Master: {
+            monthlyPrice: getNum("price-creator-master-m", 12),
+            yearlyPrice: getNum("price-creator-master-y", 120),
+            features: getFeatures("features-creator-master", defs.tiers.creator.Master.features)
+          }
+        },
+        author: {
+          Free: {
+            monthlyPrice: getNum("price-author-free-m", 0),
+            yearlyPrice: getNum("price-author-free-y", 0),
+            features: getFeatures("features-author-free", defs.tiers.author.Free.features)
+          },
+          Pro: {
+            monthlyPrice: getNum("price-author-pro-m", 10),
+            yearlyPrice: getNum("price-author-pro-y", 99),
+            features: getFeatures("features-author-pro", defs.tiers.author.Pro.features)
+          }
+        }
+      }
+    };
+  },
+
+  bindSettingsControls() {
+    const settingsForm = document.getElementById("admin-platform-settings-form");
+    const resetDefaultsBtn = document.getElementById("reset-admin-settings-defaults-btn");
+    const passwordForm = document.getElementById("admin-password-form");
+
+    if (resetDefaultsBtn) {
+      resetDefaultsBtn.addEventListener("click", () => {
+        this.populateSettingsForm(this.getDefaultPlatformSettings());
+        BT_UI.toast("Default values loaded into form. Click Save Admin Settings to apply.");
+      });
+    }
+
+    if (settingsForm) {
+      settingsForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("save-admin-settings-btn");
+        const payload = this.collectSettingsFromForm();
+
+        await withButtonLoading(btn, "Saving...", async () => {
+          try {
+            await BT_API.request("updateAdminSettings", { settings: payload });
+            if (this.state) {
+              this.state.settings = payload;
+            }
+            BT_UI.toast("Admin settings saved.");
+            await this.refresh();
+          } catch (err) {
+            BT_UI.toast(err.message);
+          }
+        });
+      });
+    }
+
+    if (passwordForm) {
+      passwordForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("admin-password-submit-btn");
+        const currentPassword = passwordForm.querySelector("[name='currentPassword']").value;
+        const newPassword = passwordForm.querySelector("[name='newPassword']").value;
+
+        await withButtonLoading(btn, "Updating...", async () => {
+          try {
+            await BT_API.request("changePassword", { currentPassword, newPassword });
+            passwordForm.reset();
+            BT_UI.toast("Admin password updated.");
+          } catch (err) {
+            BT_UI.toast(err.message);
+          }
+        });
+      });
+    }
   },
 
   hasActiveAppFilters() {
@@ -378,6 +680,7 @@ const BT_ADMIN = {
     try {
       const data = await BT_API.request("getAdminDashboard", {});
       this.state = data;
+      this.populateSettingsForm((data && (data.settings || data.platformSettings)) || this.getDefaultPlatformSettings());
       this.syncApplicationDateBounds();
       this.syncFilterPanelState();
       this.renderOverview();
@@ -395,6 +698,7 @@ const BT_ADMIN = {
       this.renderLog();
     } catch (err) {
       BT_UI.toast(err.message);
+      this.populateSettingsForm(this.getDefaultPlatformSettings());
     }
   },
 
@@ -505,6 +809,10 @@ const BT_ADMIN = {
   },
 
   getCreatorServiceCap(tier) {
+    const cfgSlots = this.state && this.state.settings && this.state.settings.slots && this.state.settings.slots.creator;
+    if (cfgSlots && cfgSlots[tier] && cfgSlots[tier].service !== undefined) {
+      return cfgSlots[tier].service;
+    }
     if (tier === "Master") return 30;
     if (tier === "Super") return 10;
     return 5;
@@ -528,7 +836,7 @@ const BT_ADMIN = {
             <small>Account: ${BT_UI.escapeHtml(c.AccountStatus)}</small>${expText}
           </td>
           <td>
-            Active Services Limit: <strong>${cap}</strong> (Premades: Unlimited)<br>
+            Active Services Limit: <strong>${BT_UI.escapeHtml(String(cap))}</strong> (Premades: Unlimited)<br>
             <small>Legacy Bonus: ${c.ManualBonusSlots || 0}</small>
           </td>
           <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
