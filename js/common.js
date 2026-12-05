@@ -68,12 +68,12 @@ const BT_UI = {
     `;
   },
 
-  ensureButterflyLoader() {
-    if (!document.getElementById("bt-butterfly-loader-style") && document.head) {
+  ensureLoaderOverlay() {
+    if (!document.getElementById("bt-loader-overlay-style") && document.head) {
       const style = document.createElement("style");
-      style.id = "bt-butterfly-loader-style";
+      style.id = "bt-loader-overlay-style";
       style.textContent = `
-        #bt-butterfly-loader {
+        #bt-top-loader {
           position: fixed;
           inset: 0;
           width: 100vw;
@@ -84,94 +84,90 @@ const BT_UI = {
           background: rgba(255, 255, 255, 0.2);
           backdrop-filter: blur(3px);
           -webkit-backdrop-filter: blur(3px);
-          z-index: 9999;
+          z-index: 4000;
           pointer-events: none;
         }
-        #bt-butterfly-loader.active {
+        #bt-top-loader.active {
           display: flex;
         }
-        .bt-hearts-orbit {
-          position: relative;
+        .bt-bird-flight {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          animation: btBirdFlyPath 2.6s ease-in-out infinite;
+        }
+        .bt-bird-svg {
           width: 104px;
           height: 104px;
-          animation: btHeartsSpin 1.9s linear infinite;
+          overflow: visible;
+          filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.14));
         }
-        .bt-heart-node {
-          position: absolute;
-          inset: 0;
-          display: flex;
-          align-items: flex-start;
-          justify-content: center;
+        .bt-bird-wing-flap {
+          transform-box: fill-box;
+          transform-origin: 18% 85%;
+          animation: btWingFlapMotion 0.36s ease-in-out infinite alternate;
         }
-        .bt-heart-node--1 { transform: rotate(0deg); }
-        .bt-heart-node--2 { transform: rotate(90deg); }
-        .bt-heart-node--3 { transform: rotate(180deg); }
-        .bt-heart-node--4 { transform: rotate(270deg); }
-
-        .bt-heart-svg {
-          width: 24px;
-          height: 24px;
-          filter: drop-shadow(2px 2px 0 #292929);
-          animation: btHeartPulse 0.95s ease-in-out infinite alternate;
+        @keyframes btWingFlapMotion {
+          0% { transform: rotate(16deg) translateY(2px); }
+          50% { transform: rotate(-6deg) translateY(-2px); }
+          100% { transform: rotate(-32deg) translateY(-6px); }
         }
-        @keyframes btHeartsSpin {
-          to { transform: rotate(360deg); }
-        }
-        @keyframes btHeartPulse {
-          0% { transform: scale(0.92); }
-          100% { transform: scale(1.1); }
+        @keyframes btBirdFlyPath {
+          0%, 100% { transform: translate(-14px, 4px) rotate(-2deg); }
+          25% { transform: translate(-2px, -10px) rotate(2deg); }
+          50% { transform: translate(12px, -4px) rotate(1deg); }
+          75% { transform: translate(0px, 8px) rotate(-2deg); }
         }
       `;
       document.head.appendChild(style);
     }
 
-    const heartSvg = (fill) => `
-      <svg class="bt-heart-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M12 20.5 C12 20.5 3 14.3 3 8.2 C3 5.3 5.3 3 8.1 3 C9.9 3 11.4 3.9 12 5.3 C12.6 3.9 14.1 3 15.9 3 C18.7 3 21 5.3 21 8.2 C21 14.3 12 20.5 12 20.5 Z"
-          fill="${fill}"
-          stroke="#292929"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-      </svg>
-    `;
-
-    let overlay = document.getElementById("bt-butterfly-loader");
-    if (!overlay && document.body) {
-      overlay = document.createElement("div");
-      overlay.id = "bt-butterfly-loader";
-      overlay.setAttribute("aria-hidden", "true");
-      overlay.innerHTML = `
-        <div class="bt-hearts-orbit">
-          <div class="bt-heart-node bt-heart-node--1">${heartSvg("#FFB9D5")}</div>
-          <div class="bt-heart-node bt-heart-node--2">${heartSvg("#E4D3FF")}</div>
-          <div class="bt-heart-node bt-heart-node--3">${heartSvg("#C8F0EF")}</div>
-          <div class="bt-heart-node bt-heart-node--4">${heartSvg("#DDF404")}</div>
+    let topLoader = document.getElementById("bt-top-loader");
+    if (!topLoader && document.body) {
+      topLoader = document.createElement("div");
+      topLoader.id = "bt-top-loader";
+      topLoader.setAttribute("aria-hidden", "true");
+      topLoader.innerHTML = `
+        <div class="bt-bird-flight">
+          <svg class="bt-bird-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M14 54 L23 50 C22 40, 31 33, 42 35 C53 37, 59 48, 60 61 L55 61 C53 50, 47 43, 39 42 C32 41, 28 46, 29 53 L14 54 Z"
+              fill="#C7B6F5"
+            />
+            <path
+              d="M60 61 L64 89 L56 83 L42 93 L47 78 L39 73 L55 61 Z"
+              fill="#FF98C2"
+            />
+            <line x1="60" y1="61" x2="48" y2="83" stroke="#FFFDF7" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="53" cy="74" r="2.6" fill="#FFFDF7" />
+            <g class="bt-bird-wing-flap">
+              <path
+                d="M60 61 C61 36, 77 18, 104 12 C98 25, 95 36, 96 45 L77 52 L98 49 C98 58, 96 66, 93 73 C80 70, 69 66, 60 61 Z"
+                fill="#97E5E2"
+              />
+            </g>
+          </svg>
         </div>
       `;
-      document.body.appendChild(overlay);
+      document.body.appendChild(topLoader);
     }
-    return overlay;
+    return topLoader;
   },
 
-  setLoadingOverlay(isLoading) {
-    const overlay = this.ensureButterflyLoader();
-    if (!overlay) return;
-    this._overlayCount = this._overlayCount || 0;
-    if (isLoading) {
-      this._overlayCount += 1;
-      overlay.classList.add("active");
-    } else {
-      this._overlayCount = Math.max(0, this._overlayCount - 1);
-      if (this._overlayCount === 0) {
-        overlay.classList.remove("active");
+  syncTopLoader(isApiLoading) {
+    const topLoader = this.ensureLoaderOverlay();
+    if (!topLoader) return;
+    if (typeof isApiLoading === "boolean") {
+      this._apiRequestCount = this._apiRequestCount || 0;
+      if (isApiLoading) {
+        this._apiRequestCount += 1;
+      } else {
+        this._apiRequestCount = Math.max(0, this._apiRequestCount - 1);
       }
     }
-  },
-
-  setTopLoader(isLoading) {
-    this.setLoadingOverlay(isLoading);
+    const anyButtonLoading = Boolean(document.querySelector(".btn.is-loading, button.is-loading"));
+    const anyApiLoading = (this._apiRequestCount || 0) > 0;
+    topLoader.classList.toggle("active", anyButtonLoading || anyApiLoading);
   },
 
   bindApiLoadingBridge() {
@@ -179,7 +175,7 @@ const BT_UI = {
     if (typeof BT_API !== "undefined" && BT_API) {
       this._apiBridgeBound = true;
       BT_API.setLoading = (isLoading) => {
-        this.setLoadingOverlay(isLoading);
+        this.syncTopLoader(Boolean(isLoading));
       };
     }
   },
@@ -187,78 +183,62 @@ const BT_UI = {
   setButtonLoading(btn, isLoading, loadingText = "") {
     if (!btn) return;
     if (isLoading) {
-      if (btn.dataset.btOrigDisabled === undefined) {
+      if (btn.dataset.btOrigHtml === undefined) {
+        btn.dataset.btOrigHtml = btn.innerHTML;
         btn.dataset.btOrigDisabled = btn.disabled ? "1" : "0";
-        btn.dataset.btOrigText = btn.textContent;
       }
+      btn.classList.add("is-loading");
       btn.disabled = true;
       btn.setAttribute("aria-busy", "true");
       if (loadingText) {
         btn.textContent = loadingText;
       }
     } else {
+      btn.classList.remove("is-loading");
       btn.removeAttribute("aria-busy");
-      if (btn.dataset.btOrigDisabled !== undefined) {
-        if (loadingText && btn.dataset.btOrigText !== undefined) {
-          btn.textContent = btn.dataset.btOrigText;
-        }
+      if (btn.dataset.btOrigHtml !== undefined) {
+        btn.innerHTML = btn.dataset.btOrigHtml;
         btn.disabled = btn.dataset.btOrigDisabled === "1";
+        delete btn.dataset.btOrigHtml;
         delete btn.dataset.btOrigDisabled;
-        delete btn.dataset.btOrigText;
       } else {
         btn.disabled = false;
       }
     }
-  },
-
-  clearLoadingStates() {
-    document.querySelectorAll("button[aria-busy='true'], .btn[aria-busy='true']").forEach((btn) => {
-      this.setButtonLoading(btn, false);
-    });
-    this._overlayCount = 0;
-    const overlay = document.getElementById("bt-butterfly-loader");
-    if (overlay) {
-      overlay.classList.remove("active");
-    }
+    this.syncTopLoader();
   },
 
   clearAllButtonLoading() {
-    this.clearLoadingStates();
+    document.querySelectorAll(".btn.is-loading, button.is-loading").forEach((btn) => {
+      this.setButtonLoading(btn, false);
+    });
+    this._apiRequestCount = 0;
+    this.syncTopLoader();
   },
 
   async runWithLoading(btn, fn, loadingText = "") {
     this.setButtonLoading(btn, true, loadingText);
-    this.setLoadingOverlay(true);
     try {
       return await fn();
     } finally {
       this.setButtonLoading(btn, false);
-      this.setLoadingOverlay(false);
     }
   },
 
   initGlobalButtonFeedback() {
-    if (this._loadingBound) return;
-    this._loadingBound = true;
+    if (this._buttonFeedbackBound) return;
+    this._buttonFeedbackBound = true;
 
     document.addEventListener(
       "click",
       (e) => {
-        const link = e.target.closest("a[href]");
-        if (link && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-          const href = link.getAttribute("href") || "";
-          const target = link.getAttribute("target") || "";
-          if (
-            href &&
-            !href.startsWith("#") &&
-            !href.startsWith("mailto:") &&
-            !href.startsWith("tel:") &&
-            !href.startsWith("javascript:") &&
-            target !== "_blank"
-          ) {
-            this.setLoadingOverlay(true);
-          }
-        }
+        const btn = e.target.closest("button, .btn");
+        if (!btn || btn.disabled) return;
+        const type = (btn.getAttribute("type") || "").toLowerCase();
+        if (type === "submit" && btn.closest("form")) return;
+        if (btn.classList.contains("is-loading")) return;
+
+        this.setButtonLoading(btn, true);
       },
       true
     );
@@ -271,20 +251,15 @@ const BT_UI = {
         const submitBtn =
           (e.submitter && e.submitter.closest("button, .btn")) ||
           form.querySelector("button[type='submit'], input[type='submit'], .btn");
-        if (submitBtn) {
-          this.setButtonLoading(submitBtn, true);
-        }
-        this.setLoadingOverlay(true);
+        if (!submitBtn) return;
+
+        this.setButtonLoading(submitBtn, true);
       },
       true
     );
 
-    window.addEventListener("beforeunload", () => {
-      this.setLoadingOverlay(true);
-    });
-
     window.addEventListener("pageshow", () => {
-      this.clearLoadingStates();
+      this.clearAllButtonLoading();
     });
   },
 
@@ -374,6 +349,9 @@ const BT_UI = {
 
   renderExploreDropdown(currentPath, includeAllProjects = false) {
     const explorePages = ["browse.html", "services.html", "creators.html"];
+    if (includeAllProjects) {
+      explorePages.push("projects.html");
+    }
     const items = [
       { label: "Premades", href: "browse.html", active: currentPath === "browse.html" },
       { label: "Services", href: "services.html", active: currentPath === "services.html" },
@@ -447,7 +425,7 @@ const BT_UI = {
     } else if (role === "Admin") {
       navItemsHtml = `
         <li><a href="index.html" class="${isHome ? "active" : ""}">Home</a></li>
-        ${this.renderExploreDropdown(currentPath, false)}
+        ${this.renderExploreDropdown(currentPath, true)}
         <li><a href="projects.html" class="${currentPath === "projects.html" ? "active" : ""}">Find Projects</a></li>
         ${aboutDropdownHtml}
         ${this.renderAccountDropdown("admin-dashboard.html", currentPath === "admin-dashboard.html")}
@@ -854,13 +832,9 @@ const BT_UI = {
 
 BT_UI.bindApiLoadingBridge();
 
-if (document.body) {
-  BT_UI.ensureButterflyLoader();
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   BT_UI.bindApiLoadingBridge();
-  BT_UI.ensureButterflyLoader();
+  BT_UI.ensureLoaderOverlay();
   BT_UI.applyFavicon();
   BT_UI.initGlobalButtonFeedback();
   BT_UI.renderNavbar();
