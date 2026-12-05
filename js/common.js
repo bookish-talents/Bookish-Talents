@@ -90,40 +90,30 @@ const BT_UI = {
         #bt-butterfly-loader.active {
           display: flex;
         }
-        .bt-butterfly-flight {
+        .bt-bird-flight {
           display: flex;
-          flex-direction: column;
           align-items: center;
-          gap: 0.5rem;
-          animation: btButterflyFloat 2.8s ease-in-out infinite;
+          justify-content: center;
+          animation: btBirdGlide 2.4s ease-in-out infinite;
         }
-        .bt-butterfly-svg {
-          width: 84px;
-          height: 84px;
+        .bt-bird-svg {
+          width: 88px;
+          height: 88px;
           overflow: visible;
           filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.14));
         }
-        .bt-wing-left {
-          transform-origin: 50px 44px;
-          animation: btFlapLeft 0.42s ease-in-out infinite alternate;
+        .bt-bird-wing {
+          transform-box: fill-box;
+          transform-origin: 50% 80%;
+          animation: btBirdWingFlap 0.45s ease-in-out infinite alternate;
         }
-        .bt-wing-right {
-          transform-origin: 50px 44px;
-          animation: btFlapRight 0.42s ease-in-out infinite alternate;
+        @keyframes btBirdWingFlap {
+          0% { transform: rotate(-10deg); }
+          100% { transform: rotate(22deg); }
         }
-        @keyframes btFlapLeft {
-          0% { transform: rotateY(0deg) rotate(-4deg); }
-          100% { transform: rotateY(58deg) rotate(6deg); }
-        }
-        @keyframes btFlapRight {
-          0% { transform: rotateY(0deg) rotate(4deg); }
-          100% { transform: rotateY(-58deg) rotate(-6deg); }
-        }
-        @keyframes btButterflyFloat {
+        @keyframes btBirdGlide {
           0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
-          25% { transform: translate(10px, -9px) rotate(3deg); }
-          50% { transform: translate(0px, -14px) rotate(0deg); }
-          75% { transform: translate(-10px, -7px) rotate(-3deg); }
+          50% { transform: translate(8px, -10px) rotate(2deg); }
         }
       `;
       document.head.appendChild(style);
@@ -135,40 +125,36 @@ const BT_UI = {
       overlay.id = "bt-butterfly-loader";
       overlay.setAttribute("aria-hidden", "true");
       overlay.innerHTML = `
-        <div class="bt-butterfly-flight">
-          <svg class="bt-butterfly-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <div class="bt-bird-flight">
+          <svg id="bt-bird-loader-svg" class="bt-bird-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="btPastelRainbowUpper" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFB5D8" />
-                <stop offset="25%" stop-color="#FFE39F" />
-                <stop offset="50%" stop-color="#E2FF9E" />
-                <stop offset="75%" stop-color="#A8F5F2" />
-                <stop offset="100%" stop-color="#DEC9FF" />
+              <linearGradient id="btBirdBodyTint" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFB9D5" />
+                <stop offset="50%" stop-color="#E4D3FF" />
+                <stop offset="100%" stop-color="#C8F0EF" />
               </linearGradient>
-              <linearGradient id="btPastelRainbowLower" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#DEC9FF" />
-                <stop offset="35%" stop-color="#A8F5F2" />
-                <stop offset="70%" stop-color="#FFE39F" />
-                <stop offset="100%" stop-color="#FFB5D8" />
+              <linearGradient id="btBirdWingTint" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#C8F0EF" />
+                <stop offset="50%" stop-color="#DDF404" />
+                <stop offset="100%" stop-color="#FFB9D5" />
               </linearGradient>
             </defs>
 
-            <g class="bt-wing-left">
-              <path d="M48 42 C32 14, 8 16, 12 38 C14 49, 32 50, 48 45 Z" fill="url(#btPastelRainbowUpper)" stroke="#292929" stroke-width="2" />
-              <path d="M48 46 C30 47, 16 58, 22 72 C27 82, 43 74, 48 54 Z" fill="url(#btPastelRainbowLower)" stroke="#292929" stroke-width="2" />
-              <circle cx="24" cy="32" r="3.5" fill="#FFFDF7" opacity="0.85" />
+            <path d="M28 52 L10 44 L14 53 L8 58 L28 57 Z" fill="url(#btBirdBodyTint)" stroke="#292929" stroke-width="2" stroke-linejoin="round" />
+
+            <path d="M28 52 C32 38, 48 34, 62 36 C70 37, 75 32, 78 36 C81 40, 77 45, 72 47 C70 58, 56 66, 40 64 C32 63, 27 58, 28 52 Z" fill="url(#btBirdBodyTint)" stroke="#292929" stroke-width="2" stroke-linejoin="round" />
+
+            <path d="M77 37 L91 41 L77 44 Z" fill="#DDF404" stroke="#292929" stroke-width="2" stroke-linejoin="round" />
+
+            <circle cx="71" cy="39" r="2.3" fill="#292929" />
+            <circle cx="71.7" cy="38.2" r="0.8" fill="#FFFDF7" />
+
+            <g class="bt-bird-wing">
+              <path d="M40 46 C34 30, 50 22, 62 34 C65 38, 58 48, 44 50 Z" fill="url(#btBirdWingTint)" stroke="#292929" stroke-width="2" stroke-linejoin="round" />
             </g>
 
-            <g class="bt-wing-right">
-              <path d="M52 42 C68 14, 92 16, 88 38 C86 49, 68 50, 52 45 Z" fill="url(#btPastelRainbowUpper)" stroke="#292929" stroke-width="2" />
-              <path d="M52 46 C70 47, 84 58, 78 72 C73 82, 57 74, 52 54 Z" fill="url(#btPastelRainbowLower)" stroke="#292929" stroke-width="2" />
-              <circle cx="76" cy="32" r="3.5" fill="#FFFDF7" opacity="0.85" />
-            </g>
-
-            <rect x="47.5" y="30" width="5" height="34" rx="2.5" fill="#292929" />
-            <circle cx="50" cy="28" r="3.2" fill="#292929" />
-            <path d="M48.5 25 C44 17, 38 15, 35 17" fill="none" stroke="#292929" stroke-width="2" stroke-linecap="round" />
-            <path d="M51.5 25 C56 17, 62 15, 65 17" fill="none" stroke="#292929" stroke-width="2" stroke-linecap="round" />
+            <path d="M46 64 L44 72 M44 72 L40 74 M44 72 L46 75" stroke="#292929" stroke-width="2" stroke-linecap="round" fill="none" />
+            <path d="M54 63 L55 71 M55 71 L51 73 M55 71 L58 74" stroke="#292929" stroke-width="2" stroke-linecap="round" fill="none" />
           </svg>
         </div>
       `;
@@ -180,7 +166,16 @@ const BT_UI = {
   setLoadingOverlay(isLoading) {
     const overlay = this.ensureButterflyLoader();
     if (!overlay) return;
-    overlay.classList.toggle("active", Boolean(isLoading));
+    this._overlayCount = this._overlayCount || 0;
+    if (isLoading) {
+      this._overlayCount += 1;
+      overlay.classList.add("active");
+    } else {
+      this._overlayCount = Math.max(0, this._overlayCount - 1);
+      if (this._overlayCount === 0) {
+        overlay.classList.remove("active");
+      }
+    }
   },
 
   setTopLoader(isLoading) {
@@ -218,7 +213,11 @@ const BT_UI = {
     document.querySelectorAll("button[aria-busy='true'], .btn[aria-busy='true']").forEach((btn) => {
       this.setButtonLoading(btn, false);
     });
-    this.setLoadingOverlay(false);
+    this._overlayCount = 0;
+    const overlay = document.getElementById("bt-butterfly-loader");
+    if (overlay) {
+      overlay.classList.remove("active");
+    }
   },
 
   clearAllButtonLoading() {
