@@ -174,6 +174,16 @@ const BT_UI = {
     this.setLoadingOverlay(isLoading);
   },
 
+  bindApiLoadingBridge() {
+    if (this._apiBridgeBound) return;
+    if (typeof BT_API !== "undefined" && BT_API) {
+      this._apiBridgeBound = true;
+      BT_API.setLoading = (isLoading) => {
+        this.setLoadingOverlay(isLoading);
+      };
+    }
+  },
+
   setButtonLoading(btn, isLoading, loadingText = "") {
     if (!btn) return;
     if (isLoading) {
@@ -842,11 +852,14 @@ const BT_UI = {
   }
 };
 
+BT_UI.bindApiLoadingBridge();
+
 if (document.body) {
   BT_UI.ensureButterflyLoader();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  BT_UI.bindApiLoadingBridge();
   BT_UI.ensureButterflyLoader();
   BT_UI.applyFavicon();
   BT_UI.initGlobalButtonFeedback();
