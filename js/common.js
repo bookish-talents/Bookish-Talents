@@ -75,59 +75,39 @@ const BT_UI = {
     const style = document.createElement("style");
     style.id = "bt-combined-hearts-style";
     style.textContent = `
-      /* Inline Waving Hearts for Empty Grids & Tables */
+      /* Smooth Left-to-Right Heart Wave for Empty Grids & Tables */
       .bt-waving-hearts-placeholder {
         grid-column: 1 / -1;
         width: 100%;
-        min-height: 175px;
-        padding: 2.4rem 1.25rem;
+        min-height: 150px;
+        padding: 2.25rem 1.25rem;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 0.85rem;
       }
       .bt-waving-hearts-row {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.7rem;
+        gap: 0.72rem;
       }
       .bt-waving-heart-svg {
-        width: 30px;
-        height: 30px;
-        transform-origin: center 65%;
+        width: 28px;
+        height: 28px;
         filter: drop-shadow(2px 2px 0 #292929);
-        animation: btHeartWave 1.15s ease-in-out infinite;
+        animation: btSmoothLeftToRightWave 1.4s ease-in-out infinite;
       }
-      .bt-waving-heart-svg:nth-child(2) { animation-delay: 0.14s; }
-      .bt-waving-heart-svg:nth-child(3) { animation-delay: 0.28s; }
-      .bt-waving-heart-svg:nth-child(4) { animation-delay: 0.42s; }
-      .bt-waving-heart-svg:nth-child(5) { animation-delay: 0.56s; }
-      @keyframes btHeartWave {
+      .bt-waving-heart-svg:nth-child(2) { animation-delay: 0.16s; }
+      .bt-waving-heart-svg:nth-child(3) { animation-delay: 0.32s; }
+      .bt-waving-heart-svg:nth-child(4) { animation-delay: 0.48s; }
+      .bt-waving-heart-svg:nth-child(5) { animation-delay: 0.64s; }
+      @keyframes btSmoothLeftToRightWave {
         0%, 100% {
-          transform: translateY(5px) rotate(-14deg) scale(0.94);
-        }
-        25% {
-          transform: translateY(-7px) rotate(12deg) scale(1.08);
+          transform: translateY(5px) scale(0.96);
         }
         50% {
-          transform: translateY(2px) rotate(-10deg) scale(1.02);
+          transform: translateY(-7px) scale(1.06);
         }
-        75% {
-          transform: translateY(-8px) rotate(14deg) scale(1.1);
-        }
-      }
-      .bt-waving-hearts-caption {
-        font-family: var(--font-sans);
-        font-size: 0.92rem;
-        font-weight: 600;
-        color: #292929;
-        background: #E4D3FF;
-        border: 2px solid #292929;
-        border-radius: 999px;
-        padding: 0.25rem 0.9rem;
-        box-shadow: 2px 2px 0 #292929;
       }
 
       /* Full-Screen Rotating Hearts Overlay for Page Load, Navigation & Sign-In */
@@ -254,7 +234,6 @@ const BT_UI = {
     return `
       <div class="bt-waving-hearts-placeholder" data-bt-waving-hearts="1" role="status" aria-live="polite">
         <div class="bt-waving-hearts-row">${hearts}</div>
-        <div class="bt-waving-hearts-caption">Gathering bookish treasures...</div>
       </div>
     `;
   },
@@ -425,14 +404,14 @@ const BT_UI = {
         const submitBtn =
           (e.submitter && e.submitter.closest("button, .btn")) ||
           form.querySelector("button[type='submit'], input[type='submit'], .btn");
-        if (submitBtn) {
-          this.setButtonLoading(submitBtn, true);
-          setTimeout(() => {
-            if (submitBtn.classList.contains("is-loading")) {
-              this.setButtonLoading(submitBtn, false);
-            }
-          }, 4000);
-        }
+        if (!submitBtn) return;
+
+        this.setButtonLoading(submitBtn, true);
+        setTimeout(() => {
+          if (submitBtn.classList.contains("is-loading")) {
+            this.setButtonLoading(submitBtn, false);
+          }
+        }, 4000);
         this.setRotatingHearts(true, 5000);
       },
       true
