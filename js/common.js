@@ -5,7 +5,6 @@ const BT_UI = {
   FAVICON_URL: "assets/Bookish talents-favicon.svg",
   HEADER_LOGO_URL: "assets/Bookish talents-logo-header.svg",
   FOOTER_LOGO_URL: "assets/Bookish talents-logo-footer.svg",
-  LOADER_BIRD_URL: "assets/Bookish talents.svg",
 
   escapeHtml(str) {
     if (str === null || str === undefined) return "";
@@ -95,25 +94,29 @@ const BT_UI = {
           display: flex;
           align-items: center;
           justify-content: center;
-          animation: btBirdLogoGlide 2.2s ease-in-out infinite;
+          animation: btBirdFlyPath 2.6s ease-in-out infinite;
         }
-        .bt-bird-logo-img {
-          width: 96px;
-          height: auto;
-          max-height: 96px;
-          object-fit: contain;
+        .bt-bird-svg {
+          width: 104px;
+          height: 104px;
+          overflow: visible;
           filter: drop-shadow(0 6px 14px rgba(41, 41, 41, 0.14));
-          animation: btBirdLogoFlutter 0.65s ease-in-out infinite alternate;
         }
-        @keyframes btBirdLogoFlutter {
-          0% { transform: translateY(0px) rotate(-3deg) scale(1); }
-          100% { transform: translateY(-5px) rotate(3.5deg) scale(1.03); }
+        .bt-bird-wing-flap {
+          transform-box: fill-box;
+          transform-origin: 18% 85%;
+          animation: btWingFlapMotion 0.36s ease-in-out infinite alternate;
         }
-        @keyframes btBirdLogoGlide {
-          0%, 100% { transform: translate(0px, 0px); }
-          25% { transform: translate(10px, -8px); }
-          50% { transform: translate(0px, -13px); }
-          75% { transform: translate(-10px, -6px); }
+        @keyframes btWingFlapMotion {
+          0% { transform: rotate(16deg) translateY(2px); }
+          50% { transform: rotate(-6deg) translateY(-2px); }
+          100% { transform: rotate(-32deg) translateY(-6px); }
+        }
+        @keyframes btBirdFlyPath {
+          0%, 100% { transform: translate(-14px, 4px) rotate(-2deg); }
+          25% { transform: translate(-2px, -10px) rotate(2deg); }
+          50% { transform: translate(12px, -4px) rotate(1deg); }
+          75% { transform: translate(0px, 8px) rotate(-2deg); }
         }
       `;
       document.head.appendChild(style);
@@ -126,11 +129,29 @@ const BT_UI = {
       overlay.setAttribute("aria-hidden", "true");
       overlay.innerHTML = `
         <div class="bt-bird-flight">
-          <img
-            src="${this.escapeHtml(this.LOADER_BIRD_URL)}"
-            alt=""
-            class="bt-bird-logo-img"
-          />
+          <svg class="bt-bird-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <!-- Lavender bird head, neck & curve -->
+            <path
+              d="M14 54 L23 50 C22 40, 31 33, 42 35 C53 37, 59 48, 60 61 L55 61 C53 50, 47 43, 39 42 C32 41, 28 46, 29 53 L14 54 Z"
+              fill="#C7B6F5"
+            />
+
+            <!-- Pink fountain pen nib underneath -->
+            <path
+              d="M60 61 L64 89 L56 83 L42 93 L47 78 L39 73 L55 61 Z"
+              fill="#FF98C2"
+            />
+            <line x1="60" y1="61" x2="48" y2="83" stroke="#FFFDF7" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="53" cy="74" r="2.6" fill="#FFFDF7" />
+
+            <!-- Aqua flapping wing with feather slit -->
+            <g class="bt-bird-wing-flap">
+              <path
+                d="M60 61 C61 36, 77 18, 104 12 C98 25, 95 36, 96 45 L77 52 L98 49 C98 58, 96 66, 93 73 C80 70, 69 66, 60 61 Z"
+                fill="#97E5E2"
+              />
+            </g>
+          </svg>
         </div>
       `;
       document.body.appendChild(overlay);
