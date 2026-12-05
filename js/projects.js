@@ -66,7 +66,8 @@ const BT_PROJECTS = {
     const statusSelect = document.getElementById("project-status-filter");
 
     let debounceTimer = null;
-    if (searchInput) {
+    if (searchInput && !searchInput.dataset.bound) {
+      searchInput.dataset.bound = "1";
       searchInput.addEventListener("input", () => {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
@@ -76,14 +77,16 @@ const BT_PROJECTS = {
       });
     }
 
-    if (categorySelect) {
+    if (categorySelect && !categorySelect.dataset.bound) {
+      categorySelect.dataset.bound = "1";
       categorySelect.addEventListener("change", () => {
         this.filters.category = categorySelect.value;
         this.loadBoard();
       });
     }
 
-    if (statusSelect) {
+    if (statusSelect && !statusSelect.dataset.bound) {
+      statusSelect.dataset.bound = "1";
       statusSelect.addEventListener("change", () => {
         this.filters.status = statusSelect.value;
         this.loadBoard();
@@ -94,7 +97,8 @@ const BT_PROJECTS = {
   bindCreateProjectForm() {
     const form = document.getElementById("create-project-form");
     const submitBtn = document.getElementById("create-project-submit");
-    if (!form) return;
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = "1";
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -176,6 +180,7 @@ const BT_PROJECTS = {
 
     if (this.allowance.role === "Author") {
       const tierLabel = this.allowance.tier === "Pro" ? "Pro Author" : "Free Author";
+      const proLimit = Number(window.BT_CONFIG?.AUTHOR_PLANS?.Pro?.monthlyProjectAllowance ?? 10);
       banner.innerHTML = `
         <div>
           <span class="sticker-tag sticker-lime">${BT_UI.escapeHtml(tierLabel)}</span>
@@ -184,7 +189,7 @@ const BT_PROJECTS = {
         </div>
         ${
           this.allowance.tier !== "Pro"
-            ? `<a href="pricing.html" class="btn btn-sm btn-pink">Upgrade to Pro (10/mo)</a>`
+            ? `<a href="pricing.html" class="btn btn-sm btn-pink">Upgrade to Pro (${proLimit}/mo)</a>`
             : ""
         }
       `;
