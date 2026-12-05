@@ -16,11 +16,85 @@
         <div class="empty-state"><p>Loading creator profile...</p></div>
       </div>
     </section>
+
+    <!-- Modal: Add Premade (Self Profile) -->
+    <div id="add-premade-modal" class="modal-backdrop">
+      <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="margin:0;">Add New Premade</h3>
+          <button type="button" class="btn btn-sm btn-white" id="close-profile-premade-modal">Close</button>
+        </div>
+        <form id="profile-add-premade-form">
+          <div class="form-group"><label>Title *</label><input type="text" name="title" class="form-control" required /></div>
+          <div class="form-group"><label>Category *</label><select name="category" id="premade-category-select" class="form-control" required></select></div>
+          <div class="form-group"><label>Genre (Optional)</label><input type="text" name="genre" class="form-control" placeholder="e.g. Romantasy, Thriller" /></div>
+          <div class="form-group">
+            <label>Artwork Type *</label>
+            <select name="artOrigin" class="form-control" required>
+              <option value="Hand-illustrated">Hand-illustrated</option>
+              <option value="Uses stock art">Uses stock art</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Price (USD) *</label><input type="number" name="price" class="form-control" min="1" step="1" required /></div>
+          <div class="form-group"><label>Description *</label><textarea name="description" class="form-control" rows="4" required></textarea></div>
+          <div class="form-group"><label>Keywords</label><input type="text" name="keywords" class="form-control" placeholder="dragon, foil, dark academia" /></div>
+          <div class="form-group">
+            <label>Initial Availability</label>
+            <select name="availability" class="form-control">
+              <option value="Available">Available</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Upload Images (Up to 5)</label><input type="file" name="images" class="form-control" multiple accept="image/jpeg,image/png,image/webp" /></div>
+          <button type="submit" class="btn btn-pink">Submit Premade for Approval</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Add Service (Self Profile) -->
+    <div id="add-service-modal" class="modal-backdrop">
+      <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="margin:0;">Add New Bookish Service</h3>
+          <button type="button" class="btn btn-sm btn-white" id="close-profile-service-modal">Close</button>
+        </div>
+        <form id="profile-add-service-form">
+          <div class="form-group"><label>Service Title *</label><input type="text" name="title" class="form-control" required /></div>
+          <div class="form-group"><label>Category *</label><select name="category" id="service-category-select" class="form-control" required></select></div>
+          <div class="form-group"><label>Description *</label><textarea name="description" class="form-control" rows="3" required></textarea></div>
+          <div class="form-group"><label>What's Included &amp; Delivery Info *</label><textarea name="whatsIncluded" class="form-control" rows="3" required></textarea></div>
+          <div class="form-group">
+            <label>Pricing Format *</label>
+            <select name="pricingType" id="service-pricing-type" class="form-control" required>
+              <option value="Starting From">Starting From</option>
+              <option value="Fixed Price">Fixed Price</option>
+              <option value="Price Range">Price Range</option>
+            </select>
+          </div>
+          <div id="pricing-starting-fields">
+            <div class="form-group"><label>Starting Price (USD) *</label><input type="number" name="startingPrice" class="form-control" min="1" /></div>
+          </div>
+          <div id="pricing-fixed-fields" style="display:none;">
+            <div class="form-group"><label>Fixed Price (USD) *</label><input type="number" name="fixedPrice" class="form-control" min="1" /></div>
+            <div class="form-group"><label>What Price Applies To (e.g. "per character", "per page") *</label><input type="text" name="pricingUnit" class="form-control" /></div>
+          </div>
+          <div id="pricing-range-fields" style="display:none;">
+            <div class="form-group"><label>Minimum Price (USD) *</label><input type="number" name="minimumPrice" class="form-control" min="1" /></div>
+            <div class="form-group"><label>Maximum Price (USD) *</label><input type="number" name="maximumPrice" class="form-control" min="1" /></div>
+          </div>
+          <div class="form-group"><label>Optional Pricing Explanation</label><input type="text" name="pricingDescription" class="form-control" placeholder="e.g. Final quote depends on word count" /></div>
+          <div class="form-group"><label>Keywords</label><input type="text" name="keywords" class="form-control" /></div>
+          <div class="form-group"><label>Portfolio Images (Up to 5)</label><input type="file" name="images" class="form-control" multiple accept="image/jpeg,image/png,image/webp" /></div>
+          <button type="submit" class="btn btn-lime">Submit Service for Approval</button>
+        </form>
+      </div>
+    </div>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/wishlist.js"></script>
   <script src="js/messaging.js"></script>
   <script src="js/creator-profile.js"></script>
 </body>
