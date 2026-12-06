@@ -336,6 +336,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .admin-status-reason-box {
@@ -565,3 +566,6 @@
     max-height: 240px;
   }
 }
+```[cite: 3]
+
+Did you want any adjustments to how this CSS renders on your pages, or are you ready to work on another file next?
