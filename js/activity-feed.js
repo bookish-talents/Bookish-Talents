@@ -57,6 +57,28 @@ const BT_FEED = {
     return `creator-profile.html?id=${encodeURIComponent(entry.CreatorID)}`;
   },
 
+  formatNewCreatorTitle(rawTitle) {
+    const clean = String(rawTitle || "").trim();
+    if (!clean) return "A fresh new creator just joined the shelf!";
+    if (/^say hello to/i.test(clean)) return clean;
+    const withoutPrefix = clean
+      .replace(/^Welcome to Bookish Talents,\s*/i, "")
+      .replace(/!$/, "")
+      .trim();
+    return `Say hello to ${withoutPrefix} — fresh on the shelf!`;
+  },
+
+  formatNewCreatorDescription(rawDesc) {
+    const clean = String(rawDesc || "").trim();
+    if (!clean) {
+      return "A brand-new creative studio just joined Bookish Talents — ready to craft covers, artwork, and bookish magic.";
+    }
+    if (/^a brand-new creative studio just joined/i.test(clean)) {
+      return clean;
+    }
+    return `A brand-new creative studio just joined Bookish Talents! What they do: ${clean}`;
+  },
+
   render() {
     const container = document.getElementById("community-feed-list");
     const loadMoreBtn = document.getElementById("feed-load-more");
@@ -70,27 +92,41 @@ const BT_FEED = {
     }
 
     container.innerHTML = slice.map((entry) => {
-      const img = BT_UI.escapeHtml(entry.ImageURL || "https://placehold.co/260x260/E4D3FF/292929?text=Bookish+Talents");
+      const isNewCreator = entry.ActivityType === "NEW_CREATOR";
+      const fallbackImg = isNewCreator
+        ? "https://placehold.co/260x260/FFB9D5/292929?text=New+Talent"
+        : "https://placehold.co/260x260/E4D3FF/292929?text=Bookish+Talents";
+      const img = BT_UI.escapeHtml(entry.ImageURL || fallbackImg);
       const link = this.getLink(entry);
-      const badgeLabel = String(entry.ActivityType || "").replace(/_/g, " ");
-      const canSave = entry.ItemType === "Premade" || entry.ItemType === "Service";
+      const badgeLabel = isNewCreator ? "NEW BOOKISH TALENT ADDED" : String(entry.ActivityType || "").replace(/_/g, " ");
+      const badgeClass = isNewCreator ? "sticker-lime" : "sticker-lavender";
+      const canSave = !isNewCreator && (entry.ItemType === "Premade" || entry.ItemType === "Service");
+
+      const displayTitle = isNewCreator ? this.formatNewCreatorTitle(entry.Title) : String(entry.Title || "");
+      const displayDesc = isNewCreator ? this.formatNewCreatorDescription(entry.Description) : String(entry.Description || "");
+
+      const buttonsHtml = isNewCreator
+        ? `<a href="${link}" class="btn btn-sm btn-lime">Meet the Creator &rarr;</a>`
+        : `
+            <a href="${link}" class="btn btn-sm btn-lime">View</a>
+            ${entry.CreatorID ? `<a href="creator-profile.html?id=${encodeURIComponent(entry.CreatorID)}" class="btn btn-sm btn-white">Creator Profile</a>` : ""}
+            ${canSave ? `<button type="button" class="btn btn-sm btn-pink wishlist-heart-btn" style="width:auto; height:auto; border-radius:999px; padding:0.4rem 0.9rem;" data-wish-type="${BT_UI.escapeHtml(entry.ItemType)}" data-wish-id="${BT_UI.escapeHtml(entry.ItemID)}" data-wish-creator="${BT_UI.escapeHtml(entry.CreatorID)}">&#9829; Save</button>` : ""}
+          `;
 
       return `
-        <article class="feed-card">
+        <article class="feed-card" style="${isNewCreator ? "background:linear-gradient(135deg, var(--color-warm-white) 0%, rgba(255, 185, 213, 0.24) 100%); border-width:2.5px; box-shadow:6px 6px 0 var(--color-charcoal);" : ""}">
           <a href="${link}">
-            <img class="feed-thumb" src="${img}" alt="${BT_UI.escapeHtml(entry.Title)}" loading="lazy" />
+            <img class="feed-thumb" src="${img}" alt="${BT_UI.escapeHtml(displayTitle)}" loading="lazy" />
           </a>
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
-              <span class="sticker-tag sticker-lavender">${BT_UI.escapeHtml(badgeLabel)}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+              <span class="sticker-tag ${badgeClass}" style="${isNewCreator ? "font-size:0.78rem; padding:0.35rem 0.95rem;" : ""}">${BT_UI.escapeHtml(badgeLabel)}</span>
               <span style="font-size:0.82rem; color:var(--color-charcoal-soft);">${BT_UI.formatDate(entry.CreatedAt)}</span>
             </div>
-            <h3 style="margin-bottom:0.35rem;"><a href="${link}">${BT_UI.escapeHtml(entry.Title)}</a></h3>
-            <p style="font-size:0.94rem; margin-bottom:0.85rem;">${BT_UI.escapeHtml(entry.Description)}</p>
+            <h3 style="margin-bottom:0.35rem;"><a href="${link}">${BT_UI.escapeHtml(displayTitle)}</a></h3>
+            <p style="font-size:0.94rem; margin-bottom:0.85rem;">${BT_UI.escapeHtml(displayDesc)}</p>
             <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
-              <a href="${link}" class="btn btn-sm btn-lime">View</a>
-              ${entry.CreatorID ? `<a href="creator-profile.html?id=${encodeURIComponent(entry.CreatorID)}" class="btn btn-sm btn-white">Creator Profile</a>` : ""}
-              ${canSave ? `<button type="button" class="btn btn-sm btn-pink wishlist-heart-btn" style="width:auto; height:auto; border-radius:999px; padding:0.4rem 0.9rem;" data-wish-type="${BT_UI.escapeHtml(entry.ItemType)}" data-wish-id="${BT_UI.escapeHtml(entry.ItemID)}" data-wish-creator="${BT_UI.escapeHtml(entry.CreatorID)}">&#9829; Save</button>` : ""}
+              ${buttonsHtml}
             </div>
           </div>
         </article>
