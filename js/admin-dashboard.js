@@ -33,7 +33,8 @@ const BT_ADMIN = {
     status: "",
     category: "",
     dateFrom: "",
-    dateTo: ""
+    dateTo: "",
+    sortOrder: "newest"
   },
   appFilters: {
     query: "",
@@ -195,6 +196,7 @@ const BT_ADMIN = {
     this.bindSettingsControls();
     this.bindApplicationModal();
     this.bindApplicationFilterControls();
+    this.bindCreatorFilterControls();
     await this.refresh();
   },
 
@@ -728,6 +730,7 @@ const BT_ADMIN = {
       }
       this.syncApplicationDateBounds();
       this.syncFilterPanelState();
+      this.syncCreatorFilterControls();
       this.renderOverview();
       this.renderApplications();
       this.renderCreators();
@@ -990,174 +993,123 @@ const BT_ADMIN = {
 
   hasActiveCreatorFilters() {
     const f = this.creatorFilters;
-    return Boolean(f.query || f.tier || f.status || f.category || f.dateFrom || f.dateTo);
+    return Boolean(f.query || f.tier || f.status || f.category || f.dateFrom || f.dateTo || f.sortOrder !== "newest");
   },
 
-  ensureCreatorTableStructure() {
-    const tbody = document.getElementById("admin-creators-tbody");
-    if (!tbody) return null;
-    const table = tbody.closest("table");
-    const tableWrap = tbody.closest(".table-wrap");
-    if (!table || !tableWrap) return tbody;
-
-    let controlsHost = document.getElementById("admin-creators-controls-host");
-    if (!controlsHost) {
-      controlsHost = document.createElement("div");
-      controlsHost.id = "admin-creators-controls-host";
-      tableWrap.parentNode.insertBefore(controlsHost, tableWrap);
-    }
-
-    const categories = ((this.state && this.state.categories) || [])
-      .map((c) => c.CategoryName)
-      .filter(Boolean);
-    const uniqueCats = [...new Set(categories)];
-
-    const f = this.creatorFilters;
-    const activeBadge = this.hasActiveCreatorFilters() ? " *" : "";
-
-    controlsHost.innerHTML = `
-      <div class="admin-creators-toolbar">
-        <input type="search"
-          id="creators-search-input"
-          class="form-control"
-          style="flex:1 1 260px; max-width:420px;"
-          value="${BT_UI.escapeHtml(f.query)}"
-          placeholder="Search creator name, @username, email, or what they offer..." />
-        <button type="button"
-          id="creators-toggle-filters-btn"
-          class="btn btn-sm ${this.creatorFiltersOpen ? "btn-lime" : "btn-white"}"
-          aria-expanded="${this.creatorFiltersOpen ? "true" : "false"}">
-          ${this.creatorFiltersOpen ? `Hide Filters${activeBadge} &#9652;` : `Filters${activeBadge} &#9662;`}
-        </button>
-      </div>
-
-      <div id="creators-filter-panel" class="admin-creators-filter-panel" style="display:${this.creatorFiltersOpen ? "block" : "none"};">
-        <div class="admin-creators-filter-grid">
-          <div class="form-group" style="margin:0;">
-            <label for="creators-filter-tier">Tier</label>
-            <select id="creators-filter-tier" class="form-control">
-              <option value="">All Tiers</option>
-              <option value="Free" ${f.tier === "Free" ? "selected" : ""}>Free</option>
-              <option value="Super" ${f.tier === "Super" ? "selected" : ""}>Super</option>
-              <option value="Master" ${f.tier === "Master" ? "selected" : ""}>Master</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin:0;">
-            <label for="creators-filter-status">Status</label>
-            <select id="creators-filter-status" class="form-control">
-              <option value="">All Statuses</option>
-              <option value="Active" ${f.status === "Active" ? "selected" : ""}>Active</option>
-              <option value="Suspended" ${f.status === "Suspended" ? "selected" : ""}>Suspended</option>
-              <option value="Inactive" ${f.status === "Inactive" ? "selected" : ""}>Inactive</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin:0;">
-            <label for="creators-filter-category">Category</label>
-            <select id="creators-filter-category" class="form-control">
-              <option value="">All Categories</option>
-              ${uniqueCats.map((cat) => `<option value="${BT_UI.escapeHtml(cat)}" ${f.category === cat ? "selected" : ""}>${BT_UI.escapeHtml(cat)}</option>`).join("")}
-            </select>
-          </div>
-
-          <div class="form-group" style="margin:0;">
-            <label for="creators-filter-from">Joined From</label>
-            <input type="date" id="creators-filter-from" class="form-control" value="${BT_UI.escapeHtml(f.dateFrom)}" />
-          </div>
-
-          <div class="form-group" style="margin:0;">
-            <label for="creators-filter-to">Joined To</label>
-            <input type="date" id="creators-filter-to" class="form-control" value="${BT_UI.escapeHtml(f.dateTo)}" />
-          </div>
-
-          <div style="display:flex; gap:0.4rem;">
-            <button type="button" id="creators-reset-filters-btn" class="btn btn-sm btn-white" style="width:100%;">Reset</button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const thead = table.querySelector("thead");
-    if (thead) {
-      thead.innerHTML = `
-        <tr>
-          <th>Creator</th>
-          <th>Tier &amp; Status</th>
-          <th>What They Offer</th>
-          <th>Premade</th>
-          <th>Services</th>
-          <th style="text-align:right;">Actions</th>
-        </tr>
-      `;
-    }
-
-    const searchInput = document.getElementById("creators-search-input");
-    const toggleBtn = document.getElementById("creators-toggle-filters-btn");
-    const tierSelect = document.getElementById("creators-filter-tier");
-    const statusSelect = document.getElementById("creators-filter-status");
+  syncCreatorFilterControls() {
+    const panel = document.getElementById("creators-filter-panel");
+    const btn = document.getElementById("creators-toggle-filters-btn");
     const catSelect = document.getElementById("creators-filter-category");
-    const fromInput = document.getElementById("creators-filter-from");
-    const toInput = document.getElementById("creators-filter-to");
-    const resetBtn = document.getElementById("creators-reset-filters-btn");
 
-    if (searchInput) {
-      searchInput.oninput = () => {
-        this.creatorFilters.query = searchInput.value.trim().toLowerCase();
-        this.renderCreators();
-      };
+    if (panel) {
+      panel.style.display = this.creatorFiltersOpen ? "block" : "none";
     }
-    if (toggleBtn) {
-      toggleBtn.onclick = () => {
-        this.creatorFiltersOpen = !this.creatorFiltersOpen;
-        this.renderCreators();
-      };
-    }
-    if (tierSelect) {
-      tierSelect.onchange = () => {
-        this.creatorFilters.tier = tierSelect.value;
-        this.renderCreators();
-      };
-    }
-    if (statusSelect) {
-      statusSelect.onchange = () => {
-        this.creatorFilters.status = statusSelect.value;
-        this.renderCreators();
-      };
+    if (btn) {
+      btn.setAttribute("aria-expanded", String(this.creatorFiltersOpen));
+      const activeBadge = this.hasActiveCreatorFilters() ? " *" : "";
+      btn.innerHTML = this.creatorFiltersOpen
+        ? `Hide Filters${activeBadge} &#9652;`
+        : `Filters${activeBadge} &#9662;`;
     }
     if (catSelect) {
-      catSelect.onchange = () => {
-        this.creatorFilters.category = catSelect.value;
-        this.renderCreators();
-      };
+      const currentVal = this.creatorFilters.category;
+      const cats = [...new Set(((this.state && this.state.categories) || []).map((c) => c.CategoryName).filter(Boolean))];
+      catSelect.innerHTML =
+        `<option value="">All Categories</option>` +
+        cats.map((c) => `<option value="${BT_UI.escapeHtml(c)}" ${currentVal === c ? "selected" : ""}>${BT_UI.escapeHtml(c)}</option>`).join("");
     }
-    if (fromInput) {
-      fromInput.onchange = () => {
-        this.creatorFilters.dateFrom = fromInput.value;
-        this.renderCreators();
-      };
+  },
+
+  bindCreatorFilterControls() {
+    const toggleBtn = document.getElementById("creators-toggle-filters-btn");
+    const searchEl = document.getElementById("creators-search-input");
+    const tierEl = document.getElementById("creators-filter-tier");
+    const statusEl = document.getElementById("creators-filter-status");
+    const catEl = document.getElementById("creators-filter-category");
+    const fromEl = document.getElementById("creators-date-from");
+    const toEl = document.getElementById("creators-date-to");
+    const sortEl = document.getElementById("creators-sort-order");
+    const resetBtn = document.getElementById("creators-reset-filters-btn");
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        this.creatorFiltersOpen = !this.creatorFiltersOpen;
+        this.syncCreatorFilterControls();
+      });
     }
-    if (toInput) {
-      toInput.onchange = () => {
-        this.creatorFilters.dateTo = toInput.value;
+    if (searchEl) {
+      searchEl.addEventListener("input", () => {
+        this.creatorFilters.query = searchEl.value.trim().toLowerCase();
+        this.syncCreatorFilterControls();
         this.renderCreators();
-      };
+      });
+    }
+    if (tierEl) {
+      tierEl.addEventListener("change", () => {
+        this.creatorFilters.tier = tierEl.value;
+        this.syncCreatorFilterControls();
+        this.renderCreators();
+      });
+    }
+    if (statusEl) {
+      statusEl.addEventListener("change", () => {
+        this.creatorFilters.status = statusEl.value;
+        this.syncCreatorFilterControls();
+        this.renderCreators();
+      });
+    }
+    if (catEl) {
+      catEl.addEventListener("change", () => {
+        this.creatorFilters.category = catEl.value;
+        this.syncCreatorFilterControls();
+        this.renderCreators();
+      });
+    }
+    if (fromEl) {
+      fromEl.addEventListener("change", () => {
+        this.creatorFilters.dateFrom = fromEl.value;
+        this.syncCreatorFilterControls();
+        this.renderCreators();
+      });
+    }
+    if (toEl) {
+      toEl.addEventListener("change", () => {
+        this.creatorFilters.dateTo = toEl.value;
+        this.syncCreatorFilterControls();
+        this.renderCreators();
+      });
+    }
+    if (sortEl) {
+      sortEl.addEventListener("change", () => {
+        this.creatorFilters.sortOrder = sortEl.value === "oldest" ? "oldest" : "newest";
+        this.syncCreatorFilterControls();
+        this.renderCreators();
+      });
     }
     if (resetBtn) {
-      resetBtn.onclick = () => {
+      resetBtn.addEventListener("click", () => {
         this.creatorFilters = {
           query: "",
           tier: "",
           status: "",
           category: "",
           dateFrom: "",
-          dateTo: ""
+          dateTo: "",
+          sortOrder: "newest"
         };
+        if (searchEl) searchEl.value = "";
+        if (tierEl) tierEl.value = "";
+        if (statusEl) statusEl.value = "";
+        if (catEl) catEl.value = "";
+        if (fromEl) fromEl.value = "";
+        if (toEl) toEl.value = "";
+        if (sortEl) sortEl.value = "newest";
+        this.syncCreatorFilterControls();
         this.renderCreators();
-      };
+      });
     }
 
-    return tbody;
+    this.syncCreatorFilterControls();
   },
 
   matchesCreatorFilters(creator) {
@@ -1228,12 +1180,26 @@ const BT_ADMIN = {
     return true;
   },
 
+  sortCreatorsByJoinedDate(list) {
+    const dir = this.creatorFilters.sortOrder === "oldest" ? 1 : -1;
+    return list.slice().sort((a, b) => {
+      const da = this.getCreatorJoinedDate(a);
+      const db = this.getCreatorJoinedDate(b);
+      const ta = da ? da.getTime() : 0;
+      const tb = db ? db.getTime() : 0;
+      return (ta - tb) * dir;
+    });
+  },
+
   renderCreators() {
-    const tbody = this.ensureCreatorTableStructure();
+    this.syncCreatorFilterControls();
+    const tbody = document.getElementById("admin-creators-tbody");
     if (!tbody) return;
 
     const allCreators = (this.state && this.state.creators) || [];
-    const list = allCreators.filter((c) => this.matchesCreatorFilters(c));
+    const list = this.sortCreatorsByJoinedDate(
+      allCreators.filter((c) => this.matchesCreatorFilters(c))
+    );
 
     if (!list.length) {
       tbody.innerHTML = `<tr><td colspan="6">No matching creators found.</td></tr>`;
