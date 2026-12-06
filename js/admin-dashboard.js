@@ -926,16 +926,69 @@ const BT_ADMIN = {
     return Number.isNaN(d.getTime()) ? null : d;
   },
 
-  getCreatorWhatTheyOffer(creator) {
-    const parts = [];
-    if (creator.Tagline) parts.push(`<strong>${BT_UI.escapeHtml(creator.Tagline)}</strong>`);
-    const offerings = creator.ServiceCategories || creator.ServicesOffered || creator.Categories || "";
-    if (offerings) parts.push(`<small>${BT_UI.escapeHtml(offerings)}</small>`);
-    if (!parts.length && creator.Bio) {
-      const bio = String(creator.Bio).trim();
-      parts.push(`<small>${BT_UI.escapeHtml(bio.slice(0, 110))}${bio.length > 110 ? "..." : ""}</small>`);
+  getCreatorProfileCategories(creator) {
+    const rawSources = [
+      creator.Categories,
+      creator.ServiceCategories,
+      creator.Category,
+      creator.ServicesOffered
+    ];
+    const items = [];
+
+    rawSources.forEach((src) => {
+      if (!src) return;
+      if (Array.isArray(src)) {
+        src.forEach((part) => {
+          const clean = String(part || "").trim();
+          if (clean) items.push(clean);
+        });
+      } else {
+        String(src)
+          .split(/[,;|\n]+/)
+          .map((part) => part.trim())
+          .filter(Boolean)
+          .forEach((clean) => items.push(clean));
+      }
+    });
+
+    const apps = (this.state && this.state.applications) || [];
+    const matchedApp = apps.find((a) => {
+      const idMatch = creator.CreatorID && a.CreatorID === creator.CreatorID;
+      const userMatch =
+        creator.Username &&
+        String(a.UsernamePreference || "").toLowerCase() === String(creator.Username).toLowerCase();
+      const emailMatch =
+        creator.Email &&
+        String(a.Email || "").toLowerCase() === String(creator.Email).toLowerCase();
+      return Boolean(idMatch || userMatch || emailMatch);
+    });
+
+    if (matchedApp && matchedApp.ServiceCategories) {
+      String(matchedApp.ServiceCategories)
+        .split(/[,;|\n]+/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .forEach((clean) => items.push(clean));
     }
-    return parts.join("<br>") || "<small>—</small>";
+
+    const seen = new Set();
+    return items.filter((item) => {
+      const key = item.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  },
+
+  getCreatorWhatTheyOffer(creator) {
+    const profileCats = this.getCreatorProfileCategories(creator);
+    if (profileCats.length) {
+      return `<strong>${BT_UI.escapeHtml(profileCats.join(", "))}</strong>`;
+    }
+    if (creator.Tagline) {
+      return `<small>${BT_UI.escapeHtml(creator.Tagline)}</small>`;
+    }
+    return "<small>—</small>";
   },
 
   getCreatorSlotAndPremadeStats(creator) {
@@ -969,25 +1022,10 @@ const BT_ADMIN = {
       return !["Archived", "Deleted"].includes(approval);
     }).length;
 
-    const premadeCapRaw =
-      this.state &&
-      this.state.settings &&
-      this.state.settings.slots &&
-      this.state.settings.slots.creator &&
-      this.state.settings.slots.creator[tier]
-        ? this.state.settings.slots.creator[tier].premade
-        : "unlimited";
-
-    const premadeLimitLabel =
-      String(premadeCapRaw).toLowerCase() === "unlimited" || premadeCapRaw === -1
-        ? "Unlimited"
-        : String(premadeCapRaw);
-
     return {
       usedSlots,
       availableSlots: Number.isNaN(availableSlots) ? defaultCap : availableSlots,
-      premadesPosted,
-      premadeLimitLabel
+      premadesPosted
     };
   },
 
@@ -1013,7 +1051,9 @@ const BT_ADMIN = {
     }
     if (catSelect) {
       const currentVal = this.creatorFilters.category;
-      const cats = [...new Set(((this.state && this.state.categories) || []).map((c) => c.CategoryName).filter(Boolean))];
+      const fromSettingsCats = ((this.state && this.state.categories) || []).map((c) => c.CategoryName).filter(Boolean);
+      const fromCreatorCats = ((this.state && this.state.creators) || []).flatMap((c) => this.getCreatorProfileCategories(c));
+      const cats = [...new Set([...fromSettingsCats, ...fromCreatorCats])];
       catSelect.innerHTML =
         `<option value="">All Categories</option>` +
         cats.map((c) => `<option value="${BT_UI.escapeHtml(c)}" ${currentVal === c ? "selected" : ""}>${BT_UI.escapeHtml(c)}</option>`).join("");
@@ -1125,14 +1165,12 @@ const BT_ADMIN = {
       return false;
     }
 
-    const creatorServices = ((this.state && this.state.services) || []).filter((s) =>
-      (creator.CreatorID && s.CreatorID === creator.CreatorID) ||
-      (creator.Username && s.CreatorUsername === creator.Username)
-    );
-    const creatorPremades = ((this.state && this.state.premades) || []).filter((p) =>
-      (creator.CreatorID && p.CreatorID === creator.CreatorID) ||
-      (creator.Username && p.CreatorUsername === creator.Username)
-    );
+    const profileCategories = this.getCreatorProfileCategories(creator);
+    if (f.category) {
+      const catNeedle = f.category.toLowerCase();
+      const matchesProfileCat = profileCategories.some((c) => c.toLowerCase() === catNeedle);
+      if (!matchesProfileCat) return false;
+    }
 
     const combinedText = [
       creator.CreatorID,
@@ -1142,24 +1180,11 @@ const BT_ADMIN = {
       creator.PublicEmail,
       creator.Tagline,
       creator.Bio,
-      creator.ServiceCategories,
-      creator.ServicesOffered,
-      creator.Categories,
-      ...creatorServices.map((s) => `${s.Title || ""} ${s.Category || ""}`),
-      ...creatorPremades.map((p) => `${p.Title || ""} ${p.Category || ""}`)
+      profileCategories.join(", ")
     ]
       .map((x) => String(x || ""))
       .join(" ")
       .toLowerCase();
-
-    if (f.category) {
-      const catNeedle = f.category.toLowerCase();
-      const hasCatInCreator = combinedText.includes(catNeedle);
-      const hasCatInListings =
-        creatorServices.some((s) => String(s.Category || "").toLowerCase() === catNeedle) ||
-        creatorPremades.some((p) => String(p.Category || "").toLowerCase() === catNeedle);
-      if (!hasCatInCreator && !hasCatInListings) return false;
-    }
 
     if (f.query && !combinedText.includes(f.query)) {
       return false;
@@ -1196,6 +1221,21 @@ const BT_ADMIN = {
     const tbody = document.getElementById("admin-creators-tbody");
     if (!tbody) return;
 
+    const table = tbody.closest("table");
+    const thead = table && table.querySelector("thead");
+    if (thead) {
+      thead.innerHTML = `
+        <tr>
+          <th>Creator</th>
+          <th>Tier &amp; Status</th>
+          <th>Category</th>
+          <th>Premade</th>
+          <th>Services</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      `;
+    }
+
     const allCreators = (this.state && this.state.creators) || [];
     const list = this.sortCreatorsByJoinedDate(
       allCreators.filter((c) => this.matchesCreatorFilters(c))
@@ -1226,12 +1266,10 @@ const BT_ADMIN = {
       const accStatus = c.AccountStatus || "Active";
       const isExpanded = this.expandedCreatorIds.has(c.CreatorID);
       const stats = this.getCreatorSlotAndPremadeStats(c);
-      const joinedDate = this.getCreatorJoinedDate(c);
 
       const statusLabel = accStatus === "Active" ? "Active" : `${accStatus} (${memStatus})`;
       const statusPillClass = accStatus === "Active" ? "status-pill status-active" : "status-pill";
       const expText = c.MembershipExpiresAt ? `<br><small>Expires: ${BT_UI.escapeHtml(BT_UI.formatDate(c.MembershipExpiresAt))}</small>` : "";
-      const joinedText = joinedDate ? `<br><small>Joined: ${BT_UI.escapeHtml(BT_UI.formatDate(joinedDate))}</small>` : "";
 
       const nextStatus = accStatus === "Active" ? "Suspended" : "Active";
       const statusActionLabel = accStatus === "Active" ? "Suspend" : "Re-activate";
@@ -1250,7 +1288,6 @@ const BT_ADMIN = {
             <strong>${BT_UI.escapeHtml(c.CreatorName || "")}</strong>
             ${c.Username ? `<br><small>(@${BT_UI.escapeHtml(c.Username)})</small>` : ""}
             ${BT_UI.verifiedBadge(c.IsVerified)}
-            ${joinedText}
           </td>
           <td>
             <span class="tier-badge tier-${BT_UI.escapeHtml(tier.toLowerCase())}">${BT_UI.escapeHtml(tier)} Creator</span>
@@ -1259,8 +1296,7 @@ const BT_ADMIN = {
           </td>
           <td>${this.getCreatorWhatTheyOffer(c)}</td>
           <td>
-            <strong>${Number(stats.premadesPosted)}</strong> posted<br>
-            <small>Limit: ${BT_UI.escapeHtml(stats.premadeLimitLabel)}</small>
+            <strong>${Number(stats.premadesPosted)}</strong> posted
           </td>
           <td>
             <strong>${Number(stats.usedSlots)} / ${Number(stats.availableSlots)}</strong>
