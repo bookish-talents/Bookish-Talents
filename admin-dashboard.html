@@ -199,29 +199,30 @@
 
       <!-- Creator Applications -->
       <section id="sec-applications" class="dash-section">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
-          <h2 style="margin:0;">Creator Applications</h2>
-          <button type="button" class="btn btn-sm btn-white" id="apps-toggle-filters-btn" aria-expanded="false">Filters &#9662;</button>
-        </div>
+        <h2>Creator Applications</h2>
+        <p style="margin-bottom:0.85rem; color:var(--color-charcoal-soft);">Click any application row or <strong>View Details</strong> to inspect the full submission.</p>
 
-        <div id="admin-apps-tabs" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <div id="admin-apps-tabs" style="display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+          <button type="button" class="btn btn-sm btn-white" id="apps-toggle-filters-btn" aria-expanded="false" aria-controls="apps-filter-panel">Filters &#9662;</button>
+        </div>
 
         <div id="apps-filter-panel" class="collage-card" style="display:none; margin-bottom:1rem;">
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.75rem;">
             <div class="form-group" style="margin-bottom:0;">
-              <label>Search</label>
+              <label for="apps-search-input">Search</label>
               <input type="text" class="form-control" id="apps-search-input" placeholder="Name, email, category..." />
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label>From Date</label>
+              <label for="apps-date-from">From Date</label>
               <input type="date" class="form-control" id="apps-date-from" />
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label>To Date</label>
+              <label for="apps-date-to">To Date</label>
               <input type="date" class="form-control" id="apps-date-to" />
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label>Sort Order</label>
+              <label for="apps-sort-order">Sort Order</label>
               <select class="form-control" id="apps-sort-order">
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
