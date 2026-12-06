@@ -23,6 +23,8 @@ const BT_ADMIN = {
   state: null,
   activeAppTab: "Pending",
   filtersOpen: false,
+  expandedCreatorIds: new Set(),
+  pendingStatusAction: null, // { creatorId, nextStatus }
   appFilters: {
     query: "",
     dateFrom: "",
@@ -849,45 +851,250 @@ const BT_ADMIN = {
   getCreatorServiceCap(tier) {
     const cfgSlots = this.state && this.state.settings && this.state.settings.slots && this.state.settings.slots.creator;
     if (cfgSlots && cfgSlots[tier] && cfgSlots[tier].service !== undefined) {
-      return cfgSlots[tier].service;
+      return Number(cfgSlots[tier].service);
     }
     if (tier === "Master") return 30;
     if (tier === "Super") return 10;
     return 5;
   },
 
+  toggleCreatorRow(creatorId) {
+    if (this.expandedCreatorIds.has(creatorId)) {
+      this.expandedCreatorIds.delete(creatorId);
+      if (this.pendingStatusAction && this.pendingStatusAction.creatorId === creatorId) {
+        this.pendingStatusAction = null;
+      }
+    } else {
+      this.expandedCreatorIds.add(creatorId);
+    }
+    this.renderCreators();
+  },
+
+  openStatusReasonPrompt(creatorId, nextStatus) {
+    this.expandedCreatorIds.add(creatorId);
+    this.pendingStatusAction = { creatorId, nextStatus };
+    this.renderCreators();
+    const input = document.getElementById(`creator-status-reason-${creatorId}`);
+    if (input) input.focus();
+  },
+
+  cancelStatusReasonPrompt() {
+    this.pendingStatusAction = null;
+    this.renderCreators();
+  },
+
+  getCreatorSlotAndPremadeStats(creator) {
+    const tier = creator.MembershipTier || "Free";
+    const defaultCap = this.getCreatorServiceCap(tier);
+    const availableSlots = creator.ServiceSlotLimit !== undefined && creator.ServiceSlotLimit !== "" && creator.ServiceSlotLimit !== null
+      ? Number(creator.ServiceSlotLimit)
+      : (creator.AvailableServiceSlots !== undefined && creator.AvailableServiceSlots !== "" && creator.AvailableServiceSlots !== null
+          ? Number(creator.AvailableServiceSlots)
+          : defaultCap);
+
+    const services = (this.state && this.state.services) || [];
+    const premades = (this.state && this.state.premades) || [];
+
+    const usedSlots = services.filter((s) => {
+      const sameCreator =
+        (creator.CreatorID && s.CreatorID === creator.CreatorID) ||
+        (creator.Username && s.CreatorUsername === creator.Username);
+      if (!sameCreator) return false;
+      const approval = String(s.ApprovalStatus || "");
+      const st = String(s.Status || "");
+      return !["Archived", "Deleted"].includes(approval) && !["Archived", "Deleted", "Draft"].includes(st);
+    }).length;
+
+    const premadesPosted = premades.filter((p) => {
+      const sameCreator =
+        (creator.CreatorID && p.CreatorID === creator.CreatorID) ||
+        (creator.Username && p.CreatorUsername === creator.Username);
+      if (!sameCreator) return false;
+      const approval = String(p.ApprovalStatus || "");
+      return !["Archived", "Deleted"].includes(approval);
+    }).length;
+
+    return {
+      usedSlots,
+      availableSlots: Number.isNaN(availableSlots) ? defaultCap : availableSlots,
+      premadesPosted
+    };
+  },
+
   renderCreators() {
     const tbody = document.getElementById("admin-creators-tbody");
     if (!tbody) return;
     const list = (this.state && this.state.creators) || [];
-    tbody.innerHTML = list.length ? list.map((c) => {
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="4">No creators found.</td></tr>`;
+      return;
+    }
+
+    const pencilSvg = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+    `;
+
+    const arrowSvg = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    `;
+
+    const rowsHtml = list.map((c) => {
+      const safeId = BT_UI.escapeHtml(c.CreatorID || "");
       const tier = c.MembershipTier || "Free";
       const memStatus = c.MembershipStatus || "Active";
-      const cap = this.getCreatorServiceCap(tier);
+      const accStatus = c.AccountStatus || "Active";
+      const isExpanded = this.expandedCreatorIds.has(c.CreatorID);
+      const stats = this.getCreatorSlotAndPremadeStats(c);
+
+      // Show "Active" only once: if AccountStatus is "Active", render a single "Active" pill; otherwise show AccountStatus + MembershipStatus
+      const statusLabel = accStatus === "Active" ? "Active" : `${accStatus} (${memStatus})`;
+      const statusPillClass = accStatus === "Active" ? "status-pill status-active" : "status-pill";
       const expText = c.MembershipExpiresAt ? `<br><small>Expires: ${BT_UI.escapeHtml(BT_UI.formatDate(c.MembershipExpiresAt))}</small>` : "";
 
-      return `
+      const nextStatus = accStatus === "Active" ? "Suspended" : "Active";
+      const statusActionLabel = accStatus === "Active" ? "Suspend" : "Re-activate";
+      const profileHref = `creator-profile.html?id=${encodeURIComponent(c.CreatorID || "")}`;
+
+      const showReasonRow =
+        this.pendingStatusAction &&
+        this.pendingStatusAction.creatorId === c.CreatorID &&
+        this.pendingStatusAction.nextStatus === nextStatus;
+
+      const mainRow = `
         <tr>
-          <td><strong>${BT_UI.escapeHtml(c.CreatorName)}</strong> (@${BT_UI.escapeHtml(c.Username)}) ${BT_UI.verifiedBadge(c.IsVerified)}</td>
+          <td>
+            <strong>${BT_UI.escapeHtml(c.CreatorName || "")}</strong>
+            ${c.Username ? `<br><small>(@${BT_UI.escapeHtml(c.Username)})</small>` : ""}
+            ${BT_UI.verifiedBadge(c.IsVerified)}
+          </td>
           <td>
             <span class="tier-badge tier-${BT_UI.escapeHtml(tier.toLowerCase())}">${BT_UI.escapeHtml(tier)} Creator</span>
-            <span class="status-pill">${BT_UI.escapeHtml(memStatus)}</span><br>
-            <small>Account: ${BT_UI.escapeHtml(c.AccountStatus)}</small>${expText}
+            <span class="${statusPillClass}">${BT_UI.escapeHtml(statusLabel)}</span>
+            ${expText}
           </td>
           <td>
-            Active Services Limit: <strong>${BT_UI.escapeHtml(String(cap))}</strong> (Premades: Unlimited)<br>
-            <small>Legacy Bonus: ${c.ManualBonusSlots || 0}</small>
+            <div>
+              <strong>Service Slots:</strong> ${Number(stats.usedSlots)} / ${Number(stats.availableSlots)}
+              <button type="button"
+                class="admin-inline-edit-btn"
+                title="Edit available service slots"
+                aria-label="Edit available service slots"
+                onclick="event.stopPropagation(); BT_ADMIN.editServiceSlots('${safeId}', ${Number(stats.availableSlots)}, this)">
+                ${pencilSvg}
+              </button>
+            </div>
+            <div style="margin-top:0.25rem;">
+              <small>Premades Posted: <strong>${Number(stats.premadesPosted)}</strong></small>
+            </div>
           </td>
-          <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeCreatorMembership('${BT_UI.escapeHtml(c.CreatorID)}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}', this)">Change Tier</button>
-            <button type="button" class="btn btn-sm btn-aqua" onclick="BT_ADMIN.adjustSlots('${BT_UI.escapeHtml(c.CreatorID)}', this)">Adjust Bonus Slots</button>
-            <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.toggleCreator('${BT_UI.escapeHtml(c.CreatorID)}','${c.AccountStatus === 'Active' ? 'Suspended' : 'Active'}', this)">
-              ${c.AccountStatus === 'Active' ? 'Suspend' : 'Activate'}
+          <td style="text-align:right;">
+            <button type="button"
+              class="admin-expand-btn ${isExpanded ? "is-open" : ""}"
+              title="${isExpanded ? "Hide actions" : "Show actions"}"
+              aria-label="${isExpanded ? "Hide actions" : "Show actions"}"
+              aria-expanded="${isExpanded ? "true" : "false"}"
+              onclick="event.stopPropagation(); BT_ADMIN.toggleCreatorRow('${safeId}')">
+              ${arrowSvg}
             </button>
           </td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="4">No creators found.</td></tr>`;
+
+      if (!isExpanded) return mainRow;
+
+      const actionRow = `
+        <tr class="admin-action-drawer-row">
+          <td colspan="4">
+            <div class="admin-action-drawer-panel">
+              <div class="admin-action-drawer-buttons">
+                <a href="${BT_UI.escapeHtml(profileHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-aqua">View Profile</a>
+                <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeCreatorMembership('${safeId}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}', this)">Change Tier</button>
+                <button type="button" class="btn btn-sm ${accStatus === "Active" ? "btn-pink" : "btn-white"}" onclick="BT_ADMIN.openStatusReasonPrompt('${safeId}','${nextStatus}')">
+                  ${statusActionLabel}
+                </button>
+              </div>
+
+              ${showReasonRow ? `
+                <div class="admin-status-reason-box">
+                  <input type="text"
+                    id="creator-status-reason-${safeId}"
+                    class="form-control"
+                    placeholder="Enter reason to email creator for ${nextStatus === "Suspended" ? "suspending" : "re-activating"} account..." />
+                  <button type="button"
+                    class="btn btn-sm ${nextStatus === "Suspended" ? "btn-pink" : "btn-lime"}"
+                    onclick="BT_ADMIN.confirmCreatorStatusChange('${safeId}','${nextStatus}', this)">
+                    Send Email &amp; ${statusActionLabel}
+                  </button>
+                  <button type="button"
+                    class="btn btn-sm btn-white"
+                    onclick="BT_ADMIN.cancelStatusReasonPrompt()">
+                    Cancel
+                  </button>
+                </div>
+              ` : ""}
+            </div>
+          </td>
+        </tr>
+      `;
+
+      return mainRow + actionRow;
+    });
+
+    tbody.innerHTML = rowsHtml.join("");
+  },
+
+  async editServiceSlots(creatorId, currentAvailableSlots, btn = null) {
+    const val = prompt("Enter available service slots for this creator:", String(currentAvailableSlots ?? 5));
+    if (val === null) return;
+    const parsed = Number(val);
+    if (Number.isNaN(parsed) || parsed < 0) {
+      BT_UI.toast("Please enter a valid number of service slots (0 or higher).");
+      return;
+    }
+
+    await withButtonLoading(btn, "Saving...", async () => {
+      try {
+        await BT_API.request("updateCreatorServiceSlots", {
+          creatorId,
+          availableServiceSlots: Math.floor(parsed)
+        });
+        BT_UI.toast("Creator service slots updated.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
+  },
+
+  async confirmCreatorStatusChange(creatorId, accountStatus, btn = null) {
+    const input = document.getElementById(`creator-status-reason-${creatorId}`);
+    const reason = input ? input.value.trim() : "";
+    if (!reason) {
+      BT_UI.toast(`Please enter a reason to email the creator before ${accountStatus === "Suspended" ? "suspending" : "re-activating"}.`);
+      if (input) input.focus();
+      return;
+    }
+
+    await withButtonLoading(btn, "Sending...", async () => {
+      try {
+        await BT_API.request("updateCreator", {
+          creatorId,
+          accountStatus,
+          reason,
+          sendEmail: true
+        });
+        this.pendingStatusAction = null;
+        BT_UI.toast(`Creator marked as ${accountStatus} and email sent.`);
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   renderMembershipRequests() {
@@ -972,32 +1179,6 @@ const BT_ADMIN = {
           durationDays: durationDays ? Number(durationDays) : undefined
         });
         BT_UI.toast(`Creator membership updated to ${tier} (${status}).`);
-        await this.refresh();
-      } catch (err) {
-        BT_UI.toast(err.message);
-      }
-    });
-  },
-
-  async adjustSlots(creatorId, btn = null) {
-    const val = prompt("Enter total Manual Bonus Slots for this creator (e.g., 5):");
-    if (val === null) return;
-    await withButtonLoading(btn, "Saving...", async () => {
-      try {
-        await BT_API.request("updateCreatorSlotAllocation", { creatorId, manualBonusSlots: Number(val) });
-        BT_UI.toast("Creator slot allocation updated.");
-        await this.refresh();
-      } catch (err) {
-        BT_UI.toast(err.message);
-      }
-    });
-  },
-
-  async toggleCreator(creatorId, accountStatus, btn = null) {
-    await withButtonLoading(btn, "Updating...", async () => {
-      try {
-        await BT_API.request("updateCreator", { creatorId, accountStatus });
-        BT_UI.toast(`Creator status set to ${accountStatus}.`);
         await this.refresh();
       } catch (err) {
         BT_UI.toast(err.message);
