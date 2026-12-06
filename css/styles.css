@@ -9,7 +9,7 @@
    - Warm White:    #FFFDF7
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=Host+Grotesk:wght@500;600;700;800&display=swap');
 
 :root {
   --color-aqua: #C8F0EF;
@@ -26,8 +26,8 @@
   --color-success: #1F7A54;
   --color-warning: #B87400;
 
-  --font-serif: 'DM Serif Display', Georgia, serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Host Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --radius-sm: 10px;
   --radius-md: 18px;
@@ -75,8 +75,9 @@ html, body {
 
 h1, h2, h3, h4, .editorial-heading {
   font-family: var(--font-serif);
-  font-weight: 400;
-  line-height: 1.12;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
   color: var(--color-charcoal);
   margin: 0 0 0.6em;
 }
@@ -104,6 +105,14 @@ img { max-width: 100%; display: block; }
 .section-pink { background-color: var(--color-pink); }
 .section-lime { background-color: var(--color-lime); }
 .section-charcoal { background-color: var(--color-charcoal); color: var(--color-warm-white); }
+
+.section-charcoal h1,
+.section-charcoal h2,
+.section-charcoal h3,
+.section-charcoal h4,
+.section-charcoal .editorial-heading {
+  color: var(--color-warm-white);
+}
 
 .container-inner {
   width: 100%;
@@ -143,9 +152,10 @@ img { max-width: 100%; display: block; }
 
 .brand-logo {
   font-family: var(--font-serif);
+  font-weight: 800;
   font-size: 1.65rem;
   line-height: 1.1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
   color: var(--color-charcoal);
   display: inline-flex;
   align-items: center;
@@ -748,6 +758,7 @@ button:disabled {
 
 .listing-card-title {
   font-family: var(--font-serif);
+  font-weight: 700;
   font-size: 1.35rem;
   margin-bottom: 0.35rem;
 }
@@ -1107,6 +1118,7 @@ button:disabled {
 
 .footer-heading {
   font-family: var(--font-serif);
+  font-weight: 700;
   color: var(--color-lime);
   font-size: 1.3rem;
   margin-bottom: 1rem;
