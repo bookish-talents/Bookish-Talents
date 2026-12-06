@@ -13,7 +13,7 @@
 
 .dashboard-sidebar {
   background-color: var(--color-lavender);
-  border-right: 2px solid var(--color-charcoal);
+  border-right: 2.5px solid var(--color-charcoal);
   padding: 1.75rem 1.1rem;
   display: flex;
   flex-direction: column;
@@ -23,14 +23,16 @@
 .sidebar-role-badge {
   background: var(--color-charcoal);
   color: var(--color-lime);
+  border: 2px solid var(--color-charcoal);
   border-radius: var(--radius-pill);
-  padding: 0.35rem 0.9rem;
-  font-size: 0.78rem;
-  font-weight: 700;
+  padding: 0.36rem 0.92rem;
+  font-size: 0.74rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.07em;
   display: inline-block;
   margin-bottom: 1rem;
+  box-shadow: 2.5px 2.5px 0 var(--color-warm-white);
 }
 
 .sidebar-nav-btn {
@@ -41,8 +43,8 @@
   border: 2px solid transparent;
   background: transparent;
   font-family: var(--font-sans);
-  font-size: 0.94rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 700;
   color: var(--color-charcoal);
   cursor: pointer;
   display: flex;
@@ -52,7 +54,8 @@
 }
 
 .sidebar-nav-btn:hover {
-  background: rgba(255, 253, 247, 0.7);
+  background: rgba(255, 253, 247, 0.78);
+  border-color: rgba(41, 41, 41, 0.25);
 }
 
 .sidebar-nav-btn.active {
@@ -64,12 +67,12 @@
 .sidebar-divider {
   width: 100%;
   border: 0;
-  border-top: 1.5px solid rgba(41, 41, 41, 0.18);
-  margin: 0.4rem 0;
+  border-top: 2px dashed rgba(41, 41, 41, 0.22);
+  margin: 0.45rem 0;
 }
 
 .dashboard-main {
-  padding: 2.25rem 2.5rem;
+  padding: 2.35rem 2.5rem;
   width: 100%;
   min-width: 0;
   max-width: 1440px;
@@ -86,16 +89,22 @@
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 1.2rem;
-  margin-bottom: 2rem;
+  gap: 1.25rem;
+  margin-bottom: 2.1rem;
 }
 
 .stat-card {
   background: var(--color-warm-white);
-  border: 2px solid var(--color-charcoal);
+  border: 2.5px solid var(--color-charcoal);
   border-radius: var(--radius-md);
-  padding: 1.25rem;
-  box-shadow: 3px 3px 0 var(--color-charcoal);
+  padding: 1.3rem;
+  box-shadow: var(--shadow-sticker);
+  transition: var(--transition);
+}
+
+.stat-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hover);
 }
 
 .stat-card.aqua { background: var(--color-aqua); }
@@ -105,22 +114,24 @@
 
 .stat-number {
   font-family: var(--font-serif);
-  font-size: 2.2rem;
-  line-height: 1.1;
+  font-size: 2.25rem;
+  line-height: 1.08;
   color: var(--color-charcoal);
 }
 
 .stat-label {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--color-charcoal-soft);
-  margin-top: 0.35rem;
+  margin-top: 0.4rem;
 }
 
 /* Slot & Service Limit Progress Bar */
 .slot-meter-card {
   background: var(--color-aqua);
-  border: 2px solid var(--color-charcoal);
+  border: 2.5px solid var(--color-charcoal);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   box-shadow: var(--shadow-sticker);
@@ -154,7 +165,7 @@
 /* Membership Cards, Tier Badges & Upgrade Banners */
 .membership-banner {
   background: var(--color-lavender);
-  border: 2px solid var(--color-charcoal);
+  border: 2.5px solid var(--color-charcoal);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   box-shadow: var(--shadow-sticker);
@@ -179,9 +190,9 @@
 
 .membership-plan-card {
   background: var(--color-warm-white);
-  border: 2px solid var(--color-charcoal);
+  border: 2.5px solid var(--color-charcoal);
   border-radius: var(--radius-lg);
-  padding: 1.35rem;
+  padding: 1.4rem;
   box-shadow: var(--shadow-sticker);
   display: flex;
   flex-direction: column;
@@ -202,13 +213,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.22rem 0.7rem;
+  padding: 0.24rem 0.72rem;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--color-charcoal);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   background: var(--color-warm-white);
   color: var(--color-charcoal);
 }
@@ -221,11 +232,13 @@
 .status-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.65rem;
+  padding: 0.22rem 0.68rem;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--color-charcoal);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   background: var(--color-warm-white);
   color: var(--color-charcoal);
 }
@@ -241,10 +254,10 @@
   max-width: 100%;
   overflow-x: auto;
   background: var(--color-warm-white);
-  border: 2px solid var(--color-charcoal);
+  border: 2.5px solid var(--color-charcoal);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sticker);
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.85rem;
 }
 
 .data-table {
@@ -257,14 +270,21 @@
   background: var(--color-charcoal);
   color: var(--color-warm-white);
   text-align: left;
-  padding: 0.85rem 1rem;
-  font-weight: 700;
+  padding: 0.9rem 1.05rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .data-table td {
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid rgba(41, 41, 41, 0.15);
+  padding: 0.9rem 1.05rem;
+  border-bottom: 1.5px solid rgba(41, 41, 41, 0.14);
   vertical-align: middle;
+}
+
+.data-table tbody tr:hover:not(.admin-action-drawer-row) {
+  background: rgba(200, 240, 239, 0.18);
 }
 
 .data-table tr:last-child td {
@@ -272,14 +292,15 @@
 }
 
 .admin-inline-edit-btn {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  margin-left: 0.35rem;
-  border-radius: 6px;
-  border: 1.5px solid var(--color-charcoal);
+  margin-left: 0.4rem;
+  border-radius: 8px;
+  border: 2px solid var(--color-charcoal);
   background: var(--color-aqua);
   color: var(--color-charcoal);
+  box-shadow: 2px 2px 0 var(--color-charcoal);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -290,16 +311,18 @@
 
 .admin-inline-edit-btn:hover {
   background: var(--color-lime);
+  transform: translate(-1px, -1px);
 }
 
 .admin-expand-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 2px solid var(--color-charcoal);
   background: var(--color-warm-white);
   color: var(--color-charcoal);
+  box-shadow: 2px 2px 0 var(--color-charcoal);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -309,10 +332,15 @@
 
 .admin-expand-btn:hover {
   background: var(--color-lime);
+  transform: translate(-1px, -1px);
 }
 
 .admin-expand-btn svg {
   transition: transform 0.18s ease;
+}
+
+.admin-expand-btn.is-open {
+  background: var(--color-lavender);
 }
 
 .admin-expand-btn.is-open svg {
@@ -321,14 +349,14 @@
 
 .admin-action-drawer-row td {
   background: #faf7f0;
-  padding: 0.75rem 1rem !important;
-  border-top: 1px dashed var(--color-charcoal);
+  padding: 0.85rem 1.05rem !important;
+  border-top: 1.5px dashed var(--color-charcoal);
 }
 
 .admin-action-drawer-panel {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.7rem;
 }
 
 .admin-action-drawer-buttons {
@@ -339,13 +367,26 @@
   justify-content: flex-end;
 }
 
+.admin-compose-box,
 .admin-status-reason-box {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.55rem;
   align-items: center;
-  padding-top: 0.55rem;
-  border-top: 1px solid rgba(41, 41, 41, 0.15);
+  padding-top: 0.65rem;
+  border-top: 1.5px solid rgba(41, 41, 41, 0.15);
+}
+
+.admin-compose-box {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.admin-compose-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
 }
 
 .admin-status-reason-box input {
@@ -357,7 +398,7 @@
 .messaging-layout {
   display: grid;
   grid-template-columns: 320px 1fr;
-  border: 2px solid var(--color-charcoal);
+  border: 2.5px solid var(--color-charcoal);
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--color-warm-white);
@@ -366,13 +407,13 @@
 }
 
 .conversation-list {
-  border-right: 2px solid var(--color-charcoal);
+  border-right: 2.5px solid var(--color-charcoal);
   background: var(--color-aqua);
   overflow-y: auto;
 }
 
 .conversation-item {
-  padding: 1rem;
+  padding: 1rem 1.1rem;
   border-bottom: 1.5px solid rgba(41, 41, 41, 0.2);
   cursor: pointer;
   transition: var(--transition);
@@ -394,7 +435,7 @@
   border: 1.5px solid var(--color-charcoal);
   background: var(--color-pink);
   color: var(--color-charcoal);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -407,7 +448,7 @@
 .chat-header {
   padding: 1rem 1.25rem;
   background: var(--color-lavender);
-  border-bottom: 2px solid var(--color-charcoal);
+  border-bottom: 2.5px solid var(--color-charcoal);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -427,9 +468,10 @@
 
 .msg-bubble {
   max-width: 75%;
-  padding: 0.8rem 1.1rem;
+  padding: 0.82rem 1.12rem;
   border-radius: var(--radius-md);
   border: 2px solid var(--color-charcoal);
+  box-shadow: 2.5px 2.5px 0 var(--color-charcoal);
   font-size: 0.93rem;
 }
 
@@ -449,13 +491,13 @@
   justify-content: space-between;
   gap: 0.5rem;
   margin-top: 0.35rem;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   opacity: 0.8;
 }
 
 .chat-compose {
   padding: 0.9rem;
-  border-top: 2px solid var(--color-charcoal);
+  border-top: 2.5px solid var(--color-charcoal);
   display: flex;
   gap: 0.65rem;
   background: var(--color-warm-white);
@@ -481,7 +523,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.55rem 0.85rem;
+    padding: 0.55rem 0.9rem;
     background: var(--color-lime);
     color: var(--color-charcoal);
     border: 2px solid var(--color-charcoal);
@@ -489,7 +531,7 @@
     box-shadow: 3px 3px 0 var(--color-charcoal);
     font-family: var(--font-sans);
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     transition: var(--transition);
   }
@@ -536,7 +578,7 @@
     max-width: 280px;
     height: calc(100vh - var(--header-height, 68px));
     height: calc(100dvh - var(--header-height, 68px));
-    border-right: 2px solid var(--color-charcoal);
+    border-right: 2.5px solid var(--color-charcoal);
     border-bottom: none;
     flex-direction: column;
     flex-wrap: nowrap;
@@ -562,10 +604,7 @@
 
   .conversation-list {
     border-right: none;
-    border-bottom: 2px solid var(--color-charcoal);
+    border-bottom: 2.5px solid var(--color-charcoal);
     max-height: 240px;
   }
 }
-```[cite: 3]
-
-Did you want any adjustments to how this CSS renders on your pages, or are you ready to work on another file next?
