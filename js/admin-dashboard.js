@@ -22,6 +22,7 @@ async function withButtonLoading(btn, loadingText, fn) {
 const BT_ADMIN = {
   state: null,
   activeAppTab: "Pending",
+  activeCreatorTab: "All",
   filtersOpen: false,
   creatorFiltersOpen: false,
   expandedCreatorIds: new Set(),
@@ -29,7 +30,6 @@ const BT_ADMIN = {
   pendingEmailCreatorId: null,
   creatorFilters: {
     query: "",
-    tier: "",
     status: "",
     category: "",
     dateFrom: "",
@@ -719,6 +719,11 @@ const BT_ADMIN = {
     this.renderApplications();
   },
 
+  setCreatorTab(tabName) {
+    this.activeCreatorTab = tabName;
+    this.renderCreators();
+  },
+
   async refresh() {
     try {
       const data = await BT_API.request("getAdminDashboard", {});
@@ -1031,7 +1036,7 @@ const BT_ADMIN = {
 
   hasActiveCreatorFilters() {
     const f = this.creatorFilters;
-    return Boolean(f.query || f.tier || f.status || f.category || f.dateFrom || f.dateTo || f.sortOrder !== "newest");
+    return Boolean(f.query || f.status || f.category || f.dateFrom || f.dateTo || f.sortOrder !== "newest");
   },
 
   syncCreatorFilterControls() {
@@ -1063,7 +1068,6 @@ const BT_ADMIN = {
   bindCreatorFilterControls() {
     const toggleBtn = document.getElementById("creators-toggle-filters-btn");
     const searchEl = document.getElementById("creators-search-input");
-    const tierEl = document.getElementById("creators-filter-tier");
     const statusEl = document.getElementById("creators-filter-status");
     const catEl = document.getElementById("creators-filter-category");
     const fromEl = document.getElementById("creators-date-from");
@@ -1080,13 +1084,6 @@ const BT_ADMIN = {
     if (searchEl) {
       searchEl.addEventListener("input", () => {
         this.creatorFilters.query = searchEl.value.trim().toLowerCase();
-        this.syncCreatorFilterControls();
-        this.renderCreators();
-      });
-    }
-    if (tierEl) {
-      tierEl.addEventListener("change", () => {
-        this.creatorFilters.tier = tierEl.value;
         this.syncCreatorFilterControls();
         this.renderCreators();
       });
@@ -1130,7 +1127,6 @@ const BT_ADMIN = {
       resetBtn.addEventListener("click", () => {
         this.creatorFilters = {
           query: "",
-          tier: "",
           status: "",
           category: "",
           dateFrom: "",
@@ -1138,7 +1134,6 @@ const BT_ADMIN = {
           sortOrder: "newest"
         };
         if (searchEl) searchEl.value = "";
-        if (tierEl) tierEl.value = "";
         if (statusEl) statusEl.value = "";
         if (catEl) catEl.value = "";
         if (fromEl) fromEl.value = "";
@@ -1157,8 +1152,10 @@ const BT_ADMIN = {
     const tier = String(creator.MembershipTier || "Free");
     const status = String(creator.AccountStatus || "Active");
 
-    if (f.tier && tier.toLowerCase() !== f.tier.toLowerCase()) {
-      return false;
+    if (this.activeCreatorTab && this.activeCreatorTab !== "All") {
+      if (tier.toLowerCase() !== this.activeCreatorTab.toLowerCase()) {
+        return false;
+      }
     }
 
     if (f.status && status.toLowerCase() !== f.status.toLowerCase()) {
@@ -1218,6 +1215,25 @@ const BT_ADMIN = {
 
   renderCreators() {
     this.syncCreatorFilterControls();
+    const allCreators = (this.state && this.state.creators) || [];
+
+    const tabBar = document.getElementById("admin-creators-tabs");
+    if (tabBar) {
+      const counts = {
+        All: allCreators.length,
+        Free: allCreators.filter((c) => String(c.MembershipTier || "Free").toLowerCase() === "free").length,
+        Super: allCreators.filter((c) => String(c.MembershipTier || "Free").toLowerCase() === "super").length,
+        Master: allCreators.filter((c) => String(c.MembershipTier || "Free").toLowerCase() === "master").length
+      };
+      const tabs = ["All", "Free", "Super", "Master"];
+      tabBar.innerHTML = tabs
+        .map((t) => {
+          const activeClass = this.activeCreatorTab === t ? "btn btn-sm btn-lime" : "btn btn-sm btn-white";
+          return `<button type="button" class="${activeClass}" onclick="BT_ADMIN.setCreatorTab('${t}')">${BT_UI.escapeHtml(`${t} (${counts[t]})`)}</button>`;
+        })
+        .join("");
+    }
+
     const tbody = document.getElementById("admin-creators-tbody");
     if (!tbody) return;
 
@@ -1236,7 +1252,6 @@ const BT_ADMIN = {
       `;
     }
 
-    const allCreators = (this.state && this.state.creators) || [];
     const list = this.sortCreatorsByJoinedDate(
       allCreators.filter((c) => this.matchesCreatorFilters(c))
     );
