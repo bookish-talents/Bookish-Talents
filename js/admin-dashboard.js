@@ -23,8 +23,18 @@ const BT_ADMIN = {
   state: null,
   activeAppTab: "Pending",
   filtersOpen: false,
+  creatorFiltersOpen: false,
   expandedCreatorIds: new Set(),
   pendingStatusAction: null, // { creatorId, nextStatus }
+  pendingEmailCreatorId: null,
+  creatorFilters: {
+    query: "",
+    tier: "",
+    status: "",
+    category: "",
+    dateFrom: "",
+    dateTo: ""
+  },
   appFilters: {
     query: "",
     dateFrom: "",
@@ -864,6 +874,9 @@ const BT_ADMIN = {
       if (this.pendingStatusAction && this.pendingStatusAction.creatorId === creatorId) {
         this.pendingStatusAction = null;
       }
+      if (this.pendingEmailCreatorId === creatorId) {
+        this.pendingEmailCreatorId = null;
+      }
     } else {
       this.expandedCreatorIds.add(creatorId);
     }
@@ -872,6 +885,7 @@ const BT_ADMIN = {
 
   openStatusReasonPrompt(creatorId, nextStatus) {
     this.expandedCreatorIds.add(creatorId);
+    this.pendingEmailCreatorId = null;
     this.pendingStatusAction = { creatorId, nextStatus };
     this.renderCreators();
     const input = document.getElementById(`creator-status-reason-${creatorId}`);
@@ -881,6 +895,44 @@ const BT_ADMIN = {
   cancelStatusReasonPrompt() {
     this.pendingStatusAction = null;
     this.renderCreators();
+  },
+
+  openSendCreatorEmailPrompt(creatorId) {
+    this.expandedCreatorIds.add(creatorId);
+    this.pendingStatusAction = null;
+    this.pendingEmailCreatorId = this.pendingEmailCreatorId === creatorId ? null : creatorId;
+    this.renderCreators();
+    const subj = document.getElementById(`creator-email-subject-${creatorId}`);
+    if (subj) subj.focus();
+  },
+
+  cancelSendCreatorEmailPrompt() {
+    this.pendingEmailCreatorId = null;
+    this.renderCreators();
+  },
+
+  getCreatorJoinedDate(creator) {
+    const raw =
+      creator.CreatedAt ||
+      creator.JoinedAt ||
+      creator.RegisteredAt ||
+      creator.ActivatedAt ||
+      creator.UpdatedAt;
+    if (!raw) return null;
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? null : d;
+  },
+
+  getCreatorWhatTheyOffer(creator) {
+    const parts = [];
+    if (creator.Tagline) parts.push(`<strong>${BT_UI.escapeHtml(creator.Tagline)}</strong>`);
+    const offerings = creator.ServiceCategories || creator.ServicesOffered || creator.Categories || "";
+    if (offerings) parts.push(`<small>${BT_UI.escapeHtml(offerings)}</small>`);
+    if (!parts.length && creator.Bio) {
+      const bio = String(creator.Bio).trim();
+      parts.push(`<small>${BT_UI.escapeHtml(bio.slice(0, 110))}${bio.length > 110 ? "..." : ""}</small>`);
+    }
+    return parts.join("<br>") || "<small>—</small>";
   },
 
   getCreatorSlotAndPremadeStats(creator) {
@@ -914,19 +966,277 @@ const BT_ADMIN = {
       return !["Archived", "Deleted"].includes(approval);
     }).length;
 
+    const premadeCapRaw =
+      this.state &&
+      this.state.settings &&
+      this.state.settings.slots &&
+      this.state.settings.slots.creator &&
+      this.state.settings.slots.creator[tier]
+        ? this.state.settings.slots.creator[tier].premade
+        : "unlimited";
+
+    const premadeLimitLabel =
+      String(premadeCapRaw).toLowerCase() === "unlimited" || premadeCapRaw === -1
+        ? "Unlimited"
+        : String(premadeCapRaw);
+
     return {
       usedSlots,
       availableSlots: Number.isNaN(availableSlots) ? defaultCap : availableSlots,
-      premadesPosted
+      premadesPosted,
+      premadeLimitLabel
     };
   },
 
-  renderCreators() {
+  hasActiveCreatorFilters() {
+    const f = this.creatorFilters;
+    return Boolean(f.query || f.tier || f.status || f.category || f.dateFrom || f.dateTo);
+  },
+
+  ensureCreatorTableStructure() {
     const tbody = document.getElementById("admin-creators-tbody");
+    if (!tbody) return null;
+    const table = tbody.closest("table");
+    const tableWrap = tbody.closest(".table-wrap");
+    if (!table || !tableWrap) return tbody;
+
+    let controlsHost = document.getElementById("admin-creators-controls-host");
+    if (!controlsHost) {
+      controlsHost = document.createElement("div");
+      controlsHost.id = "admin-creators-controls-host";
+      tableWrap.parentNode.insertBefore(controlsHost, tableWrap);
+    }
+
+    const categories = ((this.state && this.state.categories) || [])
+      .map((c) => c.CategoryName)
+      .filter(Boolean);
+    const uniqueCats = [...new Set(categories)];
+
+    const f = this.creatorFilters;
+    const activeBadge = this.hasActiveCreatorFilters() ? " *" : "";
+
+    controlsHost.innerHTML = `
+      <div class="admin-creators-toolbar">
+        <input type="search"
+          id="creators-search-input"
+          class="form-control"
+          style="flex:1 1 260px; max-width:420px;"
+          value="${BT_UI.escapeHtml(f.query)}"
+          placeholder="Search creator name, @username, email, or what they offer..." />
+        <button type="button"
+          id="creators-toggle-filters-btn"
+          class="btn btn-sm ${this.creatorFiltersOpen ? "btn-lime" : "btn-white"}"
+          aria-expanded="${this.creatorFiltersOpen ? "true" : "false"}">
+          ${this.creatorFiltersOpen ? `Hide Filters${activeBadge} &#9652;` : `Filters${activeBadge} &#9662;`}
+        </button>
+      </div>
+
+      <div id="creators-filter-panel" class="admin-creators-filter-panel" style="display:${this.creatorFiltersOpen ? "block" : "none"};">
+        <div class="admin-creators-filter-grid">
+          <div class="form-group" style="margin:0;">
+            <label for="creators-filter-tier">Tier</label>
+            <select id="creators-filter-tier" class="form-control">
+              <option value="">All Tiers</option>
+              <option value="Free" ${f.tier === "Free" ? "selected" : ""}>Free</option>
+              <option value="Super" ${f.tier === "Super" ? "selected" : ""}>Super</option>
+              <option value="Master" ${f.tier === "Master" ? "selected" : ""}>Master</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin:0;">
+            <label for="creators-filter-status">Status</label>
+            <select id="creators-filter-status" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="Active" ${f.status === "Active" ? "selected" : ""}>Active</option>
+              <option value="Suspended" ${f.status === "Suspended" ? "selected" : ""}>Suspended</option>
+              <option value="Inactive" ${f.status === "Inactive" ? "selected" : ""}>Inactive</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin:0;">
+            <label for="creators-filter-category">Category</label>
+            <select id="creators-filter-category" class="form-control">
+              <option value="">All Categories</option>
+              ${uniqueCats.map((cat) => `<option value="${BT_UI.escapeHtml(cat)}" ${f.category === cat ? "selected" : ""}>${BT_UI.escapeHtml(cat)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="form-group" style="margin:0;">
+            <label for="creators-filter-from">Joined From</label>
+            <input type="date" id="creators-filter-from" class="form-control" value="${BT_UI.escapeHtml(f.dateFrom)}" />
+          </div>
+
+          <div class="form-group" style="margin:0;">
+            <label for="creators-filter-to">Joined To</label>
+            <input type="date" id="creators-filter-to" class="form-control" value="${BT_UI.escapeHtml(f.dateTo)}" />
+          </div>
+
+          <div style="display:flex; gap:0.4rem;">
+            <button type="button" id="creators-reset-filters-btn" class="btn btn-sm btn-white" style="width:100%;">Reset</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const thead = table.querySelector("thead");
+    if (thead) {
+      thead.innerHTML = `
+        <tr>
+          <th>Creator</th>
+          <th>Tier &amp; Status</th>
+          <th>What They Offer</th>
+          <th>Premade</th>
+          <th>Services</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      `;
+    }
+
+    const searchInput = document.getElementById("creators-search-input");
+    const toggleBtn = document.getElementById("creators-toggle-filters-btn");
+    const tierSelect = document.getElementById("creators-filter-tier");
+    const statusSelect = document.getElementById("creators-filter-status");
+    const catSelect = document.getElementById("creators-filter-category");
+    const fromInput = document.getElementById("creators-filter-from");
+    const toInput = document.getElementById("creators-filter-to");
+    const resetBtn = document.getElementById("creators-reset-filters-btn");
+
+    if (searchInput) {
+      searchInput.oninput = () => {
+        this.creatorFilters.query = searchInput.value.trim().toLowerCase();
+        this.renderCreators();
+      };
+    }
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        this.creatorFiltersOpen = !this.creatorFiltersOpen;
+        this.renderCreators();
+      };
+    }
+    if (tierSelect) {
+      tierSelect.onchange = () => {
+        this.creatorFilters.tier = tierSelect.value;
+        this.renderCreators();
+      };
+    }
+    if (statusSelect) {
+      statusSelect.onchange = () => {
+        this.creatorFilters.status = statusSelect.value;
+        this.renderCreators();
+      };
+    }
+    if (catSelect) {
+      catSelect.onchange = () => {
+        this.creatorFilters.category = catSelect.value;
+        this.renderCreators();
+      };
+    }
+    if (fromInput) {
+      fromInput.onchange = () => {
+        this.creatorFilters.dateFrom = fromInput.value;
+        this.renderCreators();
+      };
+    }
+    if (toInput) {
+      toInput.onchange = () => {
+        this.creatorFilters.dateTo = toInput.value;
+        this.renderCreators();
+      };
+    }
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        this.creatorFilters = {
+          query: "",
+          tier: "",
+          status: "",
+          category: "",
+          dateFrom: "",
+          dateTo: ""
+        };
+        this.renderCreators();
+      };
+    }
+
+    return tbody;
+  },
+
+  matchesCreatorFilters(creator) {
+    const f = this.creatorFilters;
+    const tier = String(creator.MembershipTier || "Free");
+    const status = String(creator.AccountStatus || "Active");
+
+    if (f.tier && tier.toLowerCase() !== f.tier.toLowerCase()) {
+      return false;
+    }
+
+    if (f.status && status.toLowerCase() !== f.status.toLowerCase()) {
+      return false;
+    }
+
+    const creatorServices = ((this.state && this.state.services) || []).filter((s) =>
+      (creator.CreatorID && s.CreatorID === creator.CreatorID) ||
+      (creator.Username && s.CreatorUsername === creator.Username)
+    );
+    const creatorPremades = ((this.state && this.state.premades) || []).filter((p) =>
+      (creator.CreatorID && p.CreatorID === creator.CreatorID) ||
+      (creator.Username && p.CreatorUsername === creator.Username)
+    );
+
+    const combinedText = [
+      creator.CreatorID,
+      creator.CreatorName,
+      creator.Username,
+      creator.Email,
+      creator.PublicEmail,
+      creator.Tagline,
+      creator.Bio,
+      creator.ServiceCategories,
+      creator.ServicesOffered,
+      creator.Categories,
+      ...creatorServices.map((s) => `${s.Title || ""} ${s.Category || ""}`),
+      ...creatorPremades.map((p) => `${p.Title || ""} ${p.Category || ""}`)
+    ]
+      .map((x) => String(x || ""))
+      .join(" ")
+      .toLowerCase();
+
+    if (f.category) {
+      const catNeedle = f.category.toLowerCase();
+      const hasCatInCreator = combinedText.includes(catNeedle);
+      const hasCatInListings =
+        creatorServices.some((s) => String(s.Category || "").toLowerCase() === catNeedle) ||
+        creatorPremades.some((p) => String(p.Category || "").toLowerCase() === catNeedle);
+      if (!hasCatInCreator && !hasCatInListings) return false;
+    }
+
+    if (f.query && !combinedText.includes(f.query)) {
+      return false;
+    }
+
+    const joinedDate = this.getCreatorJoinedDate(creator);
+    if (f.dateFrom) {
+      if (!joinedDate) return false;
+      const start = new Date(`${f.dateFrom}T00:00:00`);
+      if (joinedDate < start) return false;
+    }
+    if (f.dateTo) {
+      if (!joinedDate) return false;
+      const end = new Date(`${f.dateTo}T23:59:59.999`);
+      if (joinedDate > end) return false;
+    }
+
+    return true;
+  },
+
+  renderCreators() {
+    const tbody = this.ensureCreatorTableStructure();
     if (!tbody) return;
-    const list = (this.state && this.state.creators) || [];
+
+    const allCreators = (this.state && this.state.creators) || [];
+    const list = allCreators.filter((c) => this.matchesCreatorFilters(c));
+
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="4">No creators found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6">No matching creators found.</td></tr>`;
       return;
     }
 
@@ -950,11 +1260,12 @@ const BT_ADMIN = {
       const accStatus = c.AccountStatus || "Active";
       const isExpanded = this.expandedCreatorIds.has(c.CreatorID);
       const stats = this.getCreatorSlotAndPremadeStats(c);
+      const joinedDate = this.getCreatorJoinedDate(c);
 
-      // Show "Active" only once: if AccountStatus is "Active", render a single "Active" pill; otherwise show AccountStatus + MembershipStatus
       const statusLabel = accStatus === "Active" ? "Active" : `${accStatus} (${memStatus})`;
       const statusPillClass = accStatus === "Active" ? "status-pill status-active" : "status-pill";
       const expText = c.MembershipExpiresAt ? `<br><small>Expires: ${BT_UI.escapeHtml(BT_UI.formatDate(c.MembershipExpiresAt))}</small>` : "";
+      const joinedText = joinedDate ? `<br><small>Joined: ${BT_UI.escapeHtml(BT_UI.formatDate(joinedDate))}</small>` : "";
 
       const nextStatus = accStatus === "Active" ? "Suspended" : "Active";
       const statusActionLabel = accStatus === "Active" ? "Suspend" : "Re-activate";
@@ -965,32 +1276,35 @@ const BT_ADMIN = {
         this.pendingStatusAction.creatorId === c.CreatorID &&
         this.pendingStatusAction.nextStatus === nextStatus;
 
+      const showEmailRow = this.pendingEmailCreatorId === c.CreatorID;
+
       const mainRow = `
         <tr>
           <td>
             <strong>${BT_UI.escapeHtml(c.CreatorName || "")}</strong>
             ${c.Username ? `<br><small>(@${BT_UI.escapeHtml(c.Username)})</small>` : ""}
             ${BT_UI.verifiedBadge(c.IsVerified)}
+            ${joinedText}
           </td>
           <td>
             <span class="tier-badge tier-${BT_UI.escapeHtml(tier.toLowerCase())}">${BT_UI.escapeHtml(tier)} Creator</span>
             <span class="${statusPillClass}">${BT_UI.escapeHtml(statusLabel)}</span>
             ${expText}
           </td>
+          <td>${this.getCreatorWhatTheyOffer(c)}</td>
           <td>
-            <div>
-              <strong>Service Slots:</strong> ${Number(stats.usedSlots)} / ${Number(stats.availableSlots)}
-              <button type="button"
-                class="admin-inline-edit-btn"
-                title="Edit available service slots"
-                aria-label="Edit available service slots"
-                onclick="event.stopPropagation(); BT_ADMIN.editServiceSlots('${safeId}', ${Number(stats.availableSlots)}, this)">
-                ${pencilSvg}
-              </button>
-            </div>
-            <div style="margin-top:0.25rem;">
-              <small>Premades Posted: <strong>${Number(stats.premadesPosted)}</strong></small>
-            </div>
+            <strong>${Number(stats.premadesPosted)}</strong> posted<br>
+            <small>Limit: ${BT_UI.escapeHtml(stats.premadeLimitLabel)}</small>
+          </td>
+          <td>
+            <strong>${Number(stats.usedSlots)} / ${Number(stats.availableSlots)}</strong>
+            <button type="button"
+              class="admin-inline-edit-btn"
+              title="Edit available service slots"
+              aria-label="Edit available service slots"
+              onclick="event.stopPropagation(); BT_ADMIN.editServiceSlots('${safeId}', ${Number(stats.availableSlots)}, this)">
+              ${pencilSvg}
+            </button>
           </td>
           <td style="text-align:right;">
             <button type="button"
@@ -1009,15 +1323,42 @@ const BT_ADMIN = {
 
       const actionRow = `
         <tr class="admin-action-drawer-row">
-          <td colspan="4">
+          <td colspan="6">
             <div class="admin-action-drawer-panel">
               <div class="admin-action-drawer-buttons">
                 <a href="${BT_UI.escapeHtml(profileHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-aqua">View Profile</a>
                 <button type="button" class="btn btn-sm btn-lime" onclick="BT_ADMIN.changeCreatorMembership('${safeId}','${BT_UI.escapeHtml(tier)}','${BT_UI.escapeHtml(memStatus)}', this)">Change Tier</button>
+                <button type="button" class="btn btn-sm btn-white" onclick="BT_ADMIN.openSendCreatorEmailPrompt('${safeId}')">Send Email</button>
                 <button type="button" class="btn btn-sm ${accStatus === "Active" ? "btn-pink" : "btn-white"}" onclick="BT_ADMIN.openStatusReasonPrompt('${safeId}','${nextStatus}')">
                   ${statusActionLabel}
                 </button>
               </div>
+
+              ${showEmailRow ? `
+                <div class="admin-compose-box">
+                  <input type="text"
+                    id="creator-email-subject-${safeId}"
+                    class="form-control"
+                    placeholder="Email subject..." />
+                  <textarea
+                    id="creator-email-body-${safeId}"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Write your message to this creator..."></textarea>
+                  <div class="admin-compose-actions">
+                    <button type="button"
+                      class="btn btn-sm btn-lime"
+                      onclick="BT_ADMIN.sendDirectCreatorEmail('${safeId}', this)">
+                      Send Email
+                    </button>
+                    <button type="button"
+                      class="btn btn-sm btn-white"
+                      onclick="BT_ADMIN.cancelSendCreatorEmailPrompt()">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ` : ""}
 
               ${showReasonRow ? `
                 <div class="admin-status-reason-box">
@@ -1046,6 +1387,33 @@ const BT_ADMIN = {
     });
 
     tbody.innerHTML = rowsHtml.join("");
+  },
+
+  async sendDirectCreatorEmail(creatorId, btn = null) {
+    const subjEl = document.getElementById(`creator-email-subject-${creatorId}`);
+    const bodyEl = document.getElementById(`creator-email-body-${creatorId}`);
+    const subject = subjEl ? subjEl.value.trim() : "";
+    const message = bodyEl ? bodyEl.value.trim() : "";
+
+    if (!subject || !message) {
+      BT_UI.toast("Please enter both a subject and a message before sending.");
+      return;
+    }
+
+    await withButtonLoading(btn, "Sending...", async () => {
+      try {
+        await BT_API.request("sendCreatorEmail", {
+          creatorId,
+          subject,
+          message
+        });
+        this.pendingEmailCreatorId = null;
+        BT_UI.toast("Email sent to creator.");
+        await this.refresh();
+      } catch (err) {
+        BT_UI.toast(err.message);
+      }
+    });
   },
 
   async editServiceSlots(creatorId, currentAvailableSlots, btn = null) {
