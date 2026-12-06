@@ -111,9 +111,10 @@
       <!-- Creators & Tiers -->
       <section id="sec-creators" class="dash-section">
         <h2>Creators, Membership Tiers &amp; Service Limits</h2>
-        <p style="margin-bottom:0.85rem; color:var(--color-charcoal-soft);">Search creators or filter by tier, status, category, or join date. Click the arrow on a row to open actions.</p>
+        <p style="margin-bottom:0.85rem; color:var(--color-charcoal-soft);">Switch tier tabs or filter by status, category, or join date. Click the arrow on a row to open actions.</p>
 
-        <div style="display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <div id="admin-creators-tabs" style="display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
           <button type="button" class="btn btn-sm btn-white" id="creators-toggle-filters-btn" aria-expanded="false" aria-controls="creators-filter-panel">Filters &#9662;</button>
         </div>
 
@@ -122,15 +123,6 @@
             <div class="form-group" style="margin:0;">
               <label for="creators-search-input">Search</label>
               <input type="search" id="creators-search-input" class="form-control" placeholder="Name, @username, category..." />
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label for="creators-filter-tier">Tier</label>
-              <select id="creators-filter-tier" class="form-control">
-                <option value="">All Tiers</option>
-                <option value="Free">Free</option>
-                <option value="Super">Super</option>
-                <option value="Master">Master</option>
-              </select>
             </div>
             <div class="form-group" style="margin:0;">
               <label for="creators-filter-status">Status</label>
