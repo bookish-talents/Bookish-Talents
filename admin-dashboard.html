@@ -1,405 +1,571 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Control Center — Bookish Talents</title>
-  <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/dashboard.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
-</head>
-<body data-page="admin-dashboard">
-  <header id="site-header" class="site-header"></header>
-  <main>
-    <div class="dashboard-shell">
-      <aside class="dashboard-sidebar">
-        <div class="sidebar-role-badge">Marketplace Admin</div>
-        <button type="button" class="sidebar-nav-btn active" data-sec="overview">Overview</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="categories">Categories</button>
-        <hr class="sidebar-divider" />
+/* ==========================================================================
+   BOOKISH TALENTS — DASHBOARD & MESSAGING STYLES
+   ========================================================================== */
 
-        <button type="button" class="sidebar-nav-btn" data-sec="creators">Creators &amp; Tiers</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="authors">Authors &amp; Tiers</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="messages">Messages</button>
-        <hr class="sidebar-divider" />
+.dashboard-shell {
+  width: 100%;
+  min-height: calc(100vh - var(--header-height, 74px));
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  background-color: var(--color-warm-white);
+}
 
-        <button type="button" class="sidebar-nav-btn" data-sec="premades">Premade Listings</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="services">Services Listings</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="projects">Project Listings</button>
-        <hr class="sidebar-divider" />
+.dashboard-sidebar {
+  background-color: var(--color-lavender);
+  border-right: 2px solid var(--color-charcoal);
+  padding: 1.75rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
 
-        <button type="button" class="sidebar-nav-btn" data-sec="applications">Creator Applications</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="memberships">Membership Upgrades</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="verification">Verification Requests</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="featured">Featured Requests</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="slots">Slot Purchases</button>
-        <hr class="sidebar-divider" />
+.sidebar-role-badge {
+  background: var(--color-charcoal);
+  color: var(--color-lime);
+  border-radius: var(--radius-pill);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-block;
+  margin-bottom: 1rem;
+}
 
-        <button type="button" class="sidebar-nav-btn" data-sec="feed">Community Feeds</button>
-        <button type="button" class="sidebar-nav-btn" data-sec="log">Activity Log</button>
-        <hr class="sidebar-divider" />
+.sidebar-nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: var(--transition);
+}
 
-        <button type="button" class="sidebar-nav-btn" data-sec="settings">Settings</button>
-        <button type="button" class="sidebar-nav-btn" id="admin-logout-btn">Logout</button>
-      </aside>
+.sidebar-nav-btn:hover {
+  background: rgba(255, 253, 247, 0.7);
+}
 
-      <div class="dashboard-main">
-        <section id="sec-overview" class="dash-section active">
-          <h1>Marketplace Overview</h1>
-          <div class="stats-grid">
-            <div class="stat-card"><div class="stat-number" id="a-total-creators">0</div><div class="stat-label">Total Creators</div></div>
-            <div class="stat-card aqua"><div class="stat-number" id="a-active-creators">0</div><div class="stat-label">Active Creators</div></div>
-            <div class="stat-card"><div class="stat-number" id="a-inactive-creators">0</div><div class="stat-label">Inactive Creators</div></div>
-            <div class="stat-card pink"><div class="stat-number" id="a-pending-apps">0</div><div class="stat-label">Pending Applications</div></div>
-            <div class="stat-card lavender"><div class="stat-number" id="a-total-authors">0</div><div class="stat-label">Total Authors</div></div>
-            <div class="stat-card"><div class="stat-number" id="a-total-premades">0</div><div class="stat-label">Total Premades</div></div>
-            <div class="stat-card"><div class="stat-number" id="a-total-services">0</div><div class="stat-label">Total Services</div></div>
-            <div class="stat-card aqua"><div class="stat-number" id="a-total-projects">0</div><div class="stat-label">Total Projects</div></div>
-            <div class="stat-card lime"><div class="stat-number" id="a-pending-listings">0</div><div class="stat-label">Pending Approvals</div></div>
-            <div class="stat-card aqua"><div class="stat-number" id="a-avail-premades">0</div><div class="stat-label">Available Premades</div></div>
-            <div class="stat-card"><div class="stat-number" id="a-sold-premades">0</div><div class="stat-label">Sold Premades</div></div>
-            <div class="stat-card"><div class="stat-number" id="a-hold-premades">0</div><div class="stat-label">On Hold Premades</div></div>
-            <div class="stat-card pink"><div class="stat-number" id="a-pending-verif">0</div><div class="stat-label">Pending Verifications</div></div>
-            <div class="stat-card lime"><div class="stat-number" id="a-pending-featured">0</div><div class="stat-label">Featured Requests</div></div>
-            <div class="stat-card lavender"><div class="stat-number" id="a-pending-slots">0</div><div class="stat-label">Slot Requests</div></div>
-            <div class="stat-card pink"><div class="stat-number" id="a-reported-msgs">0</div><div class="stat-label">Reported Messages</div></div>
-          </div>
-        </section>
+.sidebar-nav-btn.active {
+  background: var(--color-lime);
+  border-color: var(--color-charcoal);
+  box-shadow: 3px 3px 0 var(--color-charcoal);
+}
 
-        <section id="sec-applications" class="dash-section">
-          <h1>Creator Applications</h1>
-          <p style="margin-bottom:0.85rem; color:var(--color-charcoal-soft);">Click any application row or <strong>View Details</strong> to inspect the full submission.</p>
+.sidebar-divider {
+  width: 100%;
+  border: 0;
+  border-top: 1.5px solid rgba(41, 41, 41, 0.18);
+  margin: 0.4rem 0;
+}
 
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
-            <div id="admin-apps-tabs" style="display:flex; gap:0.55rem; flex-wrap:wrap;"></div>
-            <button type="button" id="apps-toggle-filters-btn" class="btn btn-sm btn-lavender" aria-expanded="false" aria-controls="apps-filter-panel">
-              Filters &#9662;
-            </button>
-          </div>
+.dashboard-main {
+  padding: 2.25rem 2.5rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 1440px;
+}
 
-          <div id="apps-filter-panel" class="collage-card" style="display:none; margin-bottom:1.15rem; padding:1rem 1.25rem;">
-            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:flex-end;">
-              <div class="form-group" style="margin:0; flex:1.5; min-width:200px;">
-                <label for="apps-search-input">Search Applications</label>
-                <input type="search" id="apps-search-input" class="form-control" placeholder="Name, email, username, category, portfolio..." />
-              </div>
-              <div class="form-group" style="margin:0; min-width:150px;">
-                <label for="apps-date-from">From Date</label>
-                <input type="date" id="apps-date-from" class="form-control" />
-              </div>
-              <div class="form-group" style="margin:0; min-width:150px;">
-                <label for="apps-date-to">To Date</label>
-                <input type="date" id="apps-date-to" class="form-control" />
-              </div>
-              <div class="form-group" style="margin:0; min-width:160px;">
-                <label for="apps-sort-order">Sort By Date</label>
-                <select id="apps-sort-order" class="form-control">
-                  <option value="newest">Newest First</option>
-                  <option value="oldest">Oldest First</option>
-                </select>
-              </div>
-              <div style="display:flex; gap:0.4rem;">
-                <button type="button" id="apps-reset-filters-btn" class="btn btn-sm btn-white">Reset</button>
-              </div>
-            </div>
-          </div>
+.dash-section {
+  display: none;
+}
 
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Applicant</th><th>Categories &amp; Portfolio</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-apps-tbody"></tbody></table></div>
-        </section>
+.dash-section.active {
+  display: block;
+}
 
-        <section id="sec-creators" class="dash-section">
-          <h1>Creators, Membership Tiers &amp; Service Limits</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Creator</th><th>Tier &amp; Status</th><th>Service Usage</th><th>Actions</th></tr></thead><tbody id="admin-creators-tbody"></tbody></table></div>
-        </section>
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
 
-        <section id="sec-memberships" class="dash-section">
-          <h1>Membership Upgrade &amp; Renewal Requests</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th>Requested Plan</th><th>Status &amp; Payment</th><th>Manual PayPal Workflow</th></tr></thead><tbody id="admin-memberships-tbody"></tbody></table></div>
-        </section>
+.stat-card {
+  background: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: 3px 3px 0 var(--color-charcoal);
+}
 
-        <section id="sec-verification" class="dash-section">
-          <h1>Creator Verification Requests</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Creator</th><th>Portfolio</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-verif-tbody"></tbody></table></div>
-        </section>
+.stat-card.aqua { background: var(--color-aqua); }
+.stat-card.pink { background: var(--color-pink); }
+.stat-card.lavender { background: var(--color-lavender); }
+.stat-card.lime { background: var(--color-lime); }
 
-        <section id="sec-premades" class="dash-section">
-          <h1>Premade Listings</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Premade</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-premades-tbody"></tbody></table></div>
-        </section>
+.stat-number {
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: var(--color-charcoal);
+}
 
-        <section id="sec-services" class="dash-section">
-          <h1>Bookish Services</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Service</th><th>Pricing</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-services-tbody"></tbody></table></div>
-        </section>
+.stat-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-charcoal-soft);
+  margin-top: 0.35rem;
+}
 
-        <section id="sec-projects" class="dash-section">
-          <h1>Bookish Project Listings</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Project</th><th>Author</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-projects-tbody"></tbody></table></div>
-        </section>
+/* Slot & Service Limit Progress Bar */
+.slot-meter-card {
+  background: var(--color-aqua);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sticker);
+  margin-bottom: 2rem;
+}
 
-        <section id="sec-featured" class="dash-section">
-          <h1>Featured Listing Requests ($10 / 30 Days)</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Request</th><th>Invoice</th><th>Status</th><th>Manual PayPal Workflow</th></tr></thead><tbody id="admin-featured-tbody"></tbody></table></div>
-        </section>
+.slot-progress-track {
+  width: 100%;
+  height: 18px;
+  background: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin: 0.85rem 0;
+}
 
-        <section id="sec-slots" class="dash-section">
-          <h1>Additional Slot Package Requests</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Package</th><th>Invoice</th><th>Status</th><th>Manual PayPal Workflow</th></tr></thead><tbody id="admin-slots-tbody"></tbody></table></div>
-        </section>
+.slot-progress-fill {
+  height: 100%;
+  background: var(--color-pink);
+  transition: width 0.3s ease;
+}
 
-        <section id="sec-authors" class="dash-section">
-          <h1>Author Accounts &amp; Membership Tiers</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Author</th><th>Tier &amp; Status</th><th>Actions</th></tr></thead><tbody id="admin-authors-tbody"></tbody></table></div>
-        </section>
+.slot-progress-fill.is-warning {
+  background: var(--color-lime);
+}
 
-        <section id="sec-messages" class="dash-section">
-          <h1>Marketplace Messages (Read-Only Moderation)</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Conversation</th><th>Sender</th><th>Message</th><th>Timestamp</th></tr></thead><tbody id="admin-messages-tbody"></tbody></table></div>
-        </section>
+.slot-progress-fill.is-full {
+  background: var(--color-danger);
+}
 
-        <section id="sec-categories" class="dash-section">
-          <h1>Dynamic Categories</h1>
-          <div class="collage-card" style="margin-bottom:1.5rem;">
-            <form id="admin-add-category-form" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:flex-end;">
-              <div class="form-group" style="margin:0;"><label>Category Name</label><input type="text" name="categoryName" class="form-control" required /></div>
-              <div class="form-group" style="margin:0;">
-                <label>Type</label>
-                <select name="categoryType" class="form-control">
-                  <option value="Premade">Premade</option>
-                  <option value="Service">Service</option>
-                  <option value="Both">Both</option>
-                </select>
-              </div>
-              <div class="form-group" style="margin:0;"><label>Description</label><input type="text" name="description" class="form-control" /></div>
-              <div class="form-group" style="margin:0; width:90px;"><label>Order</label><input type="number" name="displayOrder" class="form-control" value="1" /></div>
-              <button type="submit" class="btn btn-pink">Add Category</button>
-            </form>
-          </div>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Type</th><th>Active</th><th>Actions</th></tr></thead><tbody id="admin-categories-tbody"></tbody></table></div>
-        </section>
+/* Membership Cards, Tier Badges & Upgrade Banners */
+.membership-banner {
+  background: var(--color-lavender);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sticker);
+  margin-bottom: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
 
-        <section id="sec-feed" class="dash-section">
-          <h1>Community Activity Feed Moderation</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Type</th><th>Entry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-feed-tbody"></tbody></table></div>
-        </section>
+.membership-banner.is-warning {
+  background: var(--color-pink);
+}
 
-        <section id="sec-log" class="dash-section">
-          <h1>Admin Activity Log</h1>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Details</th></tr></thead><tbody id="admin-log-tbody"></tbody></table></div>
-        </section>
+.membership-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
 
-        <!-- Admin Settings -->
-        <section id="sec-settings" class="dash-section">
-          <h1>Admin Settings</h1>
-          <p style="margin-bottom:1.25rem; color:var(--color-charcoal-soft);">
-            Manage platform registration gates, tier slot allowances, plan pricing/features, and your admin password.
-          </p>
+.membership-plan-card {
+  background: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-sticker);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
 
-          <form id="admin-platform-settings-form">
-            <!-- 1. Open / Close Applications & Registrations -->
-            <div class="collage-card" style="margin-bottom:1.5rem;">
-              <h3 style="margin-top:0;">Applications &amp; Onboarding Gates</h3>
-              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem;">
-                <div class="form-group" style="margin:0;">
-                  <label for="setting-creator-apps-status">New Creator Applications</label>
-                  <select id="setting-creator-apps-status" name="creatorApplicationsOpen" class="form-control">
-                    <option value="true">Open (Accepting Applications)</option>
-                    <option value="false">Closed (Paused)</option>
-                  </select>
-                </div>
-                <div class="form-group" style="margin:0;">
-                  <label for="setting-author-apps-status">New Author Applications / Registrations</label>
-                  <select id="setting-author-apps-status" name="authorApplicationsOpen" class="form-control">
-                    <option value="true">Open (Accepting Registrations)</option>
-                    <option value="false">Closed (Paused)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
+.membership-plan-card.tier-super {
+  background: var(--color-lavender);
+}
 
-            <!-- 2. Slots per Tier -->
-            <div class="collage-card" style="margin-bottom:1.5rem;">
-              <h3 style="margin-top:0;">Tier Slot Allowances</h3>
-              <p style="font-size:0.9rem; color:var(--color-charcoal-soft); margin-top:0;">
-                Premade slots default to <strong>unlimited</strong> for all creator tiers. Enter <code>unlimited</code> or a non-negative number.
-              </p>
+.membership-plan-card.tier-master,
+.membership-plan-card.tier-pro {
+  background: var(--color-lime);
+}
 
-              <h4 style="margin-bottom:0.65rem;">Creator Tiers (Premade Slots, Service Slots &amp; Project Bidding Slots)</h4>
-              <div class="table-wrap" style="margin-bottom:1.25rem;">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Creator Tier</th>
-                      <th>Premade Slots (Default: Unlimited)</th>
-                      <th>Service Slots</th>
-                      <th>Project Bidding Slots (Monthly)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Free Creator</strong></td>
-                      <td>
-                        <input type="text" id="slot-premade-creator-free" class="form-control" value="unlimited" placeholder="unlimited or number" />
-                      </td>
-                      <td>
-                        <input type="text" id="slot-service-creator-free" class="form-control" value="5" placeholder="number or unlimited" />
-                      </td>
-                      <td>
-                        <input type="text" id="slot-bid-creator-free" class="form-control" value="10" placeholder="number or unlimited" />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><strong>Super Creator</strong></td>
-                      <td>
-                        <input type="text" id="slot-premade-creator-super" class="form-control" value="unlimited" placeholder="unlimited or number" />
-                      </td>
-                      <td>
-                        <input type="text" id="slot-service-creator-super" class="form-control" value="10" placeholder="number or unlimited" />
-                      </td>
-                      <td>
-                        <input type="text" id="slot-bid-creator-super" class="form-control" value="30" placeholder="number or unlimited" />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><strong>Master Creator</strong></td>
-                      <td>
-                        <input type="text" id="slot-premade-creator-master" class="form-control" value="unlimited" placeholder="unlimited or number" />
-                      </td>
-                      <td>
-                        <input type="text" id="slot-service-creator-master" class="form-control" value="30" placeholder="number or unlimited" />
-                      </td>
-                      <td>
-                        <input type="text" id="slot-bid-creator-master" class="form-control" value="50" placeholder="number or unlimited" />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-charcoal);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--color-warm-white);
+  color: var(--color-charcoal);
+}
 
-              <h4 style="margin-bottom:0.65rem;">Author Tiers (Project Slots)</h4>
-              <div class="table-wrap" style="margin-bottom:0;">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Author Tier</th>
-                      <th>Project Slots (Monthly)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Free Author</strong></td>
-                      <td>
-                        <input type="text" id="slot-project-author-free" class="form-control" value="3" placeholder="number or unlimited" />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><strong>Pro Author</strong></td>
-                      <td>
-                        <input type="text" id="slot-project-author-pro" class="form-control" value="10" placeholder="number or unlimited" />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+.tier-badge.tier-free { background: var(--color-aqua); }
+.tier-badge.tier-super { background: var(--color-lavender); }
+.tier-badge.tier-master,
+.tier-badge.tier-pro { background: var(--color-lime); }
 
-            <!-- 3. Edit Tier Pricing & Features -->
-            <div class="collage-card" style="margin-bottom:1.5rem;">
-              <h3 style="margin-top:0;">Membership Tier Pricing &amp; Features</h3>
-              <p style="font-size:0.9rem; color:var(--color-charcoal-soft); margin-top:0;">
-                Update monthly/yearly prices (USD) and feature highlights (one feature per line) for each tier.
-              </p>
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-charcoal);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--color-warm-white);
+  color: var(--color-charcoal);
+}
 
-              <div class="table-wrap" style="margin-bottom:1rem;">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Plan / Tier</th>
-                      <th>Monthly Price ($)</th>
-                      <th>Yearly Price ($)</th>
-                      <th>Features (One Per Line)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Free Creator</strong></td>
-                      <td><input type="number" id="price-creator-free-m" class="form-control" min="0" step="0.01" value="0" /></td>
-                      <td><input type="number" id="price-creator-free-y" class="form-control" min="0" step="0.01" value="0" /></td>
-                      <td><textarea id="features-creator-free" class="form-control" rows="3" placeholder="Unlimited premades&#10;Up to 5 active services&#10;10 project bids/month"></textarea></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Super Creator</strong></td>
-                      <td><input type="number" id="price-creator-super-m" class="form-control" min="0" step="0.01" value="6" /></td>
-                      <td><input type="number" id="price-creator-super-y" class="form-control" min="0" step="0.01" value="60" /></td>
-                      <td><textarea id="features-creator-super" class="form-control" rows="3" placeholder="Unlimited premades&#10;Up to 10 active services&#10;Eligible for profile verification&#10;30 project bids/month"></textarea></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Master Creator</strong></td>
-                      <td><input type="number" id="price-creator-master-m" class="form-control" min="0" step="0.01" value="12" /></td>
-                      <td><input type="number" id="price-creator-master-y" class="form-control" min="0" step="0.01" value="120" /></td>
-                      <td><textarea id="features-creator-master" class="form-control" rows="3" placeholder="Priority directory placement&#10;Up to 30 active services&#10;External links visible to Free Authors&#10;50 project bids/month"></textarea></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Free Author</strong></td>
-                      <td><input type="number" id="price-author-free-m" class="form-control" min="0" step="0.01" value="0" /></td>
-                      <td><input type="number" id="price-author-free-y" class="form-control" min="0" step="0.01" value="0" /></td>
-                      <td><textarea id="features-author-free" class="form-control" rows="3" placeholder="Browse premades &amp; services&#10;Direct messaging with creators&#10;Up to 3 projects/month"></textarea></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Pro Author</strong></td>
-                      <td><input type="number" id="price-author-pro-m" class="form-control" min="0" step="0.01" value="10" /></td>
-                      <td><input type="number" id="price-author-pro-y" class="form-control" min="0" step="0.01" value="99" /></td>
-                      <td><textarea id="features-author-pro" class="form-control" rows="3" placeholder="Full creator directory &amp; external links&#10;Up to 10 projects/month&#10;Priority discovery tools"></textarea></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+.status-pill.status-active { background: var(--color-lime); }
+.status-pill.status-pending { background: var(--color-aqua); }
+.status-pill.status-expired,
+.status-pill.status-cancelled { background: var(--color-pink); }
 
-              <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-                <button type="submit" id="save-admin-settings-btn" class="btn btn-pink">Save Admin Settings</button>
-                <button type="button" id="reset-admin-settings-defaults-btn" class="btn btn-white">Reset to Default Values</button>
-              </div>
-            </div>
-          </form>
+/* Data Tables & Expandable Action Rows */
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--color-warm-white);
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sticker);
+  margin-bottom: 1.75rem;
+}
 
-          <!-- 4. Admin Password Change -->
-          <div class="collage-card" style="max-width:540px;">
-            <h3 style="margin-top:0;">Change Admin Password</h3>
-            <form id="admin-password-form">
-              <div class="form-group">
-                <label for="admin-current-password">Current Password</label>
-                <input type="password" id="admin-current-password" name="currentPassword" class="form-control" required />
-              </div>
-              <div class="form-group">
-                <label for="admin-new-password">New Password (min 8 characters)</label>
-                <input type="password" id="admin-new-password" name="newPassword" class="form-control" minlength="8" required />
-              </div>
-              <button type="submit" id="admin-password-submit-btn" class="btn btn-lime">Update Admin Password</button>
-            </form>
-          </div>
-        </section>
-      </div>
-    </div>
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
 
-    <!-- Modal: Creator Application Details -->
-    <div id="app-detail-modal" class="modal-backdrop">
-      <div class="modal-box" style="max-width:680px;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1rem;">
-          <div>
-            <span class="sticker-tag sticker-lavender" id="app-modal-status">Pending</span>
-            <h3 id="app-modal-title" style="margin:0.55rem 0 0;">Application Details</h3>
-          </div>
-          <button type="button" id="close-app-modal-btn" class="btn btn-sm btn-white">Close</button>
-        </div>
-        <div id="app-modal-body" style="display:grid; gap:0.75rem; font-size:0.94rem;"></div>
-        <div id="app-modal-actions" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1.5rem; padding-top:1rem; border-top:1.5px solid rgba(41,41,41,0.18);"></div>
-      </div>
-    </div>
-  </main>
-  <footer id="site-footer" class="site-footer"></footer>
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/common.js"></script>
-  <script src="js/admin-dashboard.js"></script>
-</body>
-</html>
+.data-table th {
+  background: var(--color-charcoal);
+  color: var(--color-warm-white);
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+}
+
+.data-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(41, 41, 41, 0.15);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-inline-edit-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin-left: 0.35rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--color-charcoal);
+  background: var(--color-aqua);
+  color: var(--color-charcoal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.admin-inline-edit-btn:hover {
+  background: var(--color-lime);
+}
+
+.admin-expand-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 2px solid var(--color-charcoal);
+  background: var(--color-warm-white);
+  color: var(--color-charcoal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.admin-expand-btn:hover {
+  background: var(--color-lime);
+}
+
+.admin-expand-btn svg {
+  transition: transform 0.18s ease;
+}
+
+.admin-expand-btn.is-open svg {
+  transform: rotate(180deg);
+}
+
+.admin-action-drawer-row td {
+  background: #faf7f0;
+  padding: 0.75rem 1rem !important;
+  border-top: 1px dashed var(--color-charcoal);
+}
+
+.admin-action-drawer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.admin-action-drawer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.admin-status-reason-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(41, 41, 41, 0.15);
+}
+
+.admin-status-reason-box input {
+  flex: 1 1 260px;
+  min-width: 200px;
+}
+
+/* Private Messaging Split Pane */
+.messaging-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  border: 2px solid var(--color-charcoal);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-warm-white);
+  min-height: 520px;
+  box-shadow: var(--shadow-sticker);
+}
+
+.conversation-list {
+  border-right: 2px solid var(--color-charcoal);
+  background: var(--color-aqua);
+  overflow-y: auto;
+}
+
+.conversation-item {
+  padding: 1rem;
+  border-bottom: 1.5px solid rgba(41, 41, 41, 0.2);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.conversation-item:hover,
+.conversation-item.active {
+  background: var(--color-warm-white);
+}
+
+.unread-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-charcoal);
+  background: var(--color-pink);
+  color: var(--color-charcoal);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.chat-pane {
+  display: flex;
+  flex-direction: column;
+  height: 560px;
+}
+
+.chat-header {
+  padding: 1rem 1.25rem;
+  background: var(--color-lavender);
+  border-bottom: 2px solid var(--color-charcoal);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 1.25rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.msg-bubble {
+  max-width: 75%;
+  padding: 0.8rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-charcoal);
+  font-size: 0.93rem;
+}
+
+.msg-bubble.mine {
+  align-self: flex-end;
+  background: var(--color-pink);
+}
+
+.msg-bubble.theirs {
+  align-self: flex-start;
+  background: var(--color-warm-white);
+}
+
+.msg-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.chat-compose {
+  padding: 0.9rem;
+  border-top: 2px solid var(--color-charcoal);
+  display: flex;
+  gap: 0.65rem;
+  background: var(--color-warm-white);
+}
+
+/* Mobile & Tablet Collapsible Vertical Sidebar Drawer */
+.dash-sidebar-toggle,
+.dash-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-shell {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dash-sidebar-toggle {
+    position: fixed;
+    top: calc(var(--header-height, 68px) + 0.65rem);
+    left: 0.85rem;
+    z-index: 950;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.85rem;
+    background: var(--color-lime);
+    color: var(--color-charcoal);
+    border: 2px solid var(--color-charcoal);
+    border-radius: var(--radius-pill);
+    box-shadow: 3px 3px 0 var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .dash-sidebar-toggle.is-open {
+    background: var(--color-pink);
+  }
+
+  .dash-toggle-lines {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3.5px;
+    width: 15px;
+    height: 14px;
+  }
+
+  .dash-toggle-lines span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: var(--color-charcoal);
+    border-radius: 2px;
+  }
+
+  .dash-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(41, 41, 41, 0.45);
+    z-index: 940;
+  }
+
+  .dash-sidebar-backdrop.is-open {
+    display: block;
+  }
+
+  .dashboard-sidebar {
+    position: fixed;
+    top: var(--header-height, 68px);
+    left: 0;
+    bottom: 0;
+    width: min(280px, 84vw);
+    max-width: 280px;
+    height: calc(100vh - var(--header-height, 68px));
+    height: calc(100dvh - var(--header-height, 68px));
+    border-right: 2px solid var(--color-charcoal);
+    border-bottom: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow-y: auto;
+    padding: 3.85rem 1.1rem 2rem;
+    z-index: 945;
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 6px 0 0 rgba(41, 41, 41, 0.16);
+  }
+
+  .dashboard-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .dashboard-main {
+    padding: 4.25rem 1.15rem 2rem;
+  }
+
+  .messaging-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .conversation-list {
+    border-right: none;
+    border-bottom: 2px solid var(--color-charcoal);
+    max-height: 240px;
+  }
+}
+```[cite: 3]
+
+Is there a specific file or section you'd like to update next?
